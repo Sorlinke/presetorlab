@@ -1,0 +1,11 @@
+{
+  "name": "presetorlab",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PresetorLab — Website Jualan ZIP Skill Video Ala Alight Motion (Cloudflare Pages + Supabase + Lynk.id)",
+  "scripts": {
+    "test": "node tests/run-all-tests.mjs",
+    "dev": "npx wrangler pages dev public"
+  }
+}

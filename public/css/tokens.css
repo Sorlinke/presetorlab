@@ -1,0 +1,90 @@
+/* ==========================================================================
+   PresetorLab v2.0 — Design Tokens (Synced with FigCraft v4 Dark + Light)
+   ========================================================================== */
+
+:root {
+  /* Dark Mode (Default) */
+  --bg-canvas: #16161a;
+  --bg-deep: #111115;
+  --bg-card: #242629;
+  --bg-card-hover: #2b2e33;
+  --bg-input: #1b1c21;
+  --bg-pill: rgba(127, 90, 240, 0.14);
+  --bg-pill-green: rgba(44, 182, 125, 0.14);
+  --bg-pill-danger: rgba(239, 69, 101, 0.14);
+
+  --text-headline: #fffffe;
+  --text-body: #94a1b2;
+  --text-secondary: #72757e;
+  --text-on-accent: #fffffe;
+
+  --accent-primary: #7f5af0;
+  --accent-primary-hover: #6c46e5;
+  --accent-tertiary: #2cb67d;
+  --accent-tertiary-hover: #249e6b;
+  --accent-danger: #ef4565;
+
+  --border-stroke: #010101;
+  --border-subtle: #2e3038;
+  --border-accent: rgba(127, 90, 240, 0.45);
+  --shadow-modal: 0 20px 48px rgba(1, 1, 1, 0.55);
+
+  /* Typography */
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Geometry (4px / 8px scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  --container-max: 1180px;
+  --header-height: 72px;
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 140ms;
+  --dur-base: 180ms;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f6f7fb;
+  --bg-deep: #eceef6;
+  --bg-card: #fffffe;
+  --bg-card-hover: #f9fafe;
+  --bg-input: #f0f2f8;
+  --bg-pill: rgba(127, 90, 240, 0.1);
+  --bg-pill-green: rgba(27, 143, 94, 0.12);
+  --bg-pill-danger: rgba(217, 45, 75, 0.1);
+
+  --text-headline: #16161a;
+  --text-body: #525866;
+  --text-secondary: #72757e;
+  --text-on-accent: #fffffe;
+
+  --accent-primary: #7f5af0;
+  --accent-primary-hover: #6c46e5;
+  --accent-tertiary: #1b8f5e;
+  --accent-tertiary-hover: #15744b;
+  --accent-danger: #d92d4b;
+
+  --border-stroke: #d8dce8;
+  --border-subtle: #d8dce8;
+  --border-accent: rgba(127, 90, 240, 0.4);
+  --shadow-modal: 0 16px 40px rgba(22, 22, 26, 0.14);
+}
