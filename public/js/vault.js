@@ -147,7 +147,7 @@ function renderStateVisibility() {
       statusBadge.textContent = "MEMBER LIFETIME AKTIF";
     } else if (state.viewMode === "locked") {
       statusBadge.className = "badge-danger";
-      statusBadge.textContent = "BELUM MEMBER (RLS 0 BARIS)";
+      statusBadge.textContent = "BELUM MEMBER";
     } else if (state.viewMode === "error403") {
       statusBadge.className = "badge-danger";
       statusBadge.textContent = "TAUTAN HABIS (403)";
