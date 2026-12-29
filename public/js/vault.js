@@ -1,6 +1,6 @@
 /**
- * PresetorLab v2.0 — Member Skill Vault Controller (/vault)
- * Menu bersih tanpa duplikat: Gaya (tab Alight Motion & ★ Favoritku) + Panduan.
+ * PresetorLab v2.0 — Member Area Controller (/vault)
+ * Menu bersih: Beranda, Gaya (tab Alight Motion & ★ Favoritku), Panduan.
  */
 
 import {
@@ -9,12 +9,6 @@ import {
   isPlaceholderCheckoutUrl,
 } from "./config.js";
 import { initThemeToggle } from "./theme.js";
-import {
-  PROMPT_RATIOS,
-  PROMPT_TEMPOS,
-  PROMPT_DURATIONS,
-  buildPrompt,
-} from "./prompt-builder.js";
 import {
   captureSessionFromUrlHash,
   getStoredSession,
@@ -30,15 +24,11 @@ const FAV_STORAGE_KEY = "presetorlab_favorites";
 
 const state = {
   viewMode: "loading",
-  activeSection: "gaya", // 'gaya' | 'guide'
-  activeCategory: "alight-motion", // 'alight-motion' | 'favorites'
+  activeSection: "gaya",
+  activeCategory: "alight-motion",
   userEmail: "",
   accessToken: "",
   selectedSkill: SKILL_CATALOG[0],
-  ratio: "9:16",
-  tempo: "punchy",
-  duration: "15s",
-  topic: "",
   favorites: new Set(),
   serverAssetsByPackId: new Map(),
 };
@@ -109,7 +99,7 @@ function setActiveCategory(category) {
 
 function openStyleModal(skill) {
   state.selectedSkill = skill;
-  updateVaultPromptModal();
+  updateVaultStyleModal();
   const modal = document.getElementById("modal-vault-style");
   if (modal) {
     modal.hidden = false;
@@ -150,7 +140,7 @@ function renderStateVisibility() {
       statusBadge.textContent = "BELUM MEMBER";
     } else if (state.viewMode === "error403") {
       statusBadge.className = "badge-danger";
-      statusBadge.textContent = "TAUTAN HABIS (403)";
+      statusBadge.textContent = "TAUTAN HABIS";
     } else {
       statusBadge.className = "badge-neutral";
       statusBadge.textContent = "MEMERIKSA SESI...";
@@ -158,28 +148,14 @@ function renderStateVisibility() {
   }
 }
 
-function renderChipGroup(containerId, items, activeId, onSelect) {
-  const wrap = document.getElementById(containerId);
-  if (!wrap) return;
-  wrap.textContent = "";
-  items.forEach((item) => {
-    const btn = createEl("button", "choice-chip", item.label);
-    btn.type = "button";
-    btn.setAttribute("aria-pressed", item.id === activeId ? "true" : "false");
-    if (item.id === activeId) btn.classList.add("is-active");
-    btn.addEventListener("click", () => onSelect(item.id));
-    wrap.appendChild(btn);
-  });
-}
-
-function updateVaultPromptModal() {
+function updateVaultStyleModal() {
   const skill = state.selectedSkill;
   const asset = state.serverAssetsByPackId.get(skill.id);
 
   const stage = document.getElementById("vault-modal-stage");
   const selectedLabel = document.getElementById("vault-selected-style");
-  const zipMeta = document.getElementById("vault-selected-zip");
-  const promptOut = document.getElementById("vault-prompt-output");
+  const metaEl = document.getElementById("vault-selected-meta");
+  const descEl = document.getElementById("vault-selected-desc");
   const changelogOut = document.getElementById("vault-changelog");
   const dlStatus = document.getElementById("vault-download-status");
 
@@ -214,40 +190,12 @@ function updateVaultPromptModal() {
 
   if (dlStatus) dlStatus.hidden = true;
   if (selectedLabel) selectedLabel.textContent = `${skill.code} ${skill.title}`;
-  if (zipMeta) {
-    const fname = asset?.zip_filename || skill.zipFilename;
+  if (metaEl) {
     const fsize = asset?.zip_size_kb || skill.zipSizeKb;
-    zipMeta.textContent = `${fname} (${fsize} KB • Signed URL 60s)`;
+    metaEl.textContent = `9:16 • ${skill.duration} • ${fsize} KB • ${skill.version}`;
   }
-  if (promptOut) {
-    promptOut.textContent = buildPrompt({
-      skill,
-      ratioId: state.ratio,
-      tempoId: state.tempo,
-      durationId: state.duration,
-      topic: state.topic,
-    });
-  }
+  if (descEl) descEl.textContent = skill.summary;
   if (changelogOut) changelogOut.textContent = asset?.changelog || skill.changelog;
-
-  const rerenderChips = () => {
-    renderChipGroup("vault-ratio-chips", PROMPT_RATIOS, state.ratio, (id) => {
-      state.ratio = id;
-      rerenderChips();
-      updateVaultPromptModal();
-    });
-    renderChipGroup("vault-tempo-chips", PROMPT_TEMPOS, state.tempo, (id) => {
-      state.tempo = id;
-      rerenderChips();
-      updateVaultPromptModal();
-    });
-    renderChipGroup("vault-duration-chips", PROMPT_DURATIONS, state.duration, (id) => {
-      state.duration = id;
-      rerenderChips();
-      updateVaultPromptModal();
-    });
-  };
-  rerenderChips();
 }
 
 function renderVaultWorkspace() {
@@ -331,7 +279,7 @@ async function handleZipDownload() {
   if (!isSupabaseConfigured()) {
     if (statusEl) {
       statusEl.hidden = false;
-      statusEl.textContent = `Siap mengunduh ${state.selectedSkill.zipFilename} (Signed URL 60s).`;
+      statusEl.textContent = `Siap mengunduh ${state.selectedSkill.title} (Signed URL 60s).`;
     }
     btn.disabled = false;
     btn.textContent = orig;
@@ -381,30 +329,10 @@ function initSidebarAndTabs() {
   });
 }
 
-function initDevPreviewBar() {
-  const isLocal =
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1" ||
-    window.location.protocol === "file:";
-  const devBar = document.getElementById("vault-dev-bar");
-  if (!devBar || isSupabaseConfigured() || !isLocal) return;
-
-  devBar.hidden = false;
-  devBar.querySelectorAll("[data-dev-state]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      closeStyleModal();
-      state.viewMode = btn.getAttribute("data-dev-state");
-      renderStateVisibility();
-      if (state.viewMode === "unlocked") renderVaultWorkspace();
-    });
-  });
-}
-
 async function bootstrapVault() {
   initThemeToggle();
   loadFavorites();
   initSidebarAndTabs();
-  initDevPreviewBar();
 
   captureSessionFromUrlHash();
   const session = getStoredSession();
@@ -451,32 +379,6 @@ async function bootstrapVault() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bootstrapVault();
-
-  const topicInput = document.getElementById("vault-topic-input");
-  if (topicInput) {
-    topicInput.addEventListener("input", () => {
-      state.topic = topicInput.value;
-      updateVaultPromptModal();
-    });
-  }
-
-  const copyBtn = document.getElementById("vault-copy-btn");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      const orig = copyBtn.textContent;
-      try {
-        await navigator.clipboard.writeText(document.getElementById("vault-prompt-output")?.textContent || "");
-        copyBtn.textContent = "✓ Prompt Tersalin";
-        copyBtn.classList.add("btn-tertiary");
-      } catch {
-        copyBtn.textContent = "Salin manual";
-      }
-      window.setTimeout(() => {
-        copyBtn.textContent = orig;
-        copyBtn.classList.remove("btn-tertiary");
-      }, 2000);
-    });
-  }
 
   document.getElementById("vault-download-btn")?.addEventListener("click", handleZipDownload);
   document.getElementById("vault-retry-download")?.addEventListener("click", () => {

@@ -24,6 +24,10 @@ export function applyTheme(theme) {
   }
   document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
     btn.setAttribute("aria-pressed", next === "light" ? "true" : "false");
+    const icon = btn.querySelector("[data-theme-icon]");
+    if (icon) {
+      icon.textContent = next === "light" ? "☀" : "☾";
+    }
     const label = btn.querySelector("[data-theme-label]");
     if (label) {
       label.textContent = next === "light" ? "Light" : "Dark";
