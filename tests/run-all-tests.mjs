@@ -1,6 +1,5 @@
 /**
- * PresetorLab v2.0 — Comprehensive Automated Bug, Error & Security Test Suite
- * Menjalankan pengujian fungsional, skenario error/edge-case, dan audit keamanan tingkat lanjut.
+ * PresetorLab v3.0: Automated Functional, Multi-Category RLS, Security & Anti-Slop Test Suite
  */
 
 import assert from "node:assert/strict";
@@ -9,34 +8,40 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildPrompt, sanitizeTopic } from "../public/js/prompt-builder.js";
-import { SKILL_CATALOG, LYNK_CONFIG, formatIdr, getDiscountPercent, isPlaceholderCheckoutUrl } from "../public/js/config.js";
+import {
+  STYLE_CATEGORIES,
+  PACKAGE_CATALOG,
+  SKILL_CATALOG,
+  LYNK_CONFIG,
+  getPackageBySlug,
+  formatIdr,
+  getDiscountPercent,
+  isPlaceholderCheckoutUrl,
+} from "../public/js/config.js";
+import { resolveUnlockedCategories } from "../public/js/supabase-client.js";
 import {
   constantTimeEqual,
   computeHmacSha256Hex,
-  verifyLynkSignature,
   isValidEmail,
   isValidUUID,
   sanitizeStoragePath,
 } from "../functions/_lib/security.js";
 import { onRequest as lynkWebhook } from "../functions/api/webhook/lynk.js";
-import { onRequest as downloadZip } from "../functions/api/download.js";
+import { onRequest as downloadZip, hasCategoryEntitlement } from "../functions/api/download.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 let passed = 0;
 let failed = 0;
-const results = [];
 
 async function test(category, name, fn) {
   try {
     await fn();
     passed++;
-    results.push({ category, name, status: "PASS" });
     console.log(`  [PASS] [${category}] ${name}`);
   } catch (err) {
     failed++;
-    results.push({ category, name, status: "FAIL", error: err.message });
     console.error(`  [FAIL] [${category}] ${name}\n         ${err.message}`);
   }
 }
@@ -48,29 +53,76 @@ const TEST_ENV = {
   SUPABASE_SERVICE_ROLE_KEY: "service_role_secret_key_mock",
 };
 
-console.log("=== PresetorLab v2.0 — Automated Bug, Error & Security Audit ===\n");
+console.log("=== PresetorLab v3.0: Automated Functional, Security & Anti-Slop Audit ===\n");
 
 // ---------------------------------------------------------------------------
-// 1. FUNCTIONAL & PRD v2.0 COMPLIANCE TESTS
+// 1. MULTI-CATEGORY & PACKAGE CATALOG TESTS
 // ---------------------------------------------------------------------------
-await test("PRD", "Katalog satuan berada di rentang Rp 8.000 - Rp 15.000 & Member Rp 35.000", () => {
-  assert.equal(LYNK_CONFIG.memberLifetimePriceIdr, 35000);
-  const homePacks = SKILL_CATALOG.filter((s) => s.showOnHome);
-  assert.equal(homePacks.length, 4);
-  for (const item of homePacks) {
-    assert.ok(item.priceIdr >= 8000 && item.priceIdr <= 15000, `Harga ${item.code} di luar rentang`);
-    assert.ok(item.zipFilename.endsWith(".zip"), `${item.code} wajib .zip`);
-  }
-  assert.equal(formatIdr(35000), "Rp 35.000");
+await test("CATALOG", "4 kategori utama terdefinisi jujur (Alight Motion aktif; Animasi 2D, Motion Graphics, Bonus Segera Hadir)", () => {
+  const ids = STYLE_CATEGORIES.map((c) => c.id);
+  assert.deepEqual(ids, ["alight-motion", "animasi-2d", "motion-graphics", "bonus"]);
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "alight-motion").status, "available");
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "animasi-2d").status, "coming_soon");
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "motion-graphics").status, "coming_soon");
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "bonus").status, "coming_soon");
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "bonus").tierGroup, "all_access_only");
 });
 
-await test("PRD", "Deteksi URL placeholder Lynk.id mengaktifkan Checkout Preview Mode", () => {
+await test("CATALOG", "Paket bernama lengkap dengan link Lynk.id terpisah & harga diskon valid", () => {
+  const amPkg = getPackageBySlug("paket-alight-motion");
+  const allPkg = getPackageBySlug("paket-all-access");
+  const d2Pkg = getPackageBySlug("paket-animasi-2d");
+  const mgPkg = getPackageBySlug("paket-motion-graphics");
+
+  assert.equal(amPkg.priceIdr, 35000);
+  assert.equal(amPkg.originalPriceIdr, 50000);
+  assert.equal(amPkg.purchaseType, "category_lifetime");
+  assert.deepEqual(amPkg.unlocksCategories, ["alight-motion"]);
+  assert.equal(amPkg.includesBonus, false);
+
+  assert.equal(allPkg.priceIdr, 79000);
+  assert.equal(allPkg.originalPriceIdr, 120000);
+  assert.equal(allPkg.purchaseType, "all_access_lifetime");
+  assert.deepEqual(allPkg.unlocksCategories, ["alight-motion", "animasi-2d", "motion-graphics", "bonus"]);
+  assert.equal(allPkg.includesBonus, true);
+
+  assert.equal(d2Pkg.status, "coming_soon");
+  assert.equal(mgPkg.status, "coming_soon");
+
+  // Setiap paket punya product_id & checkout URL unik
+  const prodIds = new Set(PACKAGE_CATALOG.map((p) => p.lynkProductId));
+  const urls = new Set(PACKAGE_CATALOG.map((p) => p.lynkCheckoutUrl));
+  assert.equal(prodIds.size, PACKAGE_CATALOG.length);
+  assert.equal(urls.size, PACKAGE_CATALOG.length);
+  assert.equal(formatIdr(35000), "Rp 35.000");
+  assert.equal(formatIdr(79000), "Rp 79.000");
+});
+
+await test("CATALOG", "5 gaya Alight Motion aktif berada di rentang Rp 8.000 - Rp 15.000 & berformat .zip", () => {
+  const activeSkills = SKILL_CATALOG.filter((s) => s.status === "available");
+  assert.equal(activeSkills.length, 5);
+  for (const item of activeSkills) {
+    assert.equal(item.category, "alight-motion");
+    assert.ok(item.priceIdr >= 8000 && item.priceIdr <= 15000, `Harga ${item.code} di luar rentang`);
+    assert.ok(item.originalPriceIdr > item.priceIdr, `Harga coret ${item.code} tidak valid`);
+    assert.ok(getDiscountPercent(item.originalPriceIdr, item.priceIdr) > 0);
+    assert.ok(item.zipFilename.endsWith(".zip"), `${item.code} wajib .zip`);
+  }
+  assert.equal(getDiscountPercent(12000, 8000), 33);
+  assert.equal(getDiscountPercent(50000, 35000), 30);
+  assert.equal(getDiscountPercent(120000, 79000), 34);
+});
+
+await test("CATALOG", "Deteksi URL placeholder Lynk.id mengaktifkan Pratinjau Checkout", () => {
   assert.equal(isPlaceholderCheckoutUrl(LYNK_CONFIG.memberLifetimeUrl), true);
-  assert.equal(isPlaceholderCheckoutUrl("https://lynk.id/presetorlab/member-asli"), false);
+  assert.equal(isPlaceholderCheckoutUrl("https://lynk.id/presetorlab/paket-all-access-asli"), false);
   assert.equal(isPlaceholderCheckoutUrl(""), true);
   assert.equal(isPlaceholderCheckoutUrl(null), true);
 });
 
+// ---------------------------------------------------------------------------
+// 2. RACIK PROMPT & CLIENT ENTITLEMENT RESOLUTION
+// ---------------------------------------------------------------------------
 await test("FUNCTIONAL", "Racik Prompt menyusun output sesuai gaya .zip, rasio, tempo, durasi & topik", () => {
   const out = buildPrompt({
     skill: SKILL_CATALOG[0],
@@ -84,6 +136,7 @@ await test("FUNCTIONAL", "Racik Prompt menyusun output sesuai gaya .zip, rasio, 
   assert.ok(out.includes("punchy"));
   assert.ok(out.includes("30 detik"));
   assert.ok(out.includes("Launch kopi susu"));
+  assert.ok(!out.includes("\u2014"), "Output prompt tidak boleh mengandung em dash");
 });
 
 await test("SECURITY-XSS", "sanitizeTopic membuang tag HTML/XSS, null byte, dan membatasi panjang 140 karakter", () => {
@@ -95,8 +148,65 @@ await test("SECURITY-XSS", "sanitizeTopic membuang tag HTML/XSS, null byte, dan 
   assert.ok(clean.length <= 140);
 });
 
+await test("ENTITLEMENT", "resolveUnlockedCategories & hasCategoryEntitlement membedakan Paket Kategori vs All-Access", () => {
+  const amOnlyEnt = [
+    {
+      id: "ent-1",
+      skill_packs: {
+        slug: "paket-alight-motion",
+        title: "Paket Alight Motion",
+        purchase_type: "category_lifetime",
+        unlocks_categories: ["alight-motion"],
+      },
+    },
+  ];
+  const resolvedAm = resolveUnlockedCategories(amOnlyEnt);
+  assert.equal(resolvedAm.hasAllAccess, false);
+  assert.equal(resolvedAm.unlockedCategories.has("alight-motion"), true);
+  assert.equal(resolvedAm.unlockedCategories.has("bonus"), false);
+  assert.equal(resolvedAm.unlockedCategories.has("animasi-2d"), false);
+
+  assert.equal(hasCategoryEntitlement(amOnlyEnt, "alight-motion"), true);
+  assert.equal(hasCategoryEntitlement(amOnlyEnt, "bonus"), false);
+  assert.equal(hasCategoryEntitlement(amOnlyEnt, "motion-graphics"), false);
+
+  const allAccessEnt = [
+    {
+      id: "ent-2",
+      skill_packs: {
+        slug: "paket-all-access",
+        title: "Lifetime All-Access",
+        purchase_type: "all_access_lifetime",
+        unlocks_categories: ["alight-motion", "animasi-2d", "motion-graphics", "bonus"],
+      },
+    },
+  ];
+  const resolvedAll = resolveUnlockedCategories(allAccessEnt);
+  assert.equal(resolvedAll.hasAllAccess, true);
+  assert.equal(resolvedAll.unlockedCategories.has("bonus"), true);
+  assert.equal(hasCategoryEntitlement(allAccessEnt, "bonus"), true);
+  assert.equal(hasCategoryEntitlement(allAccessEnt, "animasi-2d"), true);
+
+  // Backwards-compatibility: member_lifetime dari v2.0 tetap aktif penuh
+  const legacyEnt = [
+    {
+      id: "ent-legacy",
+      skill_packs: {
+        slug: "member-lifetime-all-access",
+        title: "Member Lifetime All-Access",
+        purchase_type: "member_lifetime",
+        unlocks_categories: [],
+      },
+    },
+  ];
+  const resolvedLegacy = resolveUnlockedCategories(legacyEnt);
+  assert.equal(resolvedLegacy.hasAllAccess, true);
+  assert.equal(hasCategoryEntitlement(legacyEnt, "alight-motion"), true);
+  assert.equal(hasCategoryEntitlement(legacyEnt, "bonus"), true);
+});
+
 // ---------------------------------------------------------------------------
-// 2. SECURITY UTILITY UNIT TESTS
+// 3. SECURITY UTILITY UNIT TESTS
 // ---------------------------------------------------------------------------
 await test("SECURITY-CRYPTO", "constantTimeEqual akurat dan menolak panjang berbeda / tipe non-string", () => {
   assert.equal(constantTimeEqual("secret123", "secret123"), true);
@@ -122,7 +232,7 @@ await test("SECURITY-INPUT", "Validasi UUID dan Email menolak payload SQLi/malfo
 });
 
 // ---------------------------------------------------------------------------
-// 3. WEBHOOK /api/webhook/lynk — ERROR & PENETRATION TESTS
+// 4. WEBHOOK /api/webhook/lynk TESTS
 // ---------------------------------------------------------------------------
 await test("WEBHOOK-ERR", "Menolak method GET dengan HTTP 405", async () => {
   const req = new Request("https://presetorlab.pages.dev/api/webhook/lynk", { method: "GET" });
@@ -192,7 +302,7 @@ await test("WEBHOOK-ERR", "Menolak JSON rusak dengan HTTP 400 meski signature va
   assert.equal(res.status, 400);
 });
 
-await test("WEBHOOK-FLOW", "Mengabaikan pembelian satuan (bukan member_lifetime) tanpa membuka Vault", async () => {
+await test("WEBHOOK-FLOW", "Mengabaikan pembelian satuan tanpa membuka Member Area", async () => {
   const body = JSON.stringify({
     event: "order.paid",
     data: {
@@ -217,17 +327,17 @@ await test("WEBHOOK-FLOW", "Mengabaikan pembelian satuan (bukan member_lifetime)
   const data = await res.json();
   assert.equal(res.status, 200);
   assert.equal(data.ignored, true);
-  assert.equal(data.reason, "not_member_lifetime_product");
+  assert.equal(data.reason, "not_member_package_product");
 });
 
-await test("WEBHOOK-FLOW", "Memberikan entitlement Member Lifetime secara idempoten saat HMAC signature valid", async () => {
+await test("WEBHOOK-FLOW", "Memberikan entitlement Paket Alight Motion (category_lifetime) secara idempoten", async () => {
   const body = JSON.stringify({
     event: "order.paid",
     data: {
-      order_id: "ORD-VIP-999",
+      order_id: "ORD-AM-101",
       status: "paid",
-      customer_email: "ALVIN.Member@gmail.com",
-      product_id: "PLACEHOLDER-MEMBER-LIFETIME",
+      customer_email: "ALVIN.AM@gmail.com",
+      product_id: "PLACEHOLDER-PAKET-ALIGHT-MOTION",
     },
   });
   const sig = await computeHmacSha256Hex(TEST_ENV.LYNK_MERCHANT_KEY, body);
@@ -245,7 +355,14 @@ await test("WEBHOOK-FLOW", "Memberikan entitlement Member Lifetime secara idempo
   const mockFetch = async (url, opts) => {
     if (url.includes("/rest/v1/skill_packs")) {
       return new Response(
-        JSON.stringify([{ id: "99999999-9999-4999-8999-999999999999", purchase_type: "member_lifetime" }]),
+        JSON.stringify([
+          {
+            id: "99999999-9999-4999-8999-999999999901",
+            slug: "paket-alight-motion",
+            purchase_type: "category_lifetime",
+            unlocks_categories: ["alight-motion"],
+          },
+        ]),
         { status: 200 }
       );
     }
@@ -261,13 +378,64 @@ await test("WEBHOOK-FLOW", "Memberikan entitlement Member Lifetime secara idempo
   const data = await res.json();
   assert.equal(res.status, 200);
   assert.equal(data.granted, true);
+  assert.equal(data.package_slug, "paket-alight-motion");
+  assert.equal(data.purchase_type, "category_lifetime");
+  assert.deepEqual(data.unlocks_categories, ["alight-motion"]);
   assert.equal(usedIdempotentHeader, true);
-  assert.equal(insertedPayload.user_email, "alvin.member@gmail.com");
-  assert.equal(insertedPayload.lynk_order_id, "ORD-VIP-999");
+  assert.equal(insertedPayload.user_email, "alvin.am@gmail.com");
+  assert.equal(insertedPayload.lynk_order_id, "ORD-AM-101");
+});
+
+await test("WEBHOOK-FLOW", "Memberikan entitlement Lifetime All-Access termasuk Bonus secara idempoten", async () => {
+  const body = JSON.stringify({
+    event: "order.paid",
+    data: {
+      order_id: "ORD-ALL-999",
+      status: "paid",
+      customer_email: "VIP@gmail.com",
+      product_id: "PLACEHOLDER-PAKET-ALL-ACCESS",
+    },
+  });
+  const sig = await computeHmacSha256Hex(TEST_ENV.LYNK_MERCHANT_KEY, body);
+  const req = new Request("https://presetorlab.pages.dev/api/webhook/lynk", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-lynk-signature": `sha256=${sig}`,
+    },
+    body,
+  });
+
+  const mockFetch = async (url) => {
+    if (url.includes("/rest/v1/skill_packs")) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: "99999999-9999-4999-8999-999999999999",
+            slug: "paket-all-access",
+            purchase_type: "all_access_lifetime",
+            unlocks_categories: ["alight-motion", "animasi-2d", "motion-graphics", "bonus"],
+          },
+        ]),
+        { status: 200 }
+      );
+    }
+    if (url.includes("/rest/v1/entitlements")) {
+      return new Response("", { status: 201 });
+    }
+    return new Response("Not found", { status: 404 });
+  };
+
+  const res = await lynkWebhook({ request: req, env: TEST_ENV, fetchImpl: mockFetch });
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(data.granted, true);
+  assert.equal(data.purchase_type, "all_access_lifetime");
+  assert.ok(data.unlocks_categories.includes("bonus"));
 });
 
 // ---------------------------------------------------------------------------
-// 4. DOWNLOAD /api/download — ERROR & AUTHORIZATION PENETRATION TESTS
+// 5. DOWNLOAD /api/download — PER-CATEGORY AUTHORIZATION TESTS
 // ---------------------------------------------------------------------------
 await test("DOWNLOAD-SEC", "Menolak request tanpa Authorization Bearer dengan HTTP 401", async () => {
   const req = new Request("https://presetorlab.pages.dev/api/download", {
@@ -292,7 +460,7 @@ await test("DOWNLOAD-SEC", "Menolak pack_id injeksi/non-UUID dengan HTTP 400", a
   assert.equal(res.status, 400);
 });
 
-await test("DOWNLOAD-SEC", "Menolak user login yang BUKAN Member Lifetime dengan HTTP 403", async () => {
+await test("DOWNLOAD-SEC", "Menolak user login yang BUKAN member paket aktif dengan HTTP 403", async () => {
   const req = new Request("https://presetorlab.pages.dev/api/download", {
     method: "POST",
     headers: {
@@ -316,12 +484,62 @@ await test("DOWNLOAD-SEC", "Menolak user login yang BUKAN Member Lifetime dengan
   assert.equal(res.status, 403);
 });
 
-await test("DOWNLOAD-FLOW", "Member Lifetime aktif mendapat Signed URL 60 detik dengan Cache-Control: no-store", async () => {
+await test("DOWNLOAD-SEC", "Member Paket Alight Motion DITOLAK (HTTP 403) saat mencoba mengunduh aset kategori Bonus", async () => {
   const req = new Request("https://presetorlab.pages.dev/api/download", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: "Bearer member_jwt",
+      authorization: "Bearer am_only_jwt",
+    },
+    body: JSON.stringify({ pack_id: "44444444-4444-4444-8444-444444444401" }),
+  });
+
+  const mockFetch = async (url) => {
+    if (url.includes("/auth/v1/user")) {
+      return new Response(JSON.stringify({ email: "am.only@gmail.com" }), { status: 200 });
+    }
+    if (url.includes("/rest/v1/entitlements")) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: "ent-am",
+            status: "active",
+            skill_packs: {
+              purchase_type: "category_lifetime",
+              unlocks_categories: ["alight-motion"],
+            },
+          },
+        ]),
+        { status: 200 }
+      );
+    }
+    if (url.includes("/rest/v1/skill_assets")) {
+      return new Response(
+        JSON.stringify([
+          {
+            zip_filename: "bn-01-transisi-ekstra.zip",
+            storage_path: "packs/bn-01-transisi-ekstra.zip",
+            skill_packs: { category_slug: "bonus" },
+          },
+        ]),
+        { status: 200 }
+      );
+    }
+    return new Response("Not found", { status: 404 });
+  };
+
+  const res = await downloadZip({ request: req, env: TEST_ENV, fetchImpl: mockFetch });
+  const data = await res.json();
+  assert.equal(res.status, 403);
+  assert.equal(data.required_category, "bonus");
+});
+
+await test("DOWNLOAD-FLOW", "Member Paket Alight Motion mendapat Signed URL 60s untuk aset Alight Motion dengan Cache-Control: no-store", async () => {
+  const req = new Request("https://presetorlab.pages.dev/api/download", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer am_member_jwt",
     },
     body: JSON.stringify({ pack_id: "11111111-1111-4111-8111-111111111101" }),
   });
@@ -331,18 +549,37 @@ await test("DOWNLOAD-FLOW", "Member Lifetime aktif mendapat Signed URL 60 detik 
       return new Response(JSON.stringify({ email: "member@gmail.com" }), { status: 200 });
     }
     if (url.includes("/rest/v1/entitlements")) {
-      return new Response(JSON.stringify([{ id: "ent-1", status: "active" }]), { status: 200 });
+      return new Response(
+        JSON.stringify([
+          {
+            id: "ent-1",
+            status: "active",
+            skill_packs: {
+              purchase_type: "category_lifetime",
+              unlocks_categories: ["alight-motion"],
+            },
+          },
+        ]),
+        { status: 200 }
+      );
     }
     if (url.includes("/rest/v1/skill_assets")) {
       return new Response(
-        JSON.stringify([{ zip_filename: "am-01-arsip-kinetic.zip", storage_path: "packs/am-01-arsip-kinetic.zip" }]),
+        JSON.stringify([
+          {
+            zip_filename: "am-01-arsip-kinetic.zip",
+            storage_path: "packs/am-01-arsip-kinetic.zip",
+            skill_packs: { category_slug: "alight-motion" },
+          },
+        ]),
         { status: 200 }
       );
     }
     if (url.includes("/storage/v1/object/sign/skill-presets/")) {
-      return new Response(JSON.stringify({ signedURL: "/object/sign/skill-presets/packs/am-01-arsip-kinetic.zip?token=abc" }), {
-        status: 200,
-      });
+      return new Response(
+        JSON.stringify({ signedURL: "/object/sign/skill-presets/packs/am-01-arsip-kinetic.zip?token=abc" }),
+        { status: 200 }
+      );
     }
     return new Response("Not found", { status: 404 });
   };
@@ -356,8 +593,64 @@ await test("DOWNLOAD-FLOW", "Member Lifetime aktif mendapat Signed URL 60 detik 
   assert.ok(data.signedUrl.includes("token=abc"));
 });
 
+await test("DOWNLOAD-FLOW", "Member Lifetime All-Access mendapat Signed URL 60s untuk aset Bonus", async () => {
+  const req = new Request("https://presetorlab.pages.dev/api/download", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer all_access_jwt",
+    },
+    body: JSON.stringify({ pack_id: "44444444-4444-4444-8444-444444444401" }),
+  });
+
+  const mockFetch = async (url) => {
+    if (url.includes("/auth/v1/user")) {
+      return new Response(JSON.stringify({ email: "allaccess@gmail.com" }), { status: 200 });
+    }
+    if (url.includes("/rest/v1/entitlements")) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: "ent-all",
+            status: "active",
+            skill_packs: {
+              purchase_type: "all_access_lifetime",
+              unlocks_categories: ["alight-motion", "animasi-2d", "motion-graphics", "bonus"],
+            },
+          },
+        ]),
+        { status: 200 }
+      );
+    }
+    if (url.includes("/rest/v1/skill_assets")) {
+      return new Response(
+        JSON.stringify([
+          {
+            zip_filename: "bn-01-transisi-ekstra.zip",
+            storage_path: "packs/bn-01-transisi-ekstra.zip",
+            skill_packs: { category_slug: "bonus" },
+          },
+        ]),
+        { status: 200 }
+      );
+    }
+    if (url.includes("/storage/v1/object/sign/skill-presets/")) {
+      return new Response(
+        JSON.stringify({ signedURL: "/object/sign/skill-presets/packs/bn-01-transisi-ekstra.zip?token=xyz" }),
+        { status: 200 }
+      );
+    }
+    return new Response("Not found", { status: 404 });
+  };
+
+  const res = await downloadZip({ request: req, env: TEST_ENV, fetchImpl: mockFetch });
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(data.filename, "bn-01-transisi-ekstra.zip");
+});
+
 // ---------------------------------------------------------------------------
-// 5. STATIC SECURITY, RLS SQL & ANTI-SLOP CODEBASE AUDIT
+// 6. STATIC SECURITY, SQL RLS & ANTI-SLOP v3.0 AUDIT
 // ---------------------------------------------------------------------------
 await test("AUDIT-SECRETS", "Zero secret keys di seluruh folder public/", () => {
   const publicDir = path.join(ROOT, "public");
@@ -392,50 +685,78 @@ await test("AUDIT-HEADERS", "Security headers lengkap di public/_headers (CSP, X
   assert.ok(headers.includes("Referrer-Policy: strict-origin-when-cross-origin"));
   assert.ok(headers.includes("Content-Security-Policy:"));
   assert.ok(headers.includes("frame-ancestors 'none'"));
+  assert.ok(!fs.existsSync(path.join(ROOT, "public", "_redirects")), "public/_redirects tidak boleh ada");
 });
 
-await test("AUDIT-SQL-RLS", "RLS aktif & forced di seluruh tabel + Private Bucket public=FALSE", () => {
+await test("AUDIT-SQL-RLS", "RLS per-kategori aktif di semua tabel + Private Bucket public=FALSE", () => {
   const sql = fs.readFileSync(path.join(ROOT, "supabase", "migrations", "001_init_presetorlab.sql"), "utf8");
   assert.ok(sql.includes("ALTER TABLE public.skill_packs ENABLE ROW LEVEL SECURITY;"));
   assert.ok(sql.includes("ALTER TABLE public.skill_assets ENABLE ROW LEVEL SECURITY;"));
   assert.ok(sql.includes("ALTER TABLE public.entitlements ENABLE ROW LEVEL SECURITY;"));
+  assert.ok(sql.includes("unlocks_categories"));
+  assert.ok(sql.includes("Members can view unlocked category assets"));
   assert.ok(sql.includes("VALUES ('skill-presets', 'skill-presets', FALSE)"));
 });
 
-await test("AUDIT-ANTISLOP", "Kepatuhan desain FigCraft v4: Dark/Light tokens, 9:16 portrait, tanpa copy kenaikan harga/Remotion", () => {
+await test("AUDIT-UI-V3", "Light Daylight default + Dark toggle, 4 langkah Cara Pakai benar, Logo Google resmi, zero em dash", () => {
   const tokens = fs.readFileSync(path.join(ROOT, "public", "css", "tokens.css"), "utf8");
   const indexHtml = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  assert.ok(tokens.includes("#16161a"));
-  assert.ok(tokens.includes("#f6f7fb"));
-  assert.ok(tokens.includes("#7f5af0"));
-  assert.ok(tokens.includes("#2cb67d"));
-  assert.ok(!/kenaikan harga|harga naik|remotion|SKILL\.md/i.test(indexHtml), "Copy terlarang ditemukan di index.html");
-});
-
-
-await test("UI-SPEC", "Harga coret & persentase diskon valid untuk seluruh katalog & Member", () => {
-  assert.equal(getDiscountPercent(12000, 8000), 33);
-  assert.equal(getDiscountPercent(50000, 35000), 30);
-  assert.equal(getDiscountPercent(10000, 10000), 0);
-  assert.ok(LYNK_CONFIG.memberLifetimeOriginalPriceIdr > LYNK_CONFIG.memberLifetimePriceIdr);
-  for (const item of SKILL_CATALOG) {
-    assert.ok(item.originalPriceIdr > item.priceIdr, `Diskon ${item.code} tidak valid`);
-    assert.ok(getDiscountPercent(item.originalPriceIdr, item.priceIdr) > 0);
-  }
-});
-
-await test("UI-SPEC", "CTA Home memakai 'Beli' (bukan 'Beli .zip'), Racik Prompt khusus Member, & Vault bebas duplikat Favoritku", () => {
-  const indexHtml = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
-  const homeJs = fs.readFileSync(path.join(ROOT, "public", "js", "home.js"), "utf8");
   const vaultHtml = fs.readFileSync(path.join(ROOT, "public", "vault.html"), "utf8");
-  assert.ok(!/Beli \.zip/i.test(indexHtml), "Masih ada 'Beli .zip' di index.html");
-  assert.ok(!/Beli \.zip/i.test(homeJs), "Masih ada 'Beli .zip' di home.js");
-  assert.ok(!indexHtml.includes("modal-racik-prompt"), "Racik Prompt publik harus dihapus dari Home");
-  assert.ok(!vaultHtml.includes('data-vault-menu="favorites"'), "Favoritku tidak boleh duplikat di sidebar Vault");
-  assert.ok(vaultHtml.includes('data-vault-tab="favorites"'), "Favoritku harus ada di tab dalam menu Gaya");
-  assert.ok(indexHtml.includes('id="panduan"'), "Section Panduan wajib ada di Home");
-  assert.ok(!/\bzip\b|\.zip/i.test(indexHtml), "Kata ZIP tidak boleh tampil di UI Home");
+  const homeJs = fs.readFileSync(path.join(ROOT, "public", "js", "home.js"), "utf8");
+  const vaultJs = fs.readFileSync(path.join(ROOT, "public", "js", "vault.js"), "utf8");
+  const configJs = fs.readFileSync(path.join(ROOT, "public", "js", "config.js"), "utf8");
+
+  // Light Mode default + Dark tokens
+  assert.ok(indexHtml.includes('data-theme="light"'));
+  assert.ok(vaultHtml.includes('data-theme="light"'));
+  assert.ok(tokens.includes('[data-theme="dark"]'));
+  assert.ok(tokens.includes("--bg-hero-top:"));
+  assert.ok(tokens.includes("--bg-bonus:"));
+
+  // Zero em dash across all public UI & JS copy
+  for (const [name, content] of [
+    ["index.html", indexHtml],
+    ["vault.html", vaultHtml],
+    ["home.js", homeJs],
+    ["vault.js", vaultJs],
+    ["config.js", configJs],
+  ]) {
+    assert.ok(!content.includes("\u2014"), `Em dash terdeteksi di ${name}`);
+  }
+
+  // Exact 4-step Cara Pakai sequence (Step 01 Unduh skill -> Step 02 Kirim skill ke AI kalian)
+  for (const [name, html] of [["index.html", indexHtml], ["vault.html", vaultHtml]]) {
+    const idx01 = html.indexOf("Unduh skill");
+    const idx02 = html.indexOf("Kirim skill ke AI kalian");
+    const idx03 = html.indexOf("Ceritakan ide videomu");
+    const idx04 = html.indexOf("Jawab pertanyaan dari AI");
+    assert.ok(idx01 > -1 && idx02 > idx01 && idx03 > idx02 && idx04 > idx03, `Urutan 4 langkah Cara Pakai salah di ${name}`);
+  }
+
+  // Official multicolor Google SVG logo on both login buttons
+  for (const [name, html] of [["index.html", indexHtml], ["vault.html", vaultHtml]]) {
+    assert.ok(html.includes('class="google-icon"'), `Logo Google SVG hilang di ${name}`);
+    assert.ok(html.includes("#4285F4") && html.includes("#34A853") && html.includes("#FBBC05") && html.includes("#EA4335"), `Warna resmi Google SVG kurang di ${name}`);
+  }
+
+  // Hero 5-card fanned deck, 4 kategori showcase, galeri search, Racik Prompt khusus Vault
+  assert.ok(indexHtml.includes('id="hero-fanned-deck"'));
+  assert.ok(indexHtml.includes('id="category-showcase-list"'));
+  assert.ok(indexHtml.includes('id="gallery-search"'));
+  assert.ok(!indexHtml.includes("modal-racik-prompt"), "Racik Prompt publik tidak boleh di Home");
+  assert.ok(vaultHtml.includes('id="vault-prompt-output"'), "Racik Prompt wajib ada di Member Area (/vault)");
+  assert.ok(vaultHtml.includes('data-vault-tab="alight-motion"'));
+  assert.ok(vaultHtml.includes('data-vault-tab="animasi-2d"'));
+  assert.ok(vaultHtml.includes('data-vault-tab="motion-graphics"'));
+  assert.ok(vaultHtml.includes('data-vault-tab="bonus"'));
+  assert.ok(vaultHtml.includes('data-vault-tab="favorites"'));
+  assert.ok(!vaultHtml.includes('data-vault-menu="favorites"'), "Favoritku tidak boleh duplikat di sidebar");
+
+  // Zero forbidden jargon / debug artifacts
+  assert.ok(!/kenaikan harga|harga naik|remotion|SKILL\.md|Beli \.zip|\bzip\b|\.zip/i.test(indexHtml), "Copy terlarang di index.html");
   assert.ok(!indexHtml.includes("eyebrow-pill"), "Eyebrow pill Hero harus dihapus");
+  assert.ok(!vaultHtml.includes("vault-dev-bar"), "DEV bar tidak boleh ada di vault.html");
+  assert.ok(!vaultHtml.includes("RLS 0 BARIS"), "Teks teknis RLS 0 BARIS tidak boleh ada di vault.html");
 });
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

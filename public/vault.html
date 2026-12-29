@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Member Area — PresetorLab</title>
+  <title>Member Area: PresetorLab</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,123 +12,191 @@
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+  <a href="#vault-main-content" class="skip-link">Langsung ke konten utama</a>
+
   <div class="vault-layout">
     <!-- Sidebar Kiri -->
     <aside class="vault-sidebar">
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <a href="/" class="brand" aria-label="PresetorLab">
-            <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="34" height="34" rx="9" fill="#010101" stroke="#2e3038" stroke-width="1.5"/>
-              <polygon points="18,6 30,18 18,30 6,18" fill="#7f5af0"/>
-              <polygon points="15.5,13 23.5,18 15.5,23" fill="#fffffe"/>
-              <circle cx="27" cy="9" r="3" fill="#2cb67d"/>
+          <a href="/" class="brand" aria-label="PresetorLab Beranda">
+            <svg class="brand-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="34" height="34" rx="9" fill="#111827" stroke="#2e3038" stroke-width="1.5"/>
+              <polygon points="18,6 30,18 18,30 6,18" fill="#5b3df5"/>
+              <polygon points="15.5,13 23.5,18 15.5,23" fill="#ffffff"/>
+              <circle cx="27" cy="9" r="3" fill="#ffcf40"/>
             </svg>
             <span>PresetorLab</span>
           </a>
-          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ganti tema">
-            <span aria-hidden="true" data-theme-icon>☾</span>
-            <span data-theme-label>Dark</span>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ganti ke mode gelap">
+            <svg data-icon-sun width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg data-icon-moon hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span data-theme-label>Light</span>
           </button>
         </div>
 
-        <nav class="vault-nav" aria-label="Menu Member">
+        <nav class="vault-nav" aria-label="Menu Member Area">
+          <span class="vault-nav-group-label">MENU MEMBER</span>
           <button type="button" class="vault-nav-btn" data-vault-menu="home">
             <span>Beranda</span>
           </button>
-          <button type="button" class="vault-nav-btn is-active" data-vault-menu="gaya">
+          <button type="button" class="vault-nav-btn is-active" data-vault-menu="gaya" aria-current="page">
             <span>Gaya</span>
             <span class="mono" style="font-size:11px;">9:16</span>
           </button>
           <button type="button" class="vault-nav-btn" data-vault-menu="guide">
             <span>Panduan</span>
-            <span class="mono" style="font-size:11px;">AI</span>
+            <span class="mono" style="font-size:11px;">4 STEP</span>
           </button>
         </nav>
       </div>
 
       <div class="vault-account-box">
         <span class="badge-neutral" id="sidebar-member-badge">MEMERIKSA SESI...</span>
+        <div class="vault-package-summary" id="sidebar-package-summary">Memuat paket aktif...</div>
         <div class="vault-email" id="sidebar-user-email">Memuat akun...</div>
         <button type="button" class="btn btn-outline btn-sm btn-full" id="vault-logout-btn">Keluar Akun</button>
       </div>
     </aside>
 
     <!-- Workspace Utama -->
-    <main class="vault-main">
+    <main class="vault-main" id="vault-main-content">
       <!-- State 1: Loading Skeleton -->
-      <section id="vault-state-loading" class="state-card" aria-busy="true">
-        <div class="skeleton-bar" style="width:40%;"></div>
-        <div class="skeleton-bar" style="width:85%;"></div>
-        <div class="skeleton-bar" style="width:65%;margin-bottom:0;"></div>
+      <section id="vault-state-loading" class="state-card" aria-busy="true" aria-label="Memuat sesi member">
+        <div class="skeleton-bar" style="width:38%;"></div>
+        <div class="skeleton-bar" style="width:84%;"></div>
+        <div class="skeleton-bar" style="width:62%;margin-bottom:0;"></div>
       </section>
 
-      <!-- State 2: Belum Login -->
+      <!-- State 2: Belum Login (Dengan Logo Google Resmi) -->
       <section id="vault-state-unauth" class="state-card" hidden>
-        <span class="badge-neutral" style="margin-bottom:12px;">LOGIN GOOGLE</span>
-        <h1 class="section-title">Masuk Member</h1>
-        <p class="section-desc" style="margin-bottom:20px;">Gunakan Gmail yang sama dengan checkout Lynk.id.</p>
-        <button type="button" class="btn btn-primary" id="vault-login-btn">Lanjutkan dengan Google</button>
+        <span class="badge-green" style="margin-bottom:12px;">MEMBER AREA</span>
+        <h1 class="section-h2" style="font-size:30px;">Masuk ke Member Area</h1>
+        <p class="section-lead" style="margin-bottom:20px;">
+          Gunakan akun Google dengan Gmail yang sama seperti saat checkout paket di Lynk.id supaya kategori milikmu langsung terbuka otomatis.
+        </p>
+        <button type="button" class="btn btn-google btn-lg" id="vault-login-btn">
+          <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.09A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58V6.62H1.27a12 12 0 0 0 0 10.76l4.01-3.09z"/>
+            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4.01 3.09c.95-2.84 3.6-4.95 6.72-4.95z"/>
+          </svg>
+          <span>Lanjutkan dengan Google</span>
+        </button>
       </section>
 
-      <!-- State 3: Locked State -->
+      <!-- State 3: Locked State (Login tapi belum punya paket) -->
       <section id="vault-state-locked" class="state-card" hidden>
-        <h1 class="section-title">Akses Member Terkunci</h1>
-        <p class="section-desc" style="margin-bottom:20px;">
-          Email ini belum terdaftar sebagai Member Lifetime.
+        <span class="badge-danger" style="margin-bottom:12px;">BELUM ADA PAKET AKTIF</span>
+        <h1 class="section-h2" style="font-size:30px;">Akses Member Terkunci</h1>
+        <p class="section-lead" style="margin-bottom:20px;">
+          Email ini belum terdaftar memiliki paket Lifetime. Pilih paket kategori atau ambil All-Access untuk membuka semua kategori plus Bonus.
         </p>
-        <div class="chip-row">
-          <button type="button" class="btn btn-primary" id="vault-upgrade-member">Jadi Member Rp35.000 →</button>
-          <a href="/#produk" class="btn btn-outline">Beli Satuan</a>
+        <div class="chip-row" style="gap:10px;">
+          <button type="button" class="btn btn-gold btn-pill" data-vault-buy-package="paket-all-access">Ambil All-Access Rp79.000</button>
+          <button type="button" class="btn btn-primary btn-pill" data-vault-buy-package="paket-alight-motion">Paket Alight Motion Rp35.000</button>
+          <a href="/#produk" class="btn btn-outline btn-pill">Beli Satuan</a>
         </div>
       </section>
 
-      <!-- State 4: Error State (HTTP 403) -->
+      <!-- State 4: Error State (HTTP 403 / Tautan Habis) -->
       <section id="vault-state-error403" class="state-card" hidden>
-        <span class="badge-danger" style="margin-bottom:12px;">TAUTAN HABIS</span>
-        <h1 class="section-title">Tautan Unduh Kedaluwarsa</h1>
-        <p class="section-desc" style="margin-bottom:20px;">Buat tautan unduh aman baru.</p>
-        <button type="button" class="btn btn-primary" id="vault-retry-download">Buat Tautan Baru</button>
+        <span class="badge-danger" style="margin-bottom:12px;">AKSES TIDAK TERSEDIA</span>
+        <h1 class="section-h2" style="font-size:30px;">Tautan Unduh Kedaluwarsa atau Terkunci</h1>
+        <p class="section-lead" id="vault-error403-msg" style="margin-bottom:20px;">
+          Buat tautan unduh aman baru atau pastikan paket aktifmu mencakup kategori gaya ini.
+        </p>
+        <div class="chip-row" style="gap:10px;">
+          <button type="button" class="btn btn-primary" id="vault-retry-download">Kembali ke Gaya</button>
+          <button type="button" class="btn btn-gold" data-vault-buy-package="paket-all-access">Upgrade All-Access Rp79.000</button>
+        </div>
       </section>
 
       <!-- State 5: Unlocked Member Workspace -->
       <div id="vault-state-unlocked" hidden>
-        <!-- View Gaya (dengan tab Alight Motion & Favoritku di dalamnya) -->
+        <!-- View Gaya -->
         <section id="vault-gaya-section">
-          <div class="section-head" style="margin-bottom:20px;">
+          <div class="vault-top-bar">
             <div>
-              <h1 class="section-title" style="margin-bottom:10px;">Gaya Motion</h1>
-              <div class="vault-category-tabs" role="tablist" aria-label="Kategori Gaya">
-                <button type="button" class="choice-chip is-active" id="vault-tab-am" data-vault-tab="alight-motion" role="tab" aria-selected="true">
-                  Alight Motion (<span id="vault-count-am">5</span>)
-                </button>
-                <button type="button" class="choice-chip" id="vault-tab-fav" data-vault-tab="favorites" role="tab" aria-selected="false">
-                  ★ Favoritku (<span id="vault-count-fav">0</span>)
-                </button>
-              </div>
+              <span class="badge-green" id="vault-skill-count" style="margin-bottom:10px;">5 SKILL TERBUKA</span>
+              <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Gaya Motion</h1>
+              <p class="section-lead" id="vault-category-desc" style="font-size:15px;">
+                Pilih gaya, racik prompt sesuai format videomu, lalu unduh skill-nya.
+              </p>
             </div>
-            <span class="badge-green" id="vault-skill-count">5 SKILL TERBUKA</span>
+
+            <div class="search-field">
+              <label for="vault-search" class="field-label">CARI GAYA DI KATEGORI INI</label>
+              <input type="search" id="vault-search" class="text-input" placeholder="Cari Arsip, Zoom, Whip, 60fps...">
+            </div>
+          </div>
+
+          <div class="vault-category-tabs" role="tablist" aria-label="Kategori Gaya Member" style="margin-bottom:20px;">
+            <button type="button" class="vault-tab-btn is-active" id="vault-tab-alight-motion" data-vault-tab="alight-motion" role="tab" aria-selected="true">
+              <span>Alight Motion</span>
+              <span class="mono" id="vault-count-alight-motion">5</span>
+              <span class="vault-tab-lock" id="vault-lock-alight-motion" hidden>Terkunci</span>
+            </button>
+            <button type="button" class="vault-tab-btn" id="vault-tab-animasi-2d" data-vault-tab="animasi-2d" role="tab" aria-selected="false">
+              <span>Animasi 2D</span>
+              <span class="mono" id="vault-count-animasi-2d">2</span>
+              <span class="vault-tab-lock" id="vault-lock-animasi-2d" hidden>Terkunci</span>
+            </button>
+            <button type="button" class="vault-tab-btn" id="vault-tab-motion-graphics" data-vault-tab="motion-graphics" role="tab" aria-selected="false">
+              <span>Motion Graphics</span>
+              <span class="mono" id="vault-count-motion-graphics">2</span>
+              <span class="vault-tab-lock" id="vault-lock-motion-graphics" hidden>Terkunci</span>
+            </button>
+            <button type="button" class="vault-tab-btn vault-tab-btn--bonus" id="vault-tab-bonus" data-vault-tab="bonus" role="tab" aria-selected="false">
+              <span>Bonus</span>
+              <span class="mono" id="vault-count-bonus">2</span>
+              <span class="vault-tab-lock" id="vault-lock-bonus" hidden>All-Access</span>
+            </button>
+            <button type="button" class="vault-tab-btn" id="vault-tab-favorites" data-vault-tab="favorites" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              <span>Favoritku</span>
+              <span class="mono" id="vault-count-fav">0</span>
+            </button>
+          </div>
+
+          <!-- Smart Category Unlock / Upgrade Banner -->
+          <div class="vault-upgrade-banner" id="vault-upgrade-banner" hidden>
+            <div>
+              <div class="mono" id="vault-banner-kicker" style="font-size:11px;font-weight:700;margin-bottom:4px;"></div>
+              <h2 class="decision-title" id="vault-banner-title" style="font-size:18px;margin-bottom:4px;"></h2>
+              <p class="section-lead" id="vault-banner-desc" style="font-size:14px;"></p>
+            </div>
+            <button type="button" class="btn btn-gold btn-pill btn-sm" id="vault-banner-cta" hidden>Upgrade All-Access Rp79.000</button>
           </div>
 
           <div class="vault-grid" id="vault-style-grid"></div>
         </section>
 
-        <!-- View Panduan -->
+        <!-- View Panduan (4 Langkah Rapi: Step 1 Unduh -> Step 2 Kirim -> Step 3 Ceritakan -> Step 4 Jawab) -->
         <section id="vault-guide-section" hidden>
-          <div class="section-head" style="margin-bottom:20px;">
+          <div class="vault-top-bar" style="margin-bottom:24px;">
             <div>
-              <h1 class="section-title" style="margin-bottom:6px;">Panduan Pakai Skill</h1>
-              <p class="section-desc">Kirim file skill ke AI kalian, lalu jawab pertanyaan AI agar video langsung jadi.</p>
+              <span class="badge-green" style="margin-bottom:10px;">4 LANGKAH MUDAH</span>
+              <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Panduan Pakai Skill</h1>
+              <p class="section-lead" style="font-size:15px;">
+                Unduh file skill dari kategori yang terbuka, kirim ke AI pilihanmu, lalu ikuti alur singkat di bawah.
+              </p>
             </div>
-            <span class="badge-green">3 LANGKAH MUDAH</span>
           </div>
 
-          <div class="guide-steps-grid">
+          <div class="guide-steps-4">
             <article class="guide-step-card">
               <span class="guide-step-num">01</span>
-              <h2 class="guide-step-title">Unduh skill di menu Gaya</h2>
+              <h2 class="guide-step-title">Unduh skill</h2>
               <p class="guide-step-desc">
-                Pilih gaya di <strong>Alight Motion</strong> atau <strong>★ Favoritku</strong>, klik <strong>✦ Pakai gaya ini</strong>, lalu klik <strong>Unduh Skill</strong>.
+                Pilih gaya dari kategori yang terbuka atau Favoritku, klik <strong>Pakai gaya ini</strong>, lalu klik <strong>Unduh Skill</strong>.
               </p>
             </article>
 
@@ -136,15 +204,23 @@
               <span class="guide-step-num">02</span>
               <h2 class="guide-step-title">Kirim skill ke AI kalian</h2>
               <p class="guide-step-desc">
-                Upload file skill ke Antigravity, Claude Code, atau Gemini, lalu ceritakan singkat ide videomu di chat yang sama.
+                Upload atau pasang file skill yang baru diunduh ke Antigravity, Claude Code, atau Gemini di sesi chat baru.
               </p>
             </article>
 
             <article class="guide-step-card">
               <span class="guide-step-num">03</span>
+              <h2 class="guide-step-title">Ceritakan ide videomu</h2>
+              <p class="guide-step-desc">
+                Tempel hasil <strong>Racik Prompt</strong> atau tulis singkat video apa yang mau dibuat langsung di chat yang sama.
+              </p>
+            </article>
+
+            <article class="guide-step-card">
+              <span class="guide-step-num">04</span>
               <h2 class="guide-step-title">Jawab pertanyaan dari AI</h2>
               <p class="guide-step-desc">
-                AI akan menanyakan detail yang dibutuhkan (teks, warna, durasi, atau aset), lalu langsung merakit video motion bergaya Alight Motion.
+                AI akan menanyakan detail yang dibutuhkan (teks, warna, durasi, atau aset) lalu langsung merakit video motion-nya.
               </p>
             </article>
           </div>
@@ -153,32 +229,88 @@
     </main>
   </div>
 
-  <!-- Modal Split 9:16 "Pakai gaya ini" (Video Kiri + Info & Unduh Skill Kanan) -->
+  <!-- Modal Split 9:16 "Pakai gaya ini" (Preview Kiri + Racik Prompt & Unduh Skill Kanan) -->
   <div class="modal-backdrop" id="modal-vault-style" hidden role="dialog" aria-modal="true" aria-labelledby="vault-panel-heading">
     <div class="modal-dialog modal-dialog--split">
       <div class="modal-split-grid">
-        <div class="portrait-stage modal-split-video" id="vault-modal-stage" style="cursor:default;"></div>
+        <div class="portrait-stage modal-split-video" id="vault-modal-stage"></div>
 
         <div class="modal-split-side">
           <div>
-            <div class="modal-head" style="margin-bottom:12px;">
+            <div class="modal-head" style="margin-bottom:10px;">
               <div>
-                <span class="badge-green" style="margin-bottom:6px;">MEMBER ALL-ACCESS</span>
+                <span class="badge-green" id="vault-modal-badge" style="margin-bottom:6px;">ALIGHT MOTION</span>
                 <h2 class="modal-title" id="vault-panel-heading"><span id="vault-selected-style">AM-01 Arsip Kinetic</span></h2>
                 <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="vault-selected-meta"></div>
               </div>
-              <button type="button" class="modal-close" data-modal-close aria-label="Tutup panel gaya">✕</button>
+              <button type="button" class="modal-close" data-modal-close aria-label="Tutup panel gaya">X</button>
             </div>
 
-            <p class="section-desc" id="vault-selected-desc" style="margin-bottom:16px;"></p>
-            <div class="mono" id="vault-changelog" style="font-size:12px;color:var(--text-secondary);"></div>
+            <p class="section-lead" id="vault-selected-desc" style="font-size:14px;margin-bottom:10px;"></p>
+            <div class="mono" id="vault-changelog" style="font-size:11.5px;color:var(--text-secondary);margin-bottom:14px;"></div>
+
+            <!-- Alat Racik Prompt Interaktif -->
+            <div class="racik-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="field-label">RACIK PROMPT OTOMATIS</span>
+                <button type="button" class="btn btn-outline btn-sm" id="vault-copy-prompt">Salin Prompt</button>
+              </div>
+
+              <div>
+                <span class="field-label" style="display:block;margin-bottom:4px;">RASIO VIDEO</span>
+                <div class="chip-row" id="vault-ratio-chips"></div>
+              </div>
+
+              <div class="racik-row-2">
+                <div>
+                  <span class="field-label" style="display:block;margin-bottom:4px;">TEMPO GERAKAN</span>
+                  <div class="chip-row" id="vault-tempo-chips"></div>
+                </div>
+
+                <div>
+                  <span class="field-label" style="display:block;margin-bottom:4px;">DURASI TARGET</span>
+                  <div class="chip-row" id="vault-duration-chips"></div>
+                </div>
+              </div>
+
+              <div>
+                <label for="vault-prompt-topic" class="field-label" style="display:block;margin-bottom:4px;">TOPIK VIDEO (OPSIONAL)</label>
+                <input type="text" id="vault-prompt-topic" class="text-input" maxlength="140" placeholder="Contoh: Promo kopi susu aren untuk Reels">
+              </div>
+
+              <pre class="prompt-code" id="vault-prompt-output"></pre>
+            </div>
           </div>
 
-          <div style="display:grid;gap:10px;margin-top:16px;">
-            <button type="button" class="btn btn-tertiary btn-full" id="vault-download-btn">↓ Unduh Skill</button>
+          <div style="display:grid;gap:8px;margin-top:14px;">
+            <button type="button" class="btn btn-tertiary btn-full" id="vault-download-btn">Unduh Skill</button>
             <p class="offer-note" id="vault-download-status" hidden style="margin-top:0;"></p>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Checkout Preview (untuk tombol Upgrade Paket saat URL Lynk.id masih placeholder) -->
+  <div class="modal-backdrop" id="modal-vault-checkout" hidden role="dialog" aria-modal="true" aria-labelledby="vault-checkout-heading">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="badge-gold" style="margin-bottom:8px;">UPGRADE PAKET LYNK.ID</span>
+          <h2 class="modal-title" id="vault-checkout-heading">Pratinjau Checkout</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
+      </div>
+      <div class="info-callout">
+        <div style="font-weight:700;color:var(--text-headline);margin-bottom:4px;" id="vault-checkout-title"></div>
+        <div class="mono" style="font-size:20px;font-weight:700;color:var(--accent-tertiary);" id="vault-checkout-price"></div>
+        <div class="mono" style="font-size:11px;margin-top:8px;word-break:break-all;" id="vault-checkout-url"></div>
+      </div>
+      <p class="section-lead" style="font-size:14px;">
+        Gunakan Gmail yang sama dengan akun Member Area kamu saat checkout di Lynk.id supaya kategori baru otomatis terbuka tanpa konfirmasi manual.
+      </p>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" data-modal-close>Tutup</button>
       </div>
     </div>
   </div>
