@@ -1,5 +1,5 @@
 /**
- * PresetorLab v3.0: Member Area Controller (/vault)
+ * Presetor.id: Member Area Controller (/vault)
  * Per-category unlock (Alight Motion, Animasi 2D, Motion Graphics, Bonus + Favoritku),
  * live search, smart upgrade banner, Racik Prompt interaktif, dan Signed URL download.
  * Zero innerHTML (XSS-safe DOM creation).
@@ -281,10 +281,10 @@ function renderStateVisibility() {
   if (statusBadge) {
     if (state.viewMode === "unlocked") {
       if (state.hasAllAccess) {
-        statusBadge.className = "badge-gold";
+        statusBadge.className = "badge-espresso";
         statusBadge.textContent = "ALL-ACCESS + BONUS";
       } else {
-        statusBadge.className = "badge-green";
+        statusBadge.className = "badge-teal";
         statusBadge.textContent = "MEMBER KATEGORI AKTIF";
       }
     } else if (state.viewMode === "locked") {
@@ -498,7 +498,7 @@ function renderVaultWorkspace() {
     metaRow.appendChild(
       createEl(
         "span",
-        canUse ? "badge-green" : !catUnlocked ? "badge-gold" : "badge-neutral",
+        canUse ? "badge-teal" : !catUnlocked ? "badge-vermilion" : "badge-neutral",
         canUse ? "Terbuka" : !catUnlocked ? "Terkunci" : "Segera"
       )
     );
@@ -512,7 +512,7 @@ function renderVaultWorkspace() {
       useBtn.addEventListener("click", () => openStyleModal(skill));
       body.appendChild(useBtn);
     } else if (!catUnlocked) {
-      const upgBtn = createEl("button", "btn btn-gold btn-sm btn-full", "Upgrade All-Access");
+      const upgBtn = createEl("button", "btn btn-ink btn-sm btn-full", "Upgrade All-Access");
       upgBtn.type = "button";
       upgBtn.addEventListener("click", () => openUpgradeCheckout("paket-all-access"));
       body.appendChild(upgBtn);

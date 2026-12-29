@@ -1,52 +1,49 @@
 /* ==========================================================================
-   PresetorLab v3.0: Design Tokens (Light Daylight Default + Obsidian Dark)
-   Seluruh pasangan warna telah terverifikasi WCAG AA (>= 4.5:1 teks normal).
+   Presetor.id: Design Tokens (Warm Paper + Vermilion Studio & Obsidian Dark)
+   Seluruh pasangan warna terverifikasi WCAG AA (>= 4.5:1 teks, >= 3.0:1 kontrol).
    ========================================================================== */
 
 :root {
-  /* Light Mode (Default: Cerah, Editorial, Clean ala Studio Daylight) */
-  --bg-canvas: #f6f8fc;
-  --bg-deep: #eaf0f8;
+  /* Light Mode (Default: Warm Paper Editorial Studio) */
+  --bg-canvas: #faf8f4;
+  --bg-deep: #f2eee6;
   --bg-card: #ffffff;
-  --bg-card-hover: #fbfdff;
-  --bg-input: #f1f5fa;
-  --bg-hero-top: #b8dfff;
-  --bg-hero-mid: #dff0ff;
-  --bg-bonus: #ffcf40;
-  --bg-bonus-soft: #fff6d6;
-  --bg-pill: rgba(91, 61, 245, 0.1);
-  --bg-pill-green: #ecfdf5;
-  --bg-pill-gold: #fff4cc;
-  --bg-pill-danger: #fef2f2;
+  --bg-card-hover: #fdfbf7;
+  --bg-input: #f4f0e8;
+  --bg-espresso: #191817;
+  --bg-espresso-card: #242220;
+  --bg-vermilion-soft: #fff0eb;
+  --bg-teal-soft: #eaf6f2;
+  --bg-danger-soft: #fef2f2;
 
-  --text-headline: #111827;
-  --text-body: #475569;
-  --text-secondary: #525866;
-  --text-on-gold: #111827;
-  --text-on-violet: #ffffff;
-  --text-on-bonus: #111827;
-  --text-on-bonus-muted: #3b2e07;
+  --text-headline: #141413;
+  --text-body: #4b4843;
+  --text-secondary: #5c5852;
+  --text-on-primary: #ffffff;
+  --text-on-espresso: #faf8f4;
+  --text-on-espresso-muted: #d6cfc4;
 
-  --accent-gold: #ffcf40;
-  --accent-gold-hover: #f5be20;
-  --accent-primary: #5b3df5;
-  --accent-primary-hover: #4a2ce0;
-  --accent-tertiary: #0f7655;
-  --accent-tertiary-hover: #0b5d42;
-  --accent-danger: #c81e3a;
+  --accent-primary: #c83718;
+  --accent-primary-hover: #ad2d12;
+  --accent-primary-text: #bf3416;
+  --accent-primary-on-dark: #ff8566;
+  --accent-tertiary: #0f6e56;
+  --accent-tertiary-hover: #0a5743;
+  --accent-danger: #b91c34;
 
-  --border-subtle: #d6e0ee;
-  --border-control: #748094;
-  --border-strong: #64748b;
-  --border-accent: rgba(91, 61, 245, 0.45);
-  --focus-ring: #5b3df5;
-  --shadow-card: 0 2px 10px rgba(17, 24, 39, 0.04);
-  --shadow-deck: 0 20px 48px rgba(17, 24, 39, 0.18);
-  --shadow-modal: 0 24px 60px rgba(17, 24, 39, 0.22);
+  --border-subtle: #e4ddd2;
+  --border-control: #7d776e;
+  --border-strong: #5c5852;
+  --border-espresso: #33302d;
+  --focus-ring: #c83718;
+
+  --shadow-card: 0 2px 10px rgba(20, 20, 19, 0.04);
+  --shadow-monitor: 0 20px 44px rgba(20, 20, 19, 0.16);
+  --shadow-modal: 0 24px 60px rgba(20, 20, 19, 0.24);
 
   /* Typography */
   --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing Scale */
@@ -62,12 +59,12 @@
   --space-16: 64px;
   --space-20: 80px;
 
-  /* Deliberate Radius Hierarchy (Not pill everywhere) */
+  /* Deliberate Architectural Radius Hierarchy */
+  --radius-xs: 4px;
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 26px;
-  --radius-pill: 999px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
 
   --container-max: 1180px;
   --header-height: 68px;
@@ -75,46 +72,43 @@
   /* Motion */
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-fast: 150ms;
-  --dur-base: 240ms;
+  --dur-base: 220ms;
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #13141a;
-  --bg-deep: #0e0f14;
-  --bg-card: #1c1e26;
-  --bg-card-hover: #232631;
-  --bg-input: #161820;
-  --bg-hero-top: #182035;
-  --bg-hero-mid: #151926;
-  --bg-bonus: #ffcf40;
-  --bg-bonus-soft: #2a2415;
-  --bg-pill: rgba(139, 112, 255, 0.16);
-  --bg-pill-green: rgba(61, 213, 152, 0.14);
-  --bg-pill-gold: rgba(255, 207, 64, 0.16);
-  --bg-pill-danger: rgba(244, 63, 94, 0.16);
+  --bg-canvas: #121110;
+  --bg-deep: #0c0b0a;
+  --bg-card: #1b1917;
+  --bg-card-hover: #23201e;
+  --bg-input: #161413;
+  --bg-espresso: #211e1b;
+  --bg-espresso-card: #292522;
+  --bg-vermilion-soft: #331d17;
+  --bg-teal-soft: #152b24;
+  --bg-danger-soft: #3b1c24;
 
-  --text-headline: #f8fafc;
-  --text-body: #a3b0c2;
-  --text-secondary: #94a3b8;
-  --text-on-gold: #111827;
-  --text-on-violet: #ffffff;
-  --text-on-bonus: #111827;
-  --text-on-bonus-muted: #3b2e07;
+  --text-headline: #f7f4ee;
+  --text-body: #bdb6ac;
+  --text-secondary: #a39c92;
+  --text-on-primary: #ffffff;
+  --text-on-espresso: #f7f4ee;
+  --text-on-espresso-muted: #d6cfc4;
 
-  --accent-gold: #ffcf40;
-  --accent-gold-hover: #f5be20;
-  --accent-primary: #6344f5;
-  --accent-primary-hover: #7558ff;
-  --accent-tertiary: #3dd598;
-  --accent-tertiary-hover: #2cb67d;
+  --accent-primary: #c83718;
+  --accent-primary-hover: #e04624;
+  --accent-primary-text: #ff8566;
+  --accent-primary-on-dark: #ff8566;
+  --accent-tertiary: #34d399;
+  --accent-tertiary-hover: #22b883;
   --accent-danger: #fb7185;
 
-  --border-subtle: #2b2f3d;
-  --border-control: #747d96;
-  --border-strong: #94a3b8;
-  --border-accent: rgba(139, 112, 255, 0.5);
-  --focus-ring: #8b70ff;
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
-  --shadow-deck: 0 24px 56px rgba(0, 0, 0, 0.55);
+  --border-subtle: #2e2a27;
+  --border-control: #78726a;
+  --border-strong: #a39c92;
+  --border-espresso: #433d38;
+  --focus-ring: #ff8566;
+
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-monitor: 0 24px 54px rgba(0, 0, 0, 0.52);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
 }

@@ -1,6 +1,6 @@
-# PresetorLab v3.0: Multi-Category Skill Store & Member Area
+# Presetor.id: Multi-Category Skill Store & Member Area
 
-Website etalase dan Member Area milik **Alvin** untuk menjual koleksi skill AI pembuat video motion. Dilengkapi tampilan Daylight terang (Light Mode default + Dark Mode toggle), Hero 5-Card Fanned Deck interaktif, 4 kategori gaya (**Alight Motion**, **Animasi 2D**, **Motion Graphics**, **Bonus**), paket Lifetime terpisah per kategori & All-Access dengan link Lynk.id masing-masing, Galeri Beli Satuan dengan filter + pencarian, Login Google, Racik Prompt khusus Member, Webhook Lynk.id, serta Private Storage Signed URL 60 detik.
+Website etalase dan Member Area milik **Alvin** untuk menjual koleksi skill AI pembuat video motion. Dilengkapi identitas visual orisinal **Warm Paper + Vermilion Orange + Espresso** (Light Mode default + Obsidian Dark toggle), Split Studio Hero dengan Monitor Preview `9:16` interaktif, Tabbed 4-Category Showcase (**Alight Motion**, **Animasi 2D**, **Motion Graphics**, **Bonus**), paket Lifetime terpisah per kategori & All-Access dengan link Lynk.id masing-masing, Galeri Beli Satuan dengan filter + pencarian, Timeline 4 Langkah Cara Pakai, Login Google, Racik Prompt khusus Member, Webhook Lynk.id, serta Private Storage Signed URL 60 detik.
 
 ## Cara Jalankan & Uji Lokal
 

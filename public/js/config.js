@@ -1,8 +1,10 @@
 /**
- * PresetorLab v3.0: Konfigurasi Publik (ZERO SECRETS)
+ * Presetor.id: Konfigurasi Publik (ZERO SECRETS)
  * Atur kategori, nama paket, harga, dan link produk Lynk.id terpisah di sini.
  * Jangan pernah menaruh SUPABASE_SERVICE_ROLE_KEY atau LYNK_MERCHANT_KEY di file ini.
  */
+
+export const BRAND_NAME = "Presetor.id";
 
 export const SUPABASE_PUBLIC_CONFIG = {
   url: globalThis.__PRESETORLAB_ENV__?.SUPABASE_URL || "https://dweucbnxkqjqfpruqdyo.supabase.co",
@@ -25,7 +27,7 @@ export const STYLE_CATEGORIES = [
     summary:
       "Gaya editan keyframe tegas, overshoot elastis, transisi whip cepat, dan kamera zoom ala Alight Motion.",
     packageSlug: "paket-alight-motion",
-    accentTone: "violet",
+    accentTone: "vermilion",
   },
   {
     id: "animasi-2d",
@@ -47,7 +49,7 @@ export const STYLE_CATEGORIES = [
     summary:
       "Video penjelasan, data bergerak, dan infografis editorial untuk konten edukasi maupun profil produk.",
     packageSlug: "paket-motion-graphics",
-    accentTone: "sky",
+    accentTone: "stone",
   },
   {
     id: "bonus",
@@ -58,7 +60,7 @@ export const STYLE_CATEGORIES = [
     summary:
       "Koleksi skill tambahan, pack transisi ekstra, dan preset eksperimental khusus member Lifetime All-Access.",
     packageSlug: "paket-all-access",
-    accentTone: "gold",
+    accentTone: "espresso",
   },
 ];
 
@@ -80,7 +82,7 @@ export const PACKAGE_CATALOG = [
     originalPriceIdr: 50000,
     priceIdr: 35000,
     lynkProductId: "PLACEHOLDER-PAKET-ALIGHT-MOTION",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-PAKET-ALIGHT-MOTION",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-ALIGHT-MOTION",
     tagline: "Bayar sekali untuk semua gaya kategori Alight Motion.",
     bestFor:
       "Pas buat kamu yang fokus bikin konten reels atau shorts bergaya editan Alight Motion tanpa butuh kategori lain.",
@@ -103,7 +105,7 @@ export const PACKAGE_CATALOG = [
     originalPriceIdr: 120000,
     priceIdr: 79000,
     lynkProductId: "PLACEHOLDER-PAKET-ALL-ACCESS",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-PAKET-ALL-ACCESS",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-ALL-ACCESS",
     tagline: "Semua kategori gaya sekarang & mendatang, plus kategori Bonus eksklusif.",
     bestFor:
       "Pas buat kreator yang ingin langsung punya Alight Motion hari ini, otomatis dapat Animasi 2D & Motion Graphics saat rilis, plus kategori Bonus.",
@@ -126,7 +128,7 @@ export const PACKAGE_CATALOG = [
     originalPriceIdr: 50000,
     priceIdr: 35000,
     lynkProductId: "PLACEHOLDER-PAKET-ANIMASI-2D",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-PAKET-ANIMASI-2D",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-ANIMASI-2D",
     tagline: "Khusus seluruh gaya kategori Animasi 2D (segera hadir).",
     bestFor: "Sedang dalam tahap produksi. Pembeli All-Access otomatis menerimanya saat rilis.",
     highlights: [
@@ -147,7 +149,7 @@ export const PACKAGE_CATALOG = [
     originalPriceIdr: 50000,
     priceIdr: 35000,
     lynkProductId: "PLACEHOLDER-PAKET-MOTION-GRAPHICS",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-PAKET-MOTION-GRAPHICS",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-MOTION-GRAPHICS",
     tagline: "Khusus seluruh gaya kategori Motion Graphics (segera hadir).",
     bestFor: "Sedang dalam tahap produksi. Pembeli All-Access otomatis menerimanya saat rilis.",
     highlights: [
@@ -185,7 +187,7 @@ export const SKILL_CATALOG = [
     zipFilename: "am-01-arsip-kinetic.zip",
     zipSizeKb: 420,
     version: "v1.0",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-SATUAN-01",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-01",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "arsip",
@@ -208,7 +210,7 @@ export const SKILL_CATALOG = [
     zipFilename: "am-02-blueprint-zoom.zip",
     zipSizeKb: 510,
     version: "v1.0",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-SATUAN-02",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-02",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "blueprint",
@@ -231,7 +233,7 @@ export const SKILL_CATALOG = [
     zipFilename: "am-03-sketsa-whip-cut.zip",
     zipSizeKb: 380,
     version: "v1.0",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-SATUAN-03",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-03",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "sketsa",
@@ -254,7 +256,7 @@ export const SKILL_CATALOG = [
     zipFilename: "am-04-geometrik-60.zip",
     zipSizeKb: 465,
     version: "v1.0",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-SATUAN-04",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-04",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "geometrik",
@@ -277,7 +279,7 @@ export const SKILL_CATALOG = [
     zipFilename: "am-05-editorial-slide.zip",
     zipSizeKb: 490,
     version: "v1.0",
-    lynkCheckoutUrl: "https://lynk.id/presetorlab/PLACEHOLDER-SATUAN-05",
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-05",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "editorial",

@@ -698,7 +698,7 @@ await test("AUDIT-SQL-RLS", "RLS per-kategori aktif di semua tabel + Private Buc
   assert.ok(sql.includes("VALUES ('skill-presets', 'skill-presets', FALSE)"));
 });
 
-await test("AUDIT-UI-V3", "Light Daylight default + Dark toggle, 4 langkah Cara Pakai benar, Logo Google resmi, zero em dash", () => {
+await test("AUDIT-UI-V3", "Presetor.id Warm Paper + Vermilion + Espresso, Light/Dark toggle, 4 langkah Cara Pakai, Logo Google resmi, zero em dash", () => {
   const tokens = fs.readFileSync(path.join(ROOT, "public", "css", "tokens.css"), "utf8");
   const indexHtml = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const vaultHtml = fs.readFileSync(path.join(ROOT, "public", "vault.html"), "utf8");
@@ -706,12 +706,19 @@ await test("AUDIT-UI-V3", "Light Daylight default + Dark toggle, 4 langkah Cara 
   const vaultJs = fs.readFileSync(path.join(ROOT, "public", "js", "vault.js"), "utf8");
   const configJs = fs.readFileSync(path.join(ROOT, "public", "js", "config.js"), "utf8");
 
-  // Light Mode default + Dark tokens
+  // Brand Presetor.id (zero leftover PresetorLab in visible HTML)
+  assert.ok(indexHtml.includes("Presetor.id"));
+  assert.ok(vaultHtml.includes("Presetor.id"));
+  assert.ok(!indexHtml.includes("PresetorLab"), "Nama lama PresetorLab masih muncul di index.html");
+  assert.ok(!vaultHtml.includes("PresetorLab"), "Nama lama PresetorLab masih muncul di vault.html");
+
+  // Light Mode Warm Paper default + Vermilion + Espresso + Dark tokens
   assert.ok(indexHtml.includes('data-theme="light"'));
   assert.ok(vaultHtml.includes('data-theme="light"'));
   assert.ok(tokens.includes('[data-theme="dark"]'));
-  assert.ok(tokens.includes("--bg-hero-top:"));
-  assert.ok(tokens.includes("--bg-bonus:"));
+  assert.ok(tokens.includes("#faf8f4"));
+  assert.ok(tokens.includes("#c83718"));
+  assert.ok(tokens.includes("--bg-espresso:"));
 
   // Zero em dash across all public UI & JS copy
   for (const [name, content] of [
@@ -739,10 +746,13 @@ await test("AUDIT-UI-V3", "Light Daylight default + Dark toggle, 4 langkah Cara 
     assert.ok(html.includes("#4285F4") && html.includes("#34A853") && html.includes("#FBBC05") && html.includes("#EA4335"), `Warna resmi Google SVG kurang di ${name}`);
   }
 
-  // Hero 5-card fanned deck, 4 kategori showcase, galeri search, Racik Prompt khusus Vault
-  assert.ok(indexHtml.includes('id="hero-fanned-deck"'));
-  assert.ok(indexHtml.includes('id="category-showcase-list"'));
+  // Original Presetor.id layout: Split Studio Console, Tabbed Category Stage, Galeri Search, Timeline 4 Langkah
+  assert.ok(indexHtml.includes('id="hero-monitor-stage"'));
+  assert.ok(indexHtml.includes('id="hero-track-rail"'));
+  assert.ok(indexHtml.includes('id="category-tab-bar"'));
+  assert.ok(indexHtml.includes('id="category-stage-panel"'));
   assert.ok(indexHtml.includes('id="gallery-search"'));
+  assert.ok(indexHtml.includes('class="timeline-4"'));
   assert.ok(!indexHtml.includes("modal-racik-prompt"), "Racik Prompt publik tidak boleh di Home");
   assert.ok(vaultHtml.includes('id="vault-prompt-output"'), "Racik Prompt wajib ada di Member Area (/vault)");
   assert.ok(vaultHtml.includes('data-vault-tab="alight-motion"'));

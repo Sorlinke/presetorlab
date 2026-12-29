@@ -1,8 +1,8 @@
 /**
- * PresetorLab v3.0: Dual Theme Manager (Light Daylight Default + Obsidian Dark Toggle)
+ * Presetor.id: Dual Theme Manager (Warm Paper Light Default + Obsidian Dark Toggle)
  */
 
-const THEME_STORAGE_KEY = "presetorlab_theme_v3";
+const THEME_STORAGE_KEY = "presetorid_theme_v1";
 
 export function getSavedTheme() {
   try {
@@ -34,8 +34,8 @@ export function applyTheme(theme) {
     }
     const sunIcon = btn.querySelector("[data-icon-sun]");
     const moonIcon = btn.querySelector("[data-icon-moon]");
-    if (sunIcon) sunIcon.hidden = next === "dark";
-    if (moonIcon) moonIcon.hidden = next !== "dark";
+    if (sunIcon) sunIcon.toggleAttribute("hidden", next === "dark");
+    if (moonIcon) moonIcon.toggleAttribute("hidden", next !== "dark");
   });
   return next;
 }

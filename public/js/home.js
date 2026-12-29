@@ -1,7 +1,8 @@
 /**
- * PresetorLab v3.0: Home Page Controller
- * Hero 5-Card Fanned Deck, 4 Kategori Showcase, Galeri Satuan + Filter/Search,
- * Multi-Package Lynk.id Checkout, Google OAuth Modal, XSS-Safe DOM rendering.
+ * Presetor.id: Home Page Controller
+ * Split Studio Preview Monitor + 5-Track Rail, Tabbed 4-Category Stage,
+ * Galeri Satuan + Filter/Search, Multi-Package Lynk.id Checkout, Google OAuth.
+ * Zero innerHTML (XSS-safe DOM rendering).
  */
 
 import {
@@ -31,6 +32,7 @@ const state = {
   unlockedCategories: new Set(),
   userEmail: "",
   heroIndex: 0,
+  activeShowcaseCategory: "alight-motion",
   galleryCategory: "all",
   galleryQuery: "",
 };
@@ -73,7 +75,7 @@ function handleCheckout(itemTitle, priceIdr, checkoutUrl, isPackage) {
   if (urlEl) urlEl.textContent = checkoutUrl || "URL Lynk.id belum diisi di config.js";
   if (noteEl) {
     noteEl.textContent = isPackage
-      ? "Gunakan Gmail aktif saat checkout di Lynk.id agar kategori paketmu otomatis terbuka saat login Google di Member Area."
+      ? "Gunakan Gmail aktif saat checkout di Lynk.id agar kategori paketmu otomatis terbuka saat login Google di Member Area Presetor.id."
       : "Checkout satuan langsung lewat Lynk.id tanpa perlu login website.";
   }
   openModal("modal-checkout-preview");
@@ -107,9 +109,7 @@ function openVideoPreview(skill) {
   if (metaEl) metaEl.textContent = `9:16 • ${skill.duration} • ${skill.version}`;
   if (descEl) descEl.textContent = skill.summary;
 
-  if (priceBox) {
-    priceBox.hidden = skill.status !== "available";
-  }
+  if (priceBox) priceBox.hidden = skill.status !== "available";
   if (origPriceEl) {
     origPriceEl.textContent = discPct > 0 ? formatIdr(skill.originalPriceIdr) : "";
     origPriceEl.hidden = discPct <= 0;
@@ -148,193 +148,192 @@ function openVideoPreview(skill) {
 }
 
 /* ==========================================================================
-   1. Interactive 5-Card Fanned Hero Deck
+   1. Interactive Studio Preview Monitor + 5-Track Rail
    ========================================================================== */
-function getDeckOffset(index, activeIndex, total) {
-  let diff = index - activeIndex;
-  const half = Math.floor(total / 2);
-  if (diff > half) diff -= total;
-  if (diff < -half) diff += total;
-  return diff;
-}
-
-function renderHeroDeck() {
-  const deckEl = document.getElementById("hero-fanned-deck");
-  const pillsEl = document.getElementById("deck-pills");
-  const codeEl = document.getElementById("deck-active-code");
-  const titleEl = document.getElementById("deck-active-title");
-  const priceEl = document.getElementById("deck-active-price");
-  const openBtn = document.getElementById("deck-open-preview");
-  if (!deckEl || heroItems.length === 0) return;
+function renderHeroConsole() {
+  const monitorEl = document.getElementById("hero-monitor-stage");
+  const railEl = document.getElementById("hero-track-rail");
+  const tcEl = document.getElementById("hero-monitor-timecode");
+  const titleEl = document.getElementById("hero-monitor-title");
+  const priceEl = document.getElementById("hero-monitor-price");
+  const openBtn = document.getElementById("hero-open-preview");
+  if (!monitorEl || !railEl || heroItems.length === 0) return;
 
   const activeSkill = heroItems[state.heroIndex];
 
-  if (deckEl.children.length === 0) {
-    heroItems.forEach((skill, idx) => {
-      const cardBtn = createEl("button", "deck-card");
-      cardBtn.type = "button";
-      cardBtn.dataset.deckIdx = String(idx);
-      cardBtn.setAttribute("aria-label", `Pilih contoh gaya ${skill.title}`);
-      cardBtn.appendChild(buildPortraitPoster(skill, { showPlay: true }));
-      cardBtn.addEventListener("click", () => {
-        if (state.heroIndex === idx) {
-          openVideoPreview(skill);
-        } else {
-          state.heroIndex = idx;
-          renderHeroDeck();
-        }
-      });
-      deckEl.appendChild(cardBtn);
-    });
-  }
+  monitorEl.textContent = "";
+  monitorEl.appendChild(buildPortraitPoster(activeSkill, { showPlay: true }));
+  monitorEl.setAttribute("aria-label", `Putar detail gaya ${activeSkill.title}`);
+  monitorEl.onclick = () => openVideoPreview(activeSkill);
 
-  Array.from(deckEl.children).forEach((node, idx) => {
-    const offset = getDeckOffset(idx, state.heroIndex, heroItems.length);
-    node.setAttribute("data-offset", String(offset));
-    node.setAttribute("aria-current", offset === 0 ? "true" : "false");
-  });
-
-  if (pillsEl) {
-    pillsEl.textContent = "";
-    heroItems.forEach((skill, idx) => {
-      const pill = createEl(
-        "button",
-        idx === state.heroIndex ? "deck-pill is-active" : "deck-pill",
-        skill.title
-      );
-      pill.type = "button";
-      pill.setAttribute("role", "tab");
-      pill.setAttribute("aria-selected", idx === state.heroIndex ? "true" : "false");
-      pill.addEventListener("click", () => {
-        state.heroIndex = idx;
-        renderHeroDeck();
-      });
-      pillsEl.appendChild(pill);
-    });
-  }
-
-  if (codeEl) codeEl.textContent = activeSkill.code;
+  if (tcEl) tcEl.textContent = `${activeSkill.code} • ${activeSkill.duration}`;
   if (titleEl) titleEl.textContent = activeSkill.title;
-  if (priceEl) priceEl.textContent = formatIdr(activeSkill.priceIdr);
-  if (openBtn) {
-    openBtn.onclick = () => openVideoPreview(activeSkill);
-  }
+  if (priceEl) priceEl.textContent = `Satuan ${formatIdr(activeSkill.priceIdr)}`;
+  if (openBtn) openBtn.onclick = () => openVideoPreview(activeSkill);
+
+  railEl.textContent = "";
+  heroItems.forEach((skill, idx) => {
+    const active = idx === state.heroIndex;
+    const btn = createEl("button", active ? "track-btn is-active" : "track-btn");
+    btn.type = "button";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+
+    const left = createEl("span", "", skill.title);
+    const code = createEl("span", "track-btn-code", skill.code);
+    btn.appendChild(left);
+    btn.appendChild(code);
+
+    btn.addEventListener("click", () => {
+      state.heroIndex = idx;
+      renderHeroConsole();
+    });
+    railEl.appendChild(btn);
+  });
 }
 
 /* ==========================================================================
-   2. Four Stacked Editorial Category Showcase Cards (ala Foto 3)
+   2. Tabbed Interactive 4-Category Showcase Stage (#kategori)
    ========================================================================== */
-function renderCategoryShowcase() {
-  const container = document.getElementById("category-showcase-list");
-  if (!container) return;
-  container.textContent = "";
+function renderCategoryStage() {
+  const tabBar = document.getElementById("category-tab-bar");
+  const panel = document.getElementById("category-stage-panel");
+  if (!tabBar || !panel) return;
 
-  STYLE_CATEGORIES.forEach((cat) => {
-    const items = SKILL_CATALOG.filter((s) => s.category === cat.id);
-    const pkg = getPackageBySlug(cat.packageSlug);
+  tabBar.textContent = "";
+  STYLE_CATEGORIES.forEach((cat, idx) => {
+    const active = cat.id === state.activeShowcaseCategory;
     const isBonus = cat.id === "bonus";
+    const cls = [
+      "cat-tab-btn",
+      isBonus ? "cat-tab-btn--bonus" : "",
+      active ? "is-active" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
-    const card = createEl(
-      "article",
-      isBonus ? "category-showcase-card category-showcase-card--bonus" : "category-showcase-card"
-    );
-    card.id = `cat-${cat.id}`;
+    const tab = createEl("button", cls);
+    tab.type = "button";
+    tab.id = `tab-cat-${cat.id}`;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", active ? "true" : "false");
 
-    const head = createEl("div", "cat-card-head");
-
-    const leftCol = createEl("div");
-    const statusBadge = createEl(
-      "span",
+    const statusText =
       cat.status === "available"
-        ? "badge-green"
+        ? `0${idx + 1} • TERSEDIA`
         : isBonus
-          ? "badge-neutral"
-          : "badge-neutral",
-      cat.status === "available"
-        ? "TERSEDIA SEKARANG"
-        : isBonus
-          ? "KHUSUS ALL-ACCESS • SEGERA HADIR"
-          : "SEGERA HADIR"
-    );
-    statusBadge.style.marginBottom = "10px";
-    leftCol.appendChild(statusBadge);
-    leftCol.appendChild(createEl("h3", "cat-card-title", cat.name));
-    head.appendChild(leftCol);
+          ? `0${idx + 1} • ALL-ACCESS`
+          : `0${idx + 1} • SEGERA`;
 
-    const rightCol = createEl("div");
-    rightCol.appendChild(createEl("p", "cat-card-desc", cat.summary));
+    tab.appendChild(createEl("span", "cat-tab-num", statusText));
+    tab.appendChild(createEl("span", "cat-tab-name", cat.name));
 
-    const metaRow = createEl("div", "cat-meta-row");
-    metaRow.appendChild(createEl("span", "cat-meta-item", cat.tierLabel));
-    metaRow.appendChild(
-      createEl(
-        "span",
-        "cat-meta-item mono",
-        cat.status === "available" ? `${items.length} gaya aktif` : `${items.length} konsep disiapkan`
-      )
-    );
-    rightCol.appendChild(metaRow);
-
-    if (cat.status === "available" && pkg) {
-      const ctaBtn = createEl(
-        "button",
-        "btn btn-primary btn-sm btn-pill",
-        `Ambil ${pkg.name} (${formatIdr(pkg.priceIdr)})`
-      );
-      ctaBtn.type = "button";
-      ctaBtn.addEventListener("click", () => handlePackagePurchase(pkg.slug));
-      rightCol.appendChild(ctaBtn);
-    } else if (isBonus) {
-      const ctaBtn = createEl(
-        "button",
-        "btn btn-dark-solid btn-sm btn-pill",
-        `Ambil All-Access (${formatIdr(getPackageBySlug("paket-all-access").priceIdr)})`
-      );
-      ctaBtn.type = "button";
-      ctaBtn.addEventListener("click", () => handlePackagePurchase("paket-all-access"));
-      rightCol.appendChild(ctaBtn);
-    }
-
-    head.appendChild(rightCol);
-    card.appendChild(head);
-
-    // Portrait Strip
-    const strip = createEl(
-      "div",
-      items.length <= 2 ? "cat-portrait-strip cat-portrait-strip--compact" : "cat-portrait-strip"
-    );
-
-    items.forEach((skill) => {
-      const thumbBtn = createEl("button", "cat-thumb-btn portrait-card-trigger");
-      thumbBtn.type = "button";
-      thumbBtn.disabled = skill.status !== "available";
-      thumbBtn.setAttribute(
-        "aria-label",
-        skill.status === "available"
-          ? `Lihat preview ${skill.title}`
-          : `${skill.title} segera hadir`
-      );
-
-      const frame = createEl("div", "cat-thumb-frame");
-      frame.appendChild(buildPortraitPoster(skill, { showPlay: skill.status === "available" }));
-      thumbBtn.appendChild(frame);
-
-      const caption = createEl("div", "cat-thumb-caption");
-      caption.appendChild(createEl("span", "cat-thumb-name", skill.title));
-      if (skill.status === "available") {
-        caption.appendChild(createEl("span", "mono", formatIdr(skill.priceIdr)));
-      }
-      thumbBtn.appendChild(caption);
-
-      if (skill.status === "available") {
-        thumbBtn.addEventListener("click", () => openVideoPreview(skill));
-      }
-      strip.appendChild(thumbBtn);
+    tab.addEventListener("click", () => {
+      state.activeShowcaseCategory = cat.id;
+      renderCategoryStage();
     });
-
-    card.appendChild(strip);
-    container.appendChild(card);
+    tabBar.appendChild(tab);
   });
+
+  const activeCat = getCategoryById(state.activeShowcaseCategory);
+  const items = SKILL_CATALOG.filter((s) => s.category === activeCat.id);
+  const pkg = getPackageBySlug(activeCat.packageSlug);
+  const allPkg = getPackageBySlug("paket-all-access");
+  const isBonus = activeCat.id === "bonus";
+
+  panel.className = isBonus ? "cat-stage-panel cat-stage-panel--espresso" : "cat-stage-panel";
+  panel.setAttribute("aria-labelledby", `tab-cat-${activeCat.id}`);
+  panel.textContent = "";
+
+  const head = createEl("div", "cat-stage-head");
+  const info = createEl("div");
+
+  const statusBadge = createEl(
+    "span",
+    activeCat.status === "available"
+      ? "badge-teal"
+      : isBonus
+        ? "badge-vermilion"
+        : "badge-neutral",
+    activeCat.status === "available"
+      ? "TERSEDIA SEKARANG"
+      : isBonus
+        ? "KHUSUS ALL-ACCESS • SEGERA HADIR"
+        : "SEGERA HADIR"
+  );
+  info.appendChild(statusBadge);
+  info.appendChild(createEl("h3", "cat-stage-title", activeCat.name));
+  info.appendChild(createEl("p", "cat-stage-desc", activeCat.summary));
+  info.appendChild(
+    createEl(
+      "div",
+      "cat-stage-meta",
+      `${activeCat.tierLabel} • ${
+        activeCat.status === "available"
+          ? `${items.length} gaya aktif`
+          : `${items.length} konsep disiapkan`
+      }`
+    )
+  );
+  head.appendChild(info);
+
+  const ctaWrap = createEl("div");
+  if (activeCat.status === "available" && pkg) {
+    const ctaBtn = createEl(
+      "button",
+      "btn btn-primary",
+      `Ambil ${pkg.name} (${formatIdr(pkg.priceIdr)})`
+    );
+    ctaBtn.type = "button";
+    ctaBtn.addEventListener("click", () => handlePackagePurchase(pkg.slug));
+    ctaWrap.appendChild(ctaBtn);
+  } else {
+    const ctaBtn = createEl(
+      "button",
+      isBonus ? "btn btn-paper" : "btn btn-ink",
+      `Ambil All-Access (${formatIdr(allPkg.priceIdr)})`
+    );
+    ctaBtn.type = "button";
+    ctaBtn.addEventListener("click", () => handlePackagePurchase("paket-all-access"));
+    ctaWrap.appendChild(ctaBtn);
+  }
+  head.appendChild(ctaWrap);
+  panel.appendChild(head);
+
+  const strip = createEl(
+    "div",
+    items.length <= 2 ? "cat-portrait-strip cat-portrait-strip--compact" : "cat-portrait-strip"
+  );
+
+  items.forEach((skill) => {
+    const thumbBtn = createEl("button", "cat-thumb-btn portrait-card-trigger");
+    thumbBtn.type = "button";
+    thumbBtn.disabled = skill.status !== "available";
+    thumbBtn.setAttribute(
+      "aria-label",
+      skill.status === "available"
+        ? `Lihat preview ${skill.title}`
+        : `${skill.title} segera hadir`
+    );
+
+    const frame = createEl("div", "cat-thumb-frame");
+    frame.appendChild(buildPortraitPoster(skill, { showPlay: skill.status === "available" }));
+    thumbBtn.appendChild(frame);
+
+    const caption = createEl("div", "cat-thumb-caption");
+    caption.appendChild(createEl("span", "cat-thumb-name", skill.title));
+    if (skill.status === "available") {
+      caption.appendChild(createEl("span", "mono", formatIdr(skill.priceIdr)));
+    }
+    thumbBtn.appendChild(caption);
+
+    if (skill.status === "available") {
+      thumbBtn.addEventListener("click", () => openVideoPreview(skill));
+    }
+    strip.appendChild(thumbBtn);
+  });
+
+  panel.appendChild(strip);
 }
 
 /* ==========================================================================
@@ -375,7 +374,7 @@ function renderGalleryGrid() {
 
   const q = state.galleryQuery.trim().toLowerCase();
   const items = SKILL_CATALOG.filter((item) => {
-    if (item.category === "bonus") return false; // Bonus khusus All-Access, tidak dijual satuan
+    if (item.category === "bonus") return false;
     if (state.galleryCategory !== "all" && item.category !== state.galleryCategory) return false;
     if (q) {
       const hay = `${item.code} ${item.title} ${item.summary} ${item.category}`.toLowerCase();
@@ -461,7 +460,7 @@ function renderGalleryGrid() {
       openVaultBtn.addEventListener("click", () => window.location.assign("/vault"));
       body.appendChild(openVaultBtn);
     } else {
-      const buyBtn = createEl("button", "btn btn-primary btn-sm btn-full", "Beli Satuan");
+      const buyBtn = createEl("button", "btn btn-ink btn-sm btn-full", "Beli Satuan");
       buyBtn.type = "button";
       buyBtn.addEventListener("click", () => {
         handleCheckout(`${skill.code} ${skill.title}`, skill.priceIdr, skill.lynkCheckoutUrl, false);
@@ -539,16 +538,6 @@ async function syncAuthState() {
 }
 
 function initEvents() {
-  document.getElementById("deck-prev")?.addEventListener("click", () => {
-    state.heroIndex = (state.heroIndex - 1 + heroItems.length) % heroItems.length;
-    renderHeroDeck();
-  });
-
-  document.getElementById("deck-next")?.addEventListener("click", () => {
-    state.heroIndex = (state.heroIndex + 1) % heroItems.length;
-    renderHeroDeck();
-  });
-
   document.getElementById("gallery-search")?.addEventListener("input", (e) => {
     state.galleryQuery = e.target.value || "";
     renderGalleryGrid();
@@ -601,8 +590,8 @@ function initEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initThemeToggle();
-  renderHeroDeck();
-  renderCategoryShowcase();
+  renderHeroConsole();
+  renderCategoryStage();
   renderGalleryFilters();
   renderGalleryGrid();
   initFaq();

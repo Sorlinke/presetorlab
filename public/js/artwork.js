@@ -1,5 +1,5 @@
 /**
- * PresetorLab v3.0: XSS-Safe Portrait 9:16 Motion Poster Renderer
+ * Presetor.id: XSS-Safe Portrait 9:16 Motion Poster Renderer
  * Menggunakan createElement/textContent murni tanpa innerHTML.
  */
 
@@ -24,9 +24,6 @@ export function createPlayIconSvg(size = 14) {
   return svg;
 }
 
-/**
- * Merender visual poster 9:16 khas untuk tiap gaya (atau pemutar video jika previewVideoUrl diisi).
- */
 export function buildPortraitPoster(skill, options = {}) {
   const { showPlay = true, topRightEl = null, allowVideo = false } = options;
 
@@ -59,7 +56,6 @@ export function buildPortraitPoster(skill, options = {}) {
 
   const root = el("div", `poster-root ${artClassMap[skill.artwork] || "art-arsip"}`);
 
-  // Top Bar
   const top = el("div", "poster-top");
   top.appendChild(el("span", "poster-chip", skill.code));
   if (topRightEl) {
@@ -68,7 +64,7 @@ export function buildPortraitPoster(skill, options = {}) {
     top.appendChild(
       el(
         "span",
-        skill.category === "bonus" ? "poster-chip poster-chip--gold" : "poster-chip poster-chip--soon",
+        skill.category === "bonus" ? "poster-chip poster-chip--vermilion" : "poster-chip poster-chip--soon",
         skill.category === "bonus" ? "ALL-ACCESS" : "SEGERA HADIR"
       )
     );
@@ -77,7 +73,6 @@ export function buildPortraitPoster(skill, options = {}) {
   }
   root.appendChild(top);
 
-  // Center Artwork
   const center = el("div", "poster-center");
 
   if (skill.artwork === "arsip") {
@@ -89,14 +84,14 @@ export function buildPortraitPoster(skill, options = {}) {
     }
     sheet.appendChild(grid);
     center.appendChild(sheet);
-    center.appendChild(el("span", "art-arsip-sub", "Februari cuma 28 hari"));
+    center.appendChild(el("span", "art-arsip-sub", "Arsip Kinetic Cut"));
   } else if (skill.artwork === "blueprint") {
     const box = el("div", "art-bp-frame");
     box.appendChild(el("div", "art-bp-ring", "1.6x"));
     box.appendChild(el("div", "art-bp-title", "ZOOM CALLOUT"));
     center.appendChild(box);
   } else if (skill.artwork === "sketsa") {
-    center.appendChild(el("div", "art-sketsa-hl", "Spotlight Whip"));
+    center.appendChild(el("div", "art-sketsa-hl", "Whip Cut Motion"));
     const bars = el("div", "art-sketsa-bars");
     bars.appendChild(el("span", "art-sketsa-cone"));
     bars.appendChild(el("span", "art-sketsa-cone"));
@@ -123,7 +118,6 @@ export function buildPortraitPoster(skill, options = {}) {
 
   root.appendChild(center);
 
-  // Bottom Bar
   const bottom = el("div", "poster-bottom");
   if (showPlay && skill.status === "available") {
     const play = el("span", "poster-play-badge");

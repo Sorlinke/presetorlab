@@ -1,5 +1,5 @@
 /**
- * PresetorLab v3.0: Racik Prompt Engine (Pure, Sanitized, XSS-Safe)
+ * Presetor.id: Racik Prompt Engine (Pure, Sanitized, XSS-Safe)
  */
 
 export const PROMPT_RATIOS = [
@@ -38,8 +38,8 @@ export function buildPrompt({ skill, ratioId = "9:16", tempoId = "punchy", durat
 
   const base =
     skill?.promptBase ||
-    "Gunakan skill PresetorLab untuk membuat video motion bergaya Alight Motion yang rapi dan konsisten.";
-  const zipRef = skill?.zipFilename || "presetorlab-skill.zip";
+    "Gunakan skill Presetor.id untuk membuat video motion bergaya Alight Motion yang rapi dan konsisten.";
+  const zipRef = skill?.zipFilename || "presetor-id-skill.zip";
 
   return [
     `[SKILL: ${zipRef}]`,
