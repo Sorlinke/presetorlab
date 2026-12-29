@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Member Vault — PresetorLab</title>
+  <title>Member Area — PresetorLab</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 </head>
 <body>
   <div class="vault-layout">
-    <!-- Sidebar Kiri (Zero Duplicate: Favoritku hanya ada di dalam menu Gaya) -->
+    <!-- Sidebar Kiri -->
     <aside class="vault-sidebar">
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -27,14 +27,14 @@
             <span>PresetorLab</span>
           </a>
           <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ganti tema">
+            <span aria-hidden="true" data-theme-icon>☾</span>
             <span data-theme-label>Dark</span>
           </button>
         </div>
 
-        <nav class="vault-nav" aria-label="Menu Member Vault">
+        <nav class="vault-nav" aria-label="Menu Member">
           <button type="button" class="vault-nav-btn" data-vault-menu="home">
             <span>Beranda</span>
-            <span class="mono" style="font-size:11px;">/</span>
           </button>
           <button type="button" class="vault-nav-btn is-active" data-vault-menu="gaya">
             <span>Gaya</span>
@@ -56,9 +56,6 @@
 
     <!-- Workspace Utama -->
     <main class="vault-main">
-      <!-- Local Dev State Switcher -->
- 
-
       <!-- State 1: Loading Skeleton -->
       <section id="vault-state-loading" class="state-card" aria-busy="true">
         <div class="skeleton-bar" style="width:40%;"></div>
@@ -69,15 +66,14 @@
       <!-- State 2: Belum Login -->
       <section id="vault-state-unauth" class="state-card" hidden>
         <span class="badge-neutral" style="margin-bottom:12px;">LOGIN GOOGLE</span>
-        <h1 class="section-title">Masuk Member Vault</h1>
+        <h1 class="section-title">Masuk Member</h1>
         <p class="section-desc" style="margin-bottom:20px;">Gunakan Gmail yang sama dengan checkout Lynk.id.</p>
         <button type="button" class="btn btn-primary" id="vault-login-btn">Lanjutkan dengan Google</button>
       </section>
 
-      <!-- State 3: Locked State (RLS 0 Baris) -->
+      <!-- State 3: Locked State -->
       <section id="vault-state-locked" class="state-card" hidden>
-        <span class="badge-danger" style="margin-bottom:12px;">BELUM MEMBER</span>
-        <h1 class="section-title">Akses Vault Terkunci</h1>
+        <h1 class="section-title">Akses Member Terkunci</h1>
         <p class="section-desc" style="margin-bottom:20px;">
           Email ini belum terdaftar sebagai Member Lifetime.
         </p>
@@ -89,10 +85,10 @@
 
       <!-- State 4: Error State (HTTP 403) -->
       <section id="vault-state-error403" class="state-card" hidden>
-        <span class="badge-danger" style="margin-bottom:12px;">HTTP 403 • TAUTAN HABIS</span>
-        <h1 class="section-title">Tautan Unduh 60 Detik Kedaluwarsa</h1>
-        <p class="section-desc" style="margin-bottom:20px;">Buat tautan unduh aman baru dari Private Bucket.</p>
-        <button type="button" class="btn btn-primary" id="vault-retry-download">Buat Tautan Baru (60s)</button>
+        <span class="badge-danger" style="margin-bottom:12px;">TAUTAN HABIS</span>
+        <h1 class="section-title">Tautan Unduh Kedaluwarsa</h1>
+        <p class="section-desc" style="margin-bottom:20px;">Buat tautan unduh aman baru.</p>
+        <button type="button" class="btn btn-primary" id="vault-retry-download">Buat Tautan Baru</button>
       </section>
 
       <!-- State 5: Unlocked Member Workspace -->
@@ -117,30 +113,30 @@
           <div class="vault-grid" id="vault-style-grid"></div>
         </section>
 
-        <!-- View Panduan (Dedicated, tidak duplikat di dalam modal) -->
+        <!-- View Panduan -->
         <section id="vault-guide-section" hidden>
           <div class="section-head" style="margin-bottom:20px;">
             <div>
               <h1 class="section-title" style="margin-bottom:6px;">Panduan Pakai Skill</h1>
-              <p class="section-desc">Kirim file skill dan prompt racikan ke AI, lalu jawab pertanyaan AI agar video langsung jadi.</p>
+              <p class="section-desc">Kirim file skill ke AI kalian, lalu jawab pertanyaan AI agar video langsung jadi.</p>
             </div>
-            <span class="badge-green">MEMBER VAULT</span>
+            <span class="badge-green">3 LANGKAH MUDAH</span>
           </div>
 
           <div class="guide-steps-grid">
             <article class="guide-step-card">
               <span class="guide-step-num">01</span>
-              <h2 class="guide-step-title">Unduh skill &amp; racik prompt</h2>
+              <h2 class="guide-step-title">Unduh skill di menu Gaya</h2>
               <p class="guide-step-desc">
-                Pilih gaya di menu <strong>Gaya</strong> (Alight Motion atau ★ Favoritku), klik <strong>✦ Pakai gaya ini</strong>, lalu unduh skill dan salin prompt-nya.
+                Pilih gaya di <strong>Alight Motion</strong> atau <strong>★ Favoritku</strong>, klik <strong>✦ Pakai gaya ini</strong>, lalu klik <strong>Unduh Skill</strong>.
               </p>
             </article>
 
             <article class="guide-step-card">
               <span class="guide-step-num">02</span>
-              <h2 class="guide-step-title">Kirim skill &amp; prompt ke AI kalian</h2>
+              <h2 class="guide-step-title">Kirim skill ke AI kalian</h2>
               <p class="guide-step-desc">
-                Upload file skill ke Antigravity, Claude Code, atau Gemini, lalu tempel prompt yang sudah disalin di chat yang sama.
+                Upload file skill ke Antigravity, Claude Code, atau Gemini, lalu ceritakan singkat ide videomu di chat yang sama.
               </p>
             </article>
 
@@ -157,7 +153,7 @@
     </main>
   </div>
 
-  <!-- Modal Split 9:16 "Pakai gaya ini" (Video Kiri + Racik Prompt & Download .ZIP Kanan) -->
+  <!-- Modal Split 9:16 "Pakai gaya ini" (Video Kiri + Info & Unduh Skill Kanan) -->
   <div class="modal-backdrop" id="modal-vault-style" hidden role="dialog" aria-modal="true" aria-labelledby="vault-panel-heading">
     <div class="modal-dialog modal-dialog--split">
       <div class="modal-split-grid">
@@ -167,40 +163,20 @@
           <div>
             <div class="modal-head" style="margin-bottom:12px;">
               <div>
-                <span class="badge-green" style="margin-bottom:4px;">RACIK PROMPT MEMBER</span>
+                <span class="badge-green" style="margin-bottom:6px;">MEMBER ALL-ACCESS</span>
                 <h2 class="modal-title" id="vault-panel-heading"><span id="vault-selected-style">AM-01 Arsip Kinetic</span></h2>
-                <div class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="vault-selected-zip"></div>
+                <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="vault-selected-meta"></div>
               </div>
               <button type="button" class="modal-close" data-modal-close aria-label="Tutup panel gaya">✕</button>
             </div>
 
-            <div class="control-group" style="margin-bottom:10px;">
-              <span class="control-label">Rasio</span>
-              <div class="chip-row" id="vault-ratio-chips"></div>
-            </div>
-            <div class="control-group" style="margin-bottom:10px;">
-              <span class="control-label">Tempo</span>
-              <div class="chip-row" id="vault-tempo-chips"></div>
-            </div>
-            <div class="control-group" style="margin-bottom:10px;">
-              <span class="control-label">Durasi</span>
-              <div class="chip-row" id="vault-duration-chips"></div>
-            </div>
-            <div class="control-group" style="margin-bottom:10px;">
-              <label class="control-label" for="vault-topic-input">Topik Video</label>
-              <input id="vault-topic-input" type="text" class="text-input" maxlength="140" placeholder="Misal: Showcase produk 15 detik">
-            </div>
-
-            <pre class="prompt-code" id="vault-prompt-output"></pre>
+            <p class="section-desc" id="vault-selected-desc" style="margin-bottom:16px;"></p>
+            <div class="mono" id="vault-changelog" style="font-size:12px;color:var(--text-secondary);"></div>
           </div>
 
-          <div style="margin-top:12px;">
-            <div class="prompt-output-actions" style="margin-top:0;">
-              <button type="button" class="btn btn-tertiary btn-sm" id="vault-download-btn">↓ Unduh Skill</button>
-              <button type="button" class="btn btn-primary btn-sm" id="vault-copy-btn">Salin Prompt</button>
-            </div>
-            <p class="offer-note" id="vault-download-status" hidden></p>
-            <div class="mono" id="vault-changelog" style="margin-top:8px;font-size:11px;color:var(--text-secondary);"></div>
+          <div style="display:grid;gap:10px;margin-top:16px;">
+            <button type="button" class="btn btn-tertiary btn-full" id="vault-download-btn">↓ Unduh Skill</button>
+            <p class="offer-note" id="vault-download-status" hidden style="margin-top:0;"></p>
           </div>
         </div>
       </div>
