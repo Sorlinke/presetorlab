@@ -1,45 +1,61 @@
 /* ==========================================================================
-   Presetor.id: Design Tokens (Warm Paper + Vermilion Studio & Obsidian Dark)
+   Presetor.id: Coral Wave Design Tokens (Light Sunset Default + Berry Dark)
+   Palette source: #FCEDD8, #FFD464, #FF5E5E, #E23C64, #B0183D
    Seluruh pasangan warna terverifikasi WCAG AA (>= 4.5:1 teks, >= 3.0:1 kontrol).
    ========================================================================== */
 
 :root {
-  /* Light Mode (Default: Warm Paper Editorial Studio) */
-  --bg-canvas: #faf8f4;
-  --bg-deep: #f2eee6;
+  /* Light Mode (Default: Coral Wave Sunrise Studio) */
+  --bg-canvas: #fffdf9;
+  --bg-deep: #fbf4eb;
   --bg-card: #ffffff;
-  --bg-card-hover: #fdfbf7;
-  --bg-input: #f4f0e8;
-  --bg-espresso: #191817;
-  --bg-espresso-card: #242220;
-  --bg-vermilion-soft: #fff0eb;
+  --bg-card-hover: #fffaf5;
+  --bg-input: #f9efe4;
+
+  /* Coral Wave Gradient Tokens */
+  --wave-cream: #fcedd8;
+  --wave-sun: #ffd464;
+  --wave-sun-hover: #f5c342;
+  --wave-coral: #ff5e5e;
+  --wave-rose: #e23c64;
+  --wave-rose-aa: #c92550;
+  --wave-berry: #b0183d;
+  --wave-berry-deep: #7f102c;
+
+  --bg-hero-grad: linear-gradient(155deg, #fcedd8 0%, #ffe0b5 36%, #ffd0c9 70%, #fffdf9 100%);
+  --bg-berry-grad: linear-gradient(140deg, #b0183d 0%, #7f102c 100%);
+  --bg-cta-grad: linear-gradient(135deg, #c92550 0%, #b0183d 100%);
+  --bg-cta-grad-hover: linear-gradient(135deg, #b0183d 0%, #8c1230 100%);
+
+  --bg-coral-soft: #fcebf0;
+  --bg-sun-soft: #fff5d6;
   --bg-teal-soft: #eaf6f2;
   --bg-danger-soft: #fef2f2;
 
-  --text-headline: #141413;
-  --text-body: #4b4843;
-  --text-secondary: #5c5852;
+  --text-headline: #230d15;
+  --text-body: #573b43;
+  --text-secondary: #664952;
   --text-on-primary: #ffffff;
-  --text-on-espresso: #faf8f4;
-  --text-on-espresso-muted: #d6cfc4;
+  --text-on-sun: #230d15;
+  --text-on-berry: #ffffff;
+  --text-on-berry-muted: #fcedd8;
 
-  --accent-primary: #c83718;
-  --accent-primary-hover: #ad2d12;
-  --accent-primary-text: #bf3416;
-  --accent-primary-on-dark: #ff8566;
+  --accent-primary: #b0183d;
+  --accent-primary-hover: #8c1230;
+  --accent-primary-text: #b0183d;
   --accent-tertiary: #0f6e56;
   --accent-tertiary-hover: #0a5743;
-  --accent-danger: #b91c34;
+  --accent-danger: #b0183d;
 
-  --border-subtle: #e4ddd2;
-  --border-control: #7d776e;
-  --border-strong: #5c5852;
-  --border-espresso: #33302d;
-  --focus-ring: #c83718;
+  --border-subtle: #eddcd2;
+  --border-control: #82676f;
+  --border-strong: #573b43;
+  --border-berry: rgba(252, 237, 216, 0.28);
+  --focus-ring: #b0183d;
 
-  --shadow-card: 0 2px 10px rgba(20, 20, 19, 0.04);
-  --shadow-monitor: 0 20px 44px rgba(20, 20, 19, 0.16);
-  --shadow-modal: 0 24px 60px rgba(20, 20, 19, 0.24);
+  --shadow-card: 0 2px 12px rgba(35, 13, 21, 0.05);
+  --shadow-deck: 0 22px 48px rgba(127, 16, 44, 0.2);
+  --shadow-modal: 0 24px 60px rgba(35, 13, 21, 0.24);
 
   /* Typography */
   --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -59,12 +75,13 @@
   --space-16: 64px;
   --space-20: 80px;
 
-  /* Deliberate Architectural Radius Hierarchy */
-  --radius-xs: 4px;
+  /* Deliberate Radius Hierarchy */
+  --radius-xs: 6px;
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
 
   --container-max: 1180px;
   --header-height: 68px;
@@ -76,39 +93,44 @@
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #121110;
-  --bg-deep: #0c0b0a;
-  --bg-card: #1b1917;
-  --bg-card-hover: #23201e;
-  --bg-input: #161413;
-  --bg-espresso: #211e1b;
-  --bg-espresso-card: #292522;
-  --bg-vermilion-soft: #331d17;
-  --bg-teal-soft: #152b24;
-  --bg-danger-soft: #3b1c24;
+  --bg-canvas: #160d11;
+  --bg-deep: #10090c;
+  --bg-card: #211419;
+  --bg-card-hover: #2a1920;
+  --bg-input: #1a1014;
 
-  --text-headline: #f7f4ee;
-  --text-body: #bdb6ac;
-  --text-secondary: #a39c92;
+  --bg-hero-grad: linear-gradient(155deg, #3b1222 0%, #271019 52%, #160d11 100%);
+  --bg-berry-grad: linear-gradient(140deg, #981535 0%, #5c0c20 100%);
+  --bg-cta-grad: linear-gradient(135deg, #c92550 0%, #b0183d 100%);
+  --bg-cta-grad-hover: linear-gradient(135deg, #e23c64 0%, #c92550 100%);
+
+  --bg-coral-soft: #3a1924;
+  --bg-sun-soft: #332614;
+  --bg-teal-soft: #132c24;
+  --bg-danger-soft: #3f1824;
+
+  --text-headline: #fff5f0;
+  --text-body: #d4bec3;
+  --text-secondary: #b89ea4;
   --text-on-primary: #ffffff;
-  --text-on-espresso: #f7f4ee;
-  --text-on-espresso-muted: #d6cfc4;
+  --text-on-sun: #230d15;
+  --text-on-berry: #fff5f0;
+  --text-on-berry-muted: #fcedd8;
 
-  --accent-primary: #c83718;
-  --accent-primary-hover: #e04624;
-  --accent-primary-text: #ff8566;
-  --accent-primary-on-dark: #ff8566;
+  --accent-primary: #c92550;
+  --accent-primary-hover: #e23c64;
+  --accent-primary-text: #ff8282;
   --accent-tertiary: #34d399;
   --accent-tertiary-hover: #22b883;
-  --accent-danger: #fb7185;
+  --accent-danger: #ff8c8c;
 
-  --border-subtle: #2e2a27;
-  --border-control: #78726a;
-  --border-strong: #a39c92;
-  --border-espresso: #433d38;
-  --focus-ring: #ff8566;
+  --border-subtle: #37212a;
+  --border-control: #8a6c74;
+  --border-strong: #b89ea4;
+  --border-berry: rgba(252, 237, 216, 0.25);
+  --focus-ring: #ffd464;
 
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
-  --shadow-monitor: 0 24px 54px rgba(0, 0, 0, 0.52);
-  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.32);
+  --shadow-deck: 0 24px 56px rgba(0, 0, 0, 0.56);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.68);
 }

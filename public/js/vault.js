@@ -281,7 +281,7 @@ function renderStateVisibility() {
   if (statusBadge) {
     if (state.viewMode === "unlocked") {
       if (state.hasAllAccess) {
-        statusBadge.className = "badge-espresso";
+        statusBadge.className = "badge-berry";
         statusBadge.textContent = "ALL-ACCESS + BONUS";
       } else {
         statusBadge.className = "badge-teal";
@@ -498,7 +498,7 @@ function renderVaultWorkspace() {
     metaRow.appendChild(
       createEl(
         "span",
-        canUse ? "badge-teal" : !catUnlocked ? "badge-vermilion" : "badge-neutral",
+        canUse ? "badge-teal" : !catUnlocked ? "badge-coral" : "badge-neutral",
         canUse ? "Terbuka" : !catUnlocked ? "Terkunci" : "Segera"
       )
     );

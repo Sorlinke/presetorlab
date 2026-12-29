@@ -21,9 +21,15 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <a href="/" class="brand" aria-label="Presetor.id Beranda">
             <svg class="brand-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="34" height="34" rx="8" fill="#141413" stroke="#33302d" stroke-width="1.5"/>
-              <path d="M11 9h9a6 6 0 0 1 0 12h-4v6h-5V9zm5 4.5v3h3.5a1.5 1.5 0 0 0 0-3H16z" fill="#faf8f4"/>
-              <rect x="23" y="22" width="5" height="5" rx="1.5" fill="#c83718"/>
+              <defs>
+                <linearGradient id="cw-vault-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e23c64"/>
+                  <stop offset="100%" stop-color="#b0183d"/>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="34" height="34" rx="9" fill="url(#cw-vault-grad)"/>
+              <path d="M11 9h9a6 6 0 0 1 0 12h-4v6h-5V9zm5 4.5v3h3.5a1.5 1.5 0 0 0 0-3H16z" fill="#fcedd8"/>
+              <circle cx="25.5" cy="24.5" r="3" fill="#ffd464"/>
             </svg>
             <span>Presetor<span class="brand-tld">.id</span></span>
           </a>
@@ -73,7 +79,7 @@
 
       <!-- State 2: Belum Login (Dengan Logo Google Resmi) -->
       <section id="vault-state-unauth" class="state-card" hidden>
-        <span class="badge-teal" style="margin-bottom:12px;">MEMBER AREA PRESETOR.ID</span>
+        <span class="badge-coral" style="margin-bottom:12px;">MEMBER AREA PRESETOR.ID</span>
         <h1 class="section-h2" style="font-size:30px;">Masuk ke Member Area</h1>
         <p class="section-lead" style="margin-bottom:20px;">
           Gunakan akun Google dengan Gmail yang sama seperti saat checkout paket di Lynk.id supaya kategori milikmu langsung terbuka otomatis.
@@ -172,7 +178,7 @@
               <h2 class="banner-title" id="vault-banner-title"></h2>
               <p class="banner-desc" id="vault-banner-desc"></p>
             </div>
-            <button type="button" class="btn btn-paper btn-sm" id="vault-banner-cta" hidden>Upgrade All-Access Rp79.000</button>
+            <button type="button" class="btn btn-sun btn-pill btn-sm" id="vault-banner-cta" hidden>Upgrade All-Access Rp79.000</button>
           </div>
 
           <div class="vault-grid" id="vault-style-grid"></div>
@@ -182,7 +188,7 @@
         <section id="vault-guide-section" hidden>
           <div class="vault-top-bar" style="margin-bottom:24px;">
             <div>
-              <span class="badge-vermilion" style="margin-bottom:10px;">4 LANGKAH MUDAH</span>
+              <span class="badge-coral" style="margin-bottom:10px;">4 LANGKAH MUDAH</span>
               <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Panduan Pakai Skill</h1>
               <p class="section-lead" style="font-size:15px;">
                 Unduh file skill dari kategori yang terbuka, kirim ke AI pilihanmu, lalu ikuti alur singkat di bawah.
@@ -303,7 +309,7 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="badge-vermilion" style="margin-bottom:8px;">UPGRADE PAKET LYNK.ID</span>
+          <span class="badge-coral" style="margin-bottom:8px;">UPGRADE PAKET LYNK.ID</span>
           <h2 class="modal-title" id="vault-checkout-heading">Pratinjau Checkout</h2>
         </div>
         <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>

@@ -698,7 +698,7 @@ await test("AUDIT-SQL-RLS", "RLS per-kategori aktif di semua tabel + Private Buc
   assert.ok(sql.includes("VALUES ('skill-presets', 'skill-presets', FALSE)"));
 });
 
-await test("AUDIT-UI-V3", "Presetor.id Warm Paper + Vermilion + Espresso, Light/Dark toggle, 4 langkah Cara Pakai, Logo Google resmi, zero em dash", () => {
+await test("AUDIT-UI-V3", "Presetor.id Coral Wave (#FCEDD8/#FFD464/#FF5E5E/#E23C64/#B0183D), Hybrid Fanned Hero + Tabbed Stage, 4 langkah Cara Pakai, Logo Google resmi, zero em dash", () => {
   const tokens = fs.readFileSync(path.join(ROOT, "public", "css", "tokens.css"), "utf8");
   const indexHtml = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const vaultHtml = fs.readFileSync(path.join(ROOT, "public", "vault.html"), "utf8");
@@ -712,13 +712,15 @@ await test("AUDIT-UI-V3", "Presetor.id Warm Paper + Vermilion + Espresso, Light/
   assert.ok(!indexHtml.includes("PresetorLab"), "Nama lama PresetorLab masih muncul di index.html");
   assert.ok(!vaultHtml.includes("PresetorLab"), "Nama lama PresetorLab masih muncul di vault.html");
 
-  // Light Mode Warm Paper default + Vermilion + Espresso + Dark tokens
+  // Light Mode Coral Wave default + Dark Berry tokens
   assert.ok(indexHtml.includes('data-theme="light"'));
   assert.ok(vaultHtml.includes('data-theme="light"'));
   assert.ok(tokens.includes('[data-theme="dark"]'));
-  assert.ok(tokens.includes("#faf8f4"));
-  assert.ok(tokens.includes("#c83718"));
-  assert.ok(tokens.includes("--bg-espresso:"));
+  assert.ok(tokens.includes("#fcedd8"));
+  assert.ok(tokens.includes("#ffd464"));
+  assert.ok(tokens.includes("#ff5e5e"));
+  assert.ok(tokens.includes("#e23c64"));
+  assert.ok(tokens.includes("#b0183d"));
 
   // Zero em dash across all public UI & JS copy
   for (const [name, content] of [
@@ -746,9 +748,8 @@ await test("AUDIT-UI-V3", "Presetor.id Warm Paper + Vermilion + Espresso, Light/
     assert.ok(html.includes("#4285F4") && html.includes("#34A853") && html.includes("#FBBC05") && html.includes("#EA4335"), `Warna resmi Google SVG kurang di ${name}`);
   }
 
-  // Original Presetor.id layout: Split Studio Console, Tabbed Category Stage, Galeri Search, Timeline 4 Langkah
-  assert.ok(indexHtml.includes('id="hero-monitor-stage"'));
-  assert.ok(indexHtml.includes('id="hero-track-rail"'));
+  // Hybrid Presetor.id layout: 5-Card Fanned Hero Deck, Tabbed Category Stage, Galeri Search, Timeline 4 Langkah
+  assert.ok(indexHtml.includes('id="hero-fanned-deck"'));
   assert.ok(indexHtml.includes('id="category-tab-bar"'));
   assert.ok(indexHtml.includes('id="category-stage-panel"'));
   assert.ok(indexHtml.includes('id="gallery-search"'));

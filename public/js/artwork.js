@@ -64,7 +64,7 @@ export function buildPortraitPoster(skill, options = {}) {
     top.appendChild(
       el(
         "span",
-        skill.category === "bonus" ? "poster-chip poster-chip--vermilion" : "poster-chip poster-chip--soon",
+        skill.category === "bonus" ? "poster-chip poster-chip--sun" : "poster-chip poster-chip--soon",
         skill.category === "bonus" ? "ALL-ACCESS" : "SEGERA HADIR"
       )
     );

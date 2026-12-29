@@ -148,48 +148,77 @@ function openVideoPreview(skill) {
 }
 
 /* ==========================================================================
-   1. Interactive Studio Preview Monitor + 5-Track Rail
+   1. Interactive 5-Card Fanned Hero Deck
    ========================================================================== */
-function renderHeroConsole() {
-  const monitorEl = document.getElementById("hero-monitor-stage");
-  const railEl = document.getElementById("hero-track-rail");
-  const tcEl = document.getElementById("hero-monitor-timecode");
-  const titleEl = document.getElementById("hero-monitor-title");
-  const priceEl = document.getElementById("hero-monitor-price");
-  const openBtn = document.getElementById("hero-open-preview");
-  if (!monitorEl || !railEl || heroItems.length === 0) return;
+function getDeckOffset(index, activeIndex, total) {
+  let diff = index - activeIndex;
+  const half = Math.floor(total / 2);
+  if (diff > half) diff -= total;
+  if (diff < -half) diff += total;
+  return diff;
+}
+
+function renderHeroDeck() {
+  const deckEl = document.getElementById("hero-fanned-deck");
+  const pillsEl = document.getElementById("deck-pills");
+  const codeEl = document.getElementById("deck-active-code");
+  const titleEl = document.getElementById("deck-active-title");
+  const priceEl = document.getElementById("deck-active-price");
+  const openBtn = document.getElementById("deck-open-preview");
+  if (!deckEl || heroItems.length === 0) return;
 
   const activeSkill = heroItems[state.heroIndex];
 
-  monitorEl.textContent = "";
-  monitorEl.appendChild(buildPortraitPoster(activeSkill, { showPlay: true }));
-  monitorEl.setAttribute("aria-label", `Putar detail gaya ${activeSkill.title}`);
-  monitorEl.onclick = () => openVideoPreview(activeSkill);
-
-  if (tcEl) tcEl.textContent = `${activeSkill.code} • ${activeSkill.duration}`;
-  if (titleEl) titleEl.textContent = activeSkill.title;
-  if (priceEl) priceEl.textContent = `Satuan ${formatIdr(activeSkill.priceIdr)}`;
-  if (openBtn) openBtn.onclick = () => openVideoPreview(activeSkill);
-
-  railEl.textContent = "";
-  heroItems.forEach((skill, idx) => {
-    const active = idx === state.heroIndex;
-    const btn = createEl("button", active ? "track-btn is-active" : "track-btn");
-    btn.type = "button";
-    btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-selected", active ? "true" : "false");
-
-    const left = createEl("span", "", skill.title);
-    const code = createEl("span", "track-btn-code", skill.code);
-    btn.appendChild(left);
-    btn.appendChild(code);
-
-    btn.addEventListener("click", () => {
-      state.heroIndex = idx;
-      renderHeroConsole();
+  if (deckEl.children.length === 0) {
+    heroItems.forEach((skill, idx) => {
+      const cardBtn = createEl("button", "deck-card");
+      cardBtn.type = "button";
+      cardBtn.dataset.deckIdx = String(idx);
+      cardBtn.setAttribute("aria-label", `Pilih contoh gaya ${skill.title}`);
+      cardBtn.appendChild(buildPortraitPoster(skill, { showPlay: true }));
+      cardBtn.addEventListener("click", () => {
+        if (state.heroIndex === idx) {
+          openVideoPreview(skill);
+        } else {
+          state.heroIndex = idx;
+          renderHeroDeck();
+        }
+      });
+      deckEl.appendChild(cardBtn);
     });
-    railEl.appendChild(btn);
+  }
+
+  Array.from(deckEl.children).forEach((node, idx) => {
+    const offset = getDeckOffset(idx, state.heroIndex, heroItems.length);
+    node.setAttribute("data-offset", String(offset));
+    node.setAttribute("aria-current", offset === 0 ? "true" : "false");
   });
+
+  if (pillsEl) {
+    pillsEl.textContent = "";
+    heroItems.forEach((skill, idx) => {
+      const pill = createEl(
+        "button",
+        idx === state.heroIndex ? "deck-pill is-active" : "deck-pill",
+        skill.title
+      );
+      pill.type = "button";
+      pill.setAttribute("role", "tab");
+      pill.setAttribute("aria-selected", idx === state.heroIndex ? "true" : "false");
+      pill.addEventListener("click", () => {
+        state.heroIndex = idx;
+        renderHeroDeck();
+      });
+      pillsEl.appendChild(pill);
+    });
+  }
+
+  if (codeEl) codeEl.textContent = activeSkill.code;
+  if (titleEl) titleEl.textContent = activeSkill.title;
+  if (priceEl) priceEl.textContent = formatIdr(activeSkill.priceIdr);
+  if (openBtn) {
+    openBtn.onclick = () => openVideoPreview(activeSkill);
+  }
 }
 
 /* ==========================================================================
@@ -241,7 +270,7 @@ function renderCategoryStage() {
   const allPkg = getPackageBySlug("paket-all-access");
   const isBonus = activeCat.id === "bonus";
 
-  panel.className = isBonus ? "cat-stage-panel cat-stage-panel--espresso" : "cat-stage-panel";
+  panel.className = isBonus ? "cat-stage-panel cat-stage-panel--berry" : "cat-stage-panel";
   panel.setAttribute("aria-labelledby", `tab-cat-${activeCat.id}`);
   panel.textContent = "";
 
@@ -253,7 +282,7 @@ function renderCategoryStage() {
     activeCat.status === "available"
       ? "badge-teal"
       : isBonus
-        ? "badge-vermilion"
+        ? "badge-sun"
         : "badge-neutral",
     activeCat.status === "available"
       ? "TERSEDIA SEKARANG"
@@ -281,7 +310,7 @@ function renderCategoryStage() {
   if (activeCat.status === "available" && pkg) {
     const ctaBtn = createEl(
       "button",
-      "btn btn-primary",
+      "btn btn-primary btn-pill",
       `Ambil ${pkg.name} (${formatIdr(pkg.priceIdr)})`
     );
     ctaBtn.type = "button";
@@ -290,7 +319,7 @@ function renderCategoryStage() {
   } else {
     const ctaBtn = createEl(
       "button",
-      isBonus ? "btn btn-paper" : "btn btn-ink",
+      isBonus ? "btn btn-sun btn-pill" : "btn btn-ink btn-pill",
       `Ambil All-Access (${formatIdr(allPkg.priceIdr)})`
     );
     ctaBtn.type = "button";
@@ -538,6 +567,16 @@ async function syncAuthState() {
 }
 
 function initEvents() {
+  document.getElementById("deck-prev")?.addEventListener("click", () => {
+    state.heroIndex = (state.heroIndex - 1 + heroItems.length) % heroItems.length;
+    renderHeroDeck();
+  });
+
+  document.getElementById("deck-next")?.addEventListener("click", () => {
+    state.heroIndex = (state.heroIndex + 1) % heroItems.length;
+    renderHeroDeck();
+  });
+
   document.getElementById("gallery-search")?.addEventListener("input", (e) => {
     state.galleryQuery = e.target.value || "";
     renderGalleryGrid();
@@ -590,7 +629,7 @@ function initEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initThemeToggle();
-  renderHeroConsole();
+  renderHeroDeck();
   renderCategoryStage();
   renderGalleryFilters();
   renderGalleryGrid();

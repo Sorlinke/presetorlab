@@ -18,9 +18,15 @@
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Presetor.id Beranda">
         <svg class="brand-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="1" y="1" width="34" height="34" rx="8" fill="#141413" stroke="#33302d" stroke-width="1.5"/>
-          <path d="M11 9h9a6 6 0 0 1 0 12h-4v6h-5V9zm5 4.5v3h3.5a1.5 1.5 0 0 0 0-3H16z" fill="#faf8f4"/>
-          <rect x="23" y="22" width="5" height="5" rx="1.5" fill="#c83718"/>
+          <defs>
+            <linearGradient id="cw-brand-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e23c64"/>
+              <stop offset="100%" stop-color="#b0183d"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="34" height="34" rx="9" fill="url(#cw-brand-grad)"/>
+          <path d="M11 9h9a6 6 0 0 1 0 12h-4v6h-5V9zm5 4.5v3h3.5a1.5 1.5 0 0 0 0-3H16z" fill="#fcedd8"/>
+          <circle cx="25.5" cy="24.5" r="3" fill="#ffd464"/>
         </svg>
         <span>Presetor<span class="brand-tld">.id</span></span>
       </a>
@@ -44,7 +50,7 @@
           <span data-theme-label>Light</span>
         </button>
         <button type="button" class="btn btn-outline btn-sm header-login-cta" data-auth-trigger>Masuk Member</button>
-        <button type="button" class="btn btn-primary btn-sm header-member-cta" data-buy-package="paket-all-access">Ambil All-Access</button>
+        <button type="button" class="btn btn-primary btn-pill btn-sm header-member-cta" data-buy-package="paket-all-access">Ambil All-Access</button>
         <button type="button" class="mobile-menu-trigger" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer">
           Menu
         </button>
@@ -59,87 +65,67 @@
       <a href="#faq">FAQ</a>
       <div class="mobile-drawer-actions">
         <button type="button" class="btn btn-outline btn-full" data-auth-trigger>Masuk Member</button>
-        <button type="button" class="btn btn-primary btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp79.000</button>
+        <button type="button" class="btn btn-primary btn-pill btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp79.000</button>
       </div>
     </nav>
   </header>
 
   <main id="main-content">
-    <!-- Section 1: Asymmetric Split Studio Hero + Interactive 9:16 Preview Console -->
-    <section class="hero-studio" id="top">
-      <div class="container hero-split">
-        <div class="hero-copy">
+    <!-- Section 1: Coral Wave Sunset Hero + Interactive 5-Card Fanned 9:16 Deck -->
+    <section class="hero-coral" id="top">
+      <div class="container">
+        <div class="hero-header">
           <h1 class="hero-title">
-            Kirim satu skill ke AI, <span class="hero-title-accent">jadi video motion.</span>
+            Tinggal kirim skill, <span class="hero-title-accent">jadi video motion.</span>
           </h1>
           <p class="hero-subtitle">
-            Presetor.id menyiapkan koleksi skill siap pakai supaya Antigravity, Claude Code, dan Gemini bisa langsung merakit video motion vertikal untukmu tanpa edit manual dari nol.
+            Presetor.id bikin Antigravity, Claude Code, dan Gemini langsung merakit video motion vertikal untukmu. Pilih beli satuan mulai Rp8.000 atau paket Lifetime.
           </p>
 
-          <div class="hero-cta-row">
-            <button type="button" class="btn btn-primary btn-lg" data-buy-package="paket-all-access">
-              Ambil All-Access Rp79.000
-            </button>
-            <button type="button" class="btn btn-outline btn-lg" data-buy-package="paket-alight-motion">
-              Paket Alight Motion Rp35.000
-            </button>
-          </div>
-
-          <a href="#produk" class="hero-secondary-link">Atau beli satuan di Galeri tanpa login (Rp8.000 - Rp15.000)</a>
-
-          <div class="hero-spec-strip">
-            <div class="hero-spec-item">
-              <span class="hero-spec-kicker">FORMAT UTAMA</span>
-              <span class="hero-spec-value">Portrait 9:16 (60fps)</span>
+          <div class="hero-cta-group">
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary btn-pill btn-lg" data-buy-package="paket-all-access">
+                Ambil All-Access Rp79.000
+              </button>
+              <button type="button" class="btn btn-outline btn-pill btn-lg" data-buy-package="paket-alight-motion">
+                Paket Alight Motion Rp35.000
+              </button>
             </div>
-            <div class="hero-spec-item">
-              <span class="hero-spec-kicker">LISENSI PAKET</span>
-              <span class="hero-spec-value">Bayar Sekali, Lifetime</span>
-            </div>
-            <div class="hero-spec-item">
-              <span class="hero-spec-kicker">KATEGORI GAYA</span>
-              <span class="hero-spec-value">4 Kategori + Bonus</span>
-            </div>
+            <a href="#produk" class="hero-secondary-link">Atau pilih satuan di Galeri tanpa login (Rp8.000 - Rp15.000)</a>
+            <p class="hero-micro-note">
+              Bayar sekali, akses seumur hidup. Pembelian satuan langsung lewat Lynk.id tanpa bikin akun.
+            </p>
           </div>
         </div>
 
-        <!-- Studio Monitor Console (Interaktif: Monitor 9:16 + 5-Track Switcher) -->
-        <aside class="studio-console" aria-label="Pratinjau Studio 5 Gaya Motion">
-          <div class="console-topbar">
-            <span>STUDIO MONITOR // 9:16</span>
-            <span id="hero-monitor-timecode">AM-01 • 00:18</span>
+        <!-- Interactive 5-Card Fanned Portrait Deck -->
+        <div class="hero-deck-wrap">
+          <div class="fanned-deck" id="hero-fanned-deck" role="region" aria-label="Contoh 5 gaya motion portrait 9:16"></div>
+
+          <div class="deck-caption-bar">
+            <span class="badge-coral" id="deck-active-code">AM-01</span>
+            <span class="deck-caption-title" id="deck-active-title">Arsip Kinetic</span>
+            <span class="mono" id="deck-active-price" style="color:var(--accent-tertiary);font-weight:700;">Rp 10.000</span>
+            <button type="button" class="btn btn-primary btn-pill btn-sm" id="deck-open-preview">Lihat Detail &amp; Preview</button>
           </div>
 
-          <div class="console-body">
-            <button type="button" class="console-monitor-btn" id="hero-monitor-stage" aria-label="Buka detail gaya aktif"></button>
-
-            <div class="console-side">
-              <div>
-                <div class="track-rail-label">PILIH GAYA PREVIEW</div>
-                <div class="track-rail" id="hero-track-rail" role="tablist" aria-label="Pilih gaya pada monitor"></div>
-              </div>
-            </div>
+          <div class="deck-controls">
+            <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Gaya sebelumnya">&lt;</button>
+            <div class="deck-controls" id="deck-pills" role="tablist" aria-label="Pilih contoh gaya"></div>
+            <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Gaya berikutnya">&gt;</button>
           </div>
-
-          <div class="console-footer">
-            <div class="console-active-meta">
-              <span class="console-active-title" id="hero-monitor-title">Arsip Kinetic</span>
-              <span class="console-active-price" id="hero-monitor-price">Satuan Rp 10.000</span>
-            </div>
-            <button type="button" class="btn btn-paper btn-sm" id="hero-open-preview">Lihat Detail &amp; Preview</button>
-          </div>
-        </aside>
+        </div>
       </div>
     </section>
 
-    <!-- Section 2: Tabbed Studio Category Stage (#kategori) -->
+    <!-- Section 2: Efficient Tabbed 4-Category Stage (#kategori) -->
     <section class="section" id="kategori">
       <div class="container">
         <div class="section-head-split">
           <div>
             <h2 class="section-h2">Empat kategori gaya dalam satu katalog.</h2>
             <p class="section-lead">
-              Pilih tab di bawah untuk melihat isi tiap kategori. Ambil paket khusus satu kategori saja atau ambil Lifetime All-Access supaya langsung mencakup kategori Bonus.
+              Pilih tab kategori di bawah untuk langsung melihat contoh gaya dan paketnya. Ambil satu kategori saja atau Lifetime All-Access supaya mencakup kategori Bonus.
             </p>
           </div>
           <a href="#harga" class="btn btn-outline btn-sm">Lihat Perbandingan Paket</a>
@@ -188,7 +174,6 @@
           </div>
         </div>
 
-        <!-- 2 Flagship Package Cards -->
         <div class="package-cards-2">
           <article class="package-card">
             <div>
@@ -222,11 +207,11 @@
             </button>
           </article>
 
-          <article class="package-card package-card--espresso">
+          <article class="package-card package-card--berry">
             <div>
               <div class="package-head">
                 <div>
-                  <span class="badge-vermilion">SEMUA KATEGORI + BONUS</span>
+                  <span class="badge-sun">SEMUA KATEGORI + BONUS</span>
                   <h3 class="package-name">Lifetime All-Access</h3>
                 </div>
                 <div class="price-stack">
@@ -249,13 +234,12 @@
               </ul>
             </div>
 
-            <button type="button" class="btn btn-primary btn-full btn-lg" data-buy-package="paket-all-access">
+            <button type="button" class="btn btn-sun btn-pill btn-full btn-lg" data-buy-package="paket-all-access">
               Ambil All-Access Rp79.000
             </button>
           </article>
         </div>
 
-        <!-- Beli Satuan + Paket Mendatang Strip -->
         <div class="satuan-strip">
           <div>
             <div style="font-family:var(--font-display);font-weight:700;font-size:17px;color:var(--text-headline);margin-bottom:2px;">
@@ -268,7 +252,6 @@
           <a href="#produk" class="btn btn-outline btn-sm">Buka Galeri Satuan</a>
         </div>
 
-        <!-- Tabel Perbandingan Fitur -->
         <div class="compare-table-wrap">
           <table class="compare-table">
             <thead>
@@ -335,7 +318,7 @@
               Setelah memilih gaya di galeri atau Member Area, ikuti alur singkat ini untuk langsung merakit videomu.
             </p>
           </div>
-          <span class="badge-vermilion">ANTIGRAVITY • CLAUDE CODE • GEMINI</span>
+          <span class="badge-coral">ANTIGRAVITY • CLAUDE CODE • GEMINI</span>
         </div>
 
         <div class="timeline-4">
@@ -466,7 +449,7 @@
       <div class="mono" style="font-size:11px;color:var(--text-secondary);">ALL-ACCESS + BONUS</div>
       <div class="mono" style="font-size:16px;font-weight:700;color:var(--text-headline);">Rp 79.000</div>
     </div>
-    <button type="button" class="btn btn-primary btn-sm" data-buy-package="paket-all-access">Ambil All-Access</button>
+    <button type="button" class="btn btn-primary btn-pill btn-sm" data-buy-package="paket-all-access">Ambil All-Access</button>
   </div>
 
   <!-- Modal 1: Login Member Area (Dengan Logo Google Resmi) -->
@@ -474,7 +457,7 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="badge-teal" style="margin-bottom:8px;">MEMBER AREA PRESETOR.ID</span>
+          <span class="badge-coral" style="margin-bottom:8px;">MEMBER AREA PRESETOR.ID</span>
           <h2 class="modal-title" id="login-modal-title">Masuk ke Member Area</h2>
         </div>
         <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
@@ -527,7 +510,7 @@
           <div>
             <div class="modal-head">
               <div>
-                <span class="badge-vermilion" style="margin-bottom:6px;" id="preview-modal-code">AM-01</span>
+                <span class="badge-coral" style="margin-bottom:6px;" id="preview-modal-code">AM-01</span>
                 <h2 class="modal-title" id="preview-modal-title">Preview Gaya</h2>
                 <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="preview-modal-meta"></div>
               </div>
