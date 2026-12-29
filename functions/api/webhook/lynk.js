@@ -1,7 +1,7 @@
 /**
- * PresetorLab v2.0 — Cloudflare Pages Function: POST /api/webhook/lynk
- * Memverifikasi pembayaran Member Lifetime Rp50.000 dari Lynk.id dan
- * membuka akses /vault secara otomatis di Supabase (idempoten).
+ * PresetorLab v3.0: Cloudflare Pages Function POST /api/webhook/lynk
+ * Memverifikasi pembayaran paket Lifetime (per kategori atau All-Access) dari Lynk.id
+ * dan membuka akses kategori terkait secara otomatis di Supabase (idempoten).
  */
 
 import {
@@ -50,7 +50,6 @@ export async function onRequest(context) {
     return jsonResponse({ error: "Malformed JSON payload" }, 400);
   }
 
-  // Normalize common Lynk.id webhook payload shapes
   const eventName = String(payload?.event || payload?.status || "").toLowerCase();
   const data = payload?.data || payload;
   const paymentStatus = String(data?.status || data?.payment_status || eventName).toLowerCase();
@@ -83,11 +82,11 @@ export async function onRequest(context) {
     "Content-Type": "application/json",
   };
 
-  // Match Lynk.id product_id to Member Lifetime pack in Supabase
+  // Cocokkan product_id Lynk.id dengan paket Lifetime per-kategori atau All-Access
   const packLookupUrl =
     `${env.SUPABASE_URL}/rest/v1/skill_packs` +
     `?lynk_product_id=eq.${encodeURIComponent(productId)}` +
-    `&purchase_type=eq.member_lifetime&select=id,purchase_type&limit=1`;
+    `&purchase_type=in.(category_lifetime,all_access_lifetime,member_lifetime)&select=id,slug,purchase_type,unlocks_categories&limit=1`;
 
   const packRes = await fetchImpl(packLookupUrl, { headers: sbHeaders });
   if (!packRes.ok) {
@@ -96,13 +95,12 @@ export async function onRequest(context) {
 
   const packs = await packRes.json();
   if (!Array.isArray(packs) || packs.length === 0) {
-    // Single-pack purchase: file delivered directly by Lynk.id, no Vault unlock required
-    return jsonResponse({ ok: true, ignored: true, reason: "not_member_lifetime_product" }, 200);
+    // Pembelian satuan dikirim langsung oleh Lynk.id tanpa perlu membuka Member Area
+    return jsonResponse({ ok: true, ignored: true, reason: "not_member_package_product" }, 200);
   }
 
   const memberPack = packs[0];
 
-  // Idempotent insert into entitlements (duplicate lynk_order_id ignored safely)
   const insertRes = await fetchImpl(
     `${env.SUPABASE_URL}/rest/v1/entitlements?on_conflict=lynk_order_id`,
     {
@@ -124,5 +122,15 @@ export async function onRequest(context) {
     return jsonResponse({ error: "Failed to grant entitlement" }, 502);
   }
 
-  return jsonResponse({ ok: true, granted: true, order_id: orderId }, 200);
+  return jsonResponse(
+    {
+      ok: true,
+      granted: true,
+      order_id: orderId,
+      package_slug: memberPack.slug || null,
+      purchase_type: memberPack.purchase_type,
+      unlocks_categories: memberPack.unlocks_categories || [],
+    },
+    200
+  );
 }

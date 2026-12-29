@@ -1,6 +1,5 @@
 /**
- * PresetorLab v2.0 — Lightweight Supabase Auth & RLS Client (Zero Secrets)
- * Menggunakan SUPABASE_URL + SUPABASE_ANON_KEY publik saja.
+ * PresetorLab v3.0: Lightweight Supabase Auth & Per-Category RLS Client (Zero Secrets)
  */
 
 import { SUPABASE_PUBLIC_CONFIG } from "./config.js";
@@ -15,10 +14,6 @@ export function isSupabaseConfigured() {
   );
 }
 
-/**
- * Parses OAuth hash fragment returned by Supabase Google Auth redirect (#access_token=...)
- * and strips tokens from the URL immediately so they never linger in browser history.
- */
 export function captureSessionFromUrlHash() {
   if (!window.location.hash || !window.location.hash.includes("access_token=")) {
     return null;
@@ -39,10 +34,9 @@ export function captureSessionFromUrlHash() {
   try {
     window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
-    // Fallback ignored
+    // Abaikan jika sessionStorage dibatasi
   }
 
-  // Clean URL hash immediately
   window.history.replaceState(null, "", window.location.pathname + window.location.search);
   return session;
 }
@@ -67,7 +61,7 @@ export function clearStoredSession() {
   try {
     window.sessionStorage.removeItem(SESSION_KEY);
   } catch {
-    // Ignore
+    // Abaikan
   }
 }
 
@@ -99,12 +93,46 @@ export async function fetchVerifiedUser(accessToken) {
 }
 
 /**
- * Queries Supabase PostgREST under RLS using the user's JWT.
- * For non-members, RLS on `skill_assets` and `entitlements` returns 0 rows.
+ * Menghitung kategori apa saja yang terbuka dari daftar entitlement aktif user.
+ */
+export function resolveUnlockedCategories(entitlements) {
+  const unlocked = new Set();
+  let hasAllAccess = false;
+  const activePackages = [];
+
+  if (!Array.isArray(entitlements)) {
+    return { unlockedCategories: unlocked, hasAllAccess, activePackages };
+  }
+
+  for (const ent of entitlements) {
+    const pack = ent?.skill_packs;
+    if (!pack) continue;
+    activePackages.push(pack.title || pack.slug || "Member");
+    if (pack.purchase_type === "all_access_lifetime" || pack.purchase_type === "member_lifetime") {
+      hasAllAccess = true;
+      ["alight-motion", "animasi-2d", "motion-graphics", "bonus"].forEach((c) => unlocked.add(c));
+    } else if (pack.purchase_type === "category_lifetime" && Array.isArray(pack.unlocks_categories)) {
+      pack.unlocks_categories.forEach((c) => unlocked.add(c));
+    }
+  }
+
+  return { unlockedCategories: unlocked, hasAllAccess, activePackages };
+}
+
+/**
+ * Query Supabase PostgREST di bawah RLS memakai JWT user.
+ * Untuk non-member, RLS pada `skill_assets` & `entitlements` mengembalikan 0 baris.
  */
 export async function fetchMemberEntitlement(accessToken) {
   if (!isSupabaseConfigured() || !accessToken) {
-    return { isMember: false, entitlements: [], assets: [] };
+    return {
+      isMember: false,
+      hasAllAccess: false,
+      unlockedCategories: new Set(),
+      activePackages: [],
+      entitlements: [],
+      assets: [],
+    };
   }
 
   const headers = {
@@ -114,30 +142,41 @@ export async function fetchMemberEntitlement(accessToken) {
   };
 
   const [entRes, assetsRes] = await Promise.all([
-    fetch(`${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/entitlements?status=eq.active&select=id,pack_id,status,granted_at`, {
-      headers,
-    }),
-    fetch(`${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/skill_assets?select=id,pack_id,zip_filename,zip_size_kb,install_guide_md,changelog`, {
-      headers,
-    }),
+    fetch(
+      `${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/entitlements?status=eq.active&select=id,pack_id,status,granted_at,skill_packs(slug,title,purchase_type,unlocks_categories)`,
+      { headers }
+    ),
+    fetch(
+      `${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/skill_assets?select=id,pack_id,zip_filename,zip_size_kb,install_guide_md,changelog`,
+      { headers }
+    ),
   ]);
 
   if (!entRes.ok || !assetsRes.ok) {
-    return { isMember: false, entitlements: [], assets: [] };
+    return {
+      isMember: false,
+      hasAllAccess: false,
+      unlockedCategories: new Set(),
+      activePackages: [],
+      entitlements: [],
+      assets: [],
+    };
   }
 
   const entitlements = await entRes.json();
   const assets = await assetsRes.json();
+  const resolved = resolveUnlockedCategories(entitlements);
+
   return {
     isMember: Array.isArray(entitlements) && entitlements.length > 0,
+    hasAllAccess: resolved.hasAllAccess,
+    unlockedCategories: resolved.unlockedCategories,
+    activePackages: resolved.activePackages,
     entitlements: Array.isArray(entitlements) ? entitlements : [],
     assets: Array.isArray(assets) ? assets : [],
   };
 }
 
-/**
- * Calls Cloudflare Pages Function /api/download to obtain a 60-second Signed URL.
- */
 export async function requestSignedZipDownload(packId, accessToken) {
   const res = await fetch("/api/download", {
     method: "POST",

@@ -1,7 +1,7 @@
 /**
- * PresetorLab v2.0 — Cloudflare Pages Function: POST /api/download
- * Memverifikasi JWT Supabase + status Member Lifetime aktif, lalu membuat
- * Signed URL 60 detik dari Private Storage Bucket `skill-presets`.
+ * PresetorLab v3.0: Cloudflare Pages Function POST /api/download
+ * Memverifikasi JWT Supabase + hak akses kategori dari paket aktif (category_lifetime
+ * atau all_access_lifetime), lalu membuat Signed URL 60 detik dari Private Bucket.
  */
 
 import {
@@ -11,6 +11,25 @@ import {
 } from "../_lib/security.js";
 
 const SIGNED_URL_TTL_SECONDS = 60;
+
+export function hasCategoryEntitlement(entitlements, targetCategorySlug) {
+  if (!Array.isArray(entitlements) || entitlements.length === 0) return false;
+  return entitlements.some((ent) => {
+    const pack = ent?.skill_packs;
+    if (!pack) return false;
+    if (pack.purchase_type === "all_access_lifetime" || pack.purchase_type === "member_lifetime") {
+      return true;
+    }
+    if (pack.purchase_type === "category_lifetime") {
+      return (
+        typeof targetCategorySlug === "string" &&
+        Array.isArray(pack.unlocks_categories) &&
+        pack.unlocks_categories.includes(targetCategorySlug)
+      );
+    }
+    return false;
+  });
+}
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -46,7 +65,7 @@ export async function onRequest(context) {
 
   const fetchImpl = context.fetchImpl || fetch;
 
-  // 1. Verify user JWT directly with Supabase Auth (never trust client-decoded claims)
+  // 1. Verifikasi JWT langsung ke Supabase Auth
   const userRes = await fetchImpl(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
@@ -70,11 +89,11 @@ export async function onRequest(context) {
     "Content-Type": "application/json",
   };
 
-  // 2. Confirm active Member Lifetime entitlement in database
+  // 2. Ambil seluruh paket aktif milik user beserta kategori yang dibuka
   const entUrl =
     `${env.SUPABASE_URL}/rest/v1/entitlements` +
     `?user_email=eq.${encodeURIComponent(verifiedEmail)}` +
-    `&status=eq.active&select=id,status,skill_packs!inner(purchase_type)&skill_packs.purchase_type=eq.member_lifetime&limit=1`;
+    `&status=eq.active&select=id,status,skill_packs!inner(purchase_type,unlocks_categories)`;
 
   const entRes = await fetchImpl(entUrl, { headers: serviceHeaders });
   if (!entRes.ok) {
@@ -83,14 +102,14 @@ export async function onRequest(context) {
 
   const entitlements = await entRes.json();
   if (!Array.isArray(entitlements) || entitlements.length === 0) {
-    return jsonResponse({ error: "Forbidden: Active Member Lifetime required" }, 403);
+    return jsonResponse({ error: "Forbidden: Active member package required" }, 403);
   }
 
-  // 3. Look up protected .zip asset path
+  // 3. Ambil metadata kategori target + path file .zip di Private Bucket
   const assetUrl =
     `${env.SUPABASE_URL}/rest/v1/skill_assets` +
     `?pack_id=eq.${encodeURIComponent(packId)}` +
-    `&select=zip_filename,storage_path&limit=1`;
+    `&select=zip_filename,storage_path,skill_packs!inner(category_slug)&limit=1`;
 
   const assetRes = await fetchImpl(assetUrl, { headers: serviceHeaders });
   if (!assetRes.ok) {
@@ -102,12 +121,23 @@ export async function onRequest(context) {
     return jsonResponse({ error: "Skill asset not found" }, 404);
   }
 
+  const targetCategory = assets[0]?.skill_packs?.category_slug || "";
+  if (!hasCategoryEntitlement(entitlements, targetCategory)) {
+    return jsonResponse(
+      {
+        error: "Forbidden: Paket aktifmu belum mencakup kategori skill ini",
+        required_category: targetCategory,
+      },
+      403
+    );
+  }
+
   const safePath = sanitizeStoragePath(assets[0].storage_path);
   if (!safePath) {
     return jsonResponse({ error: "Unsafe storage path rejected" }, 400);
   }
 
-  // 4. Generate 60-second Signed URL from Private Bucket `skill-presets`
+  // 4. Buat Signed URL 60 detik dari Private Bucket `skill-presets`
   const signEndpoint = `${env.SUPABASE_URL}/storage/v1/object/sign/skill-presets/${safePath
     .split("/")
     .map(encodeURIComponent)

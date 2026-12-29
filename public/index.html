@@ -1,226 +1,392 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PresetorLab — Koleksi Skill Motion Ala Alight Motion by Alvin</title>
-  <meta name="description" content="Koleksi skill siap pakai untuk AI agar bisa membuat video motion bergaya ala Alight Motion. Member mendapatkan akses semua skill dan rilis baru.">
+  <title>PresetorLab: Koleksi Skill Motion Siap Pakai untuk AI by Alvin</title>
+  <meta name="description" content="PresetorLab membantu Antigravity, Claude Code, dan Gemini merakit video motion siap pakai. Pilih beli satuan atau paket Lifetime per kategori maupun All-Access.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body class="has-mobile-sticky">
+  <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="brand" aria-label="PresetorLab Beranda">
-        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="1" y="1" width="34" height="34" rx="9" fill="#010101" stroke="#2e3038" stroke-width="1.5"/>
-          <polygon points="18,6 30,18 18,30 6,18" fill="#7f5af0"/>
-          <polygon points="15.5,13 23.5,18 15.5,23" fill="#fffffe"/>
-          <circle cx="27" cy="9" r="3" fill="#2cb67d"/>
+      <a href="#top" class="brand" aria-label="PresetorLab Beranda">
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="9" fill="#111827" stroke="#2e3038" stroke-width="1.5"/>
+          <polygon points="18,6 30,18 18,30 6,18" fill="#5b3df5"/>
+          <polygon points="15.5,13 23.5,18 15.5,23" fill="#ffffff"/>
+          <circle cx="27" cy="9" r="3" fill="#ffcf40"/>
         </svg>
         <span>PresetorLab</span>
       </a>
 
       <nav class="header-nav" aria-label="Navigasi Utama">
-        <a href="#produk">Katalog</a>
-        <a href="#panduan">Panduan</a>
-        <a href="#jadi-member">Member</a>
-        <a href="#faq">FAQ</a>
+        <a href="#kategori">Kategori Gaya</a>
+        <a href="#produk">Galeri Satuan</a>
+        <a href="#harga">Harga Paket</a>
+        <a href="#panduan">Cara Pakai</a>
+        <a href="#faq">Tanya Jawab</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ganti tema Dark atau Light">
-          <span aria-hidden="true" data-theme-icon>☾</span>
-          <span data-theme-label>Dark</span>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ganti ke mode gelap">
+          <svg data-icon-sun width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg data-icon-moon hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span data-theme-label>Light</span>
         </button>
-        <button type="button" class="btn btn-outline btn-sm" data-auth-trigger>Masuk Member</button>
-        <button type="button" class="btn btn-primary btn-sm header-member-cta" data-buy-member>Member Rp35rb →</button>
+        <button type="button" class="btn btn-outline btn-sm header-login-cta" data-auth-trigger>Masuk Member</button>
+        <button type="button" class="btn btn-gold btn-pill btn-sm header-member-cta" data-buy-package="paket-all-access">Ambil All-Access</button>
+        <button type="button" class="mobile-menu-trigger" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          Menu
+        </button>
       </div>
     </div>
+
+    <nav class="mobile-drawer" id="mobile-nav-drawer" aria-label="Navigasi Mobile" hidden>
+      <a href="#kategori">Kategori Gaya</a>
+      <a href="#produk">Galeri Satuan</a>
+      <a href="#harga">Harga Paket</a>
+      <a href="#panduan">Cara Pakai</a>
+      <a href="#faq">Tanya Jawab</a>
+      <div class="mobile-drawer-actions">
+        <button type="button" class="btn btn-outline btn-full" data-auth-trigger>Masuk Member</button>
+        <button type="button" class="btn btn-gold btn-pill btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp79.000</button>
+      </div>
+    </nav>
   </header>
 
-  <main>
-    <!-- Hero Dual-Offer (Centered, Clean) -->
-    <section class="hero" id="jadi-member">
+  <main id="main-content">
+    <!-- Section 1: Daylight Sky Hero + Interactive 5-Card Fanned Deck -->
+    <section class="hero-sky" id="top">
       <div class="container">
-        <div class="hero-top hero-top--centered">
-          <h1 class="hero-title">Tinggal pasang, jadi motion.</h1>
+        <div class="hero-header">
+          <h1 class="hero-title">Tinggal kirim skill, jadi video motion.</h1>
           <p class="hero-subtitle">
-            Koleksi skill siap pakai untuk AI agar bisa bikin video motion ala Alight Motion.
+            PresetorLab bikin Antigravity, Claude Code, dan Gemini bisa langsung merakit video motion untukmu. Pilih beli satuan mulai Rp8.000 atau paket Lifetime.
           </p>
+
+          <div class="hero-cta-group">
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-gold btn-pill btn-lg" data-buy-package="paket-all-access">
+                Ambil All-Access Rp79.000
+              </button>
+              <button type="button" class="btn btn-outline btn-pill btn-lg" data-buy-package="paket-alight-motion">
+                Paket Alight Motion Rp35.000
+              </button>
+            </div>
+            <a href="#produk" class="hero-secondary-link">Atau pilih satuan di Galeri tanpa login (Rp8.000 - Rp15.000)</a>
+            <p class="hero-micro-note">
+              Bayar sekali, akses seumur hidup. Pembelian satuan langsung lewat Lynk.id tanpa bikin akun.
+            </p>
+          </div>
         </div>
 
-        <div class="dual-offer-grid">
-          <article class="offer-card">
-            <div>
-              <div class="offer-header">
-                <span class="badge-neutral">SATUAN • TANPA LOGIN</span>
-              </div>
-              <h2 class="offer-title">Beli Satuan</h2>
-              <div class="offer-price-wrap">
-                <div class="price-stack price-stack--left">
-                  <div class="price-strike-row">
-                    <span class="price-original">Rp 12.000 – Rp 22.000</span>
-                    <span class="discount-badge">HEMAT s/d 33%</span>
-                  </div>
-                  <p class="offer-price">Rp 8.000 – Rp 15.000</p>
-                </div>
-              </div>
-              <ul class="offer-list">
-                <li>
-                  <svg class="offer-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
-                  <span>Checkout langsung di Lynk.id tanpa login.</span>
-                </li>
-                <li>
-                  <svg class="offer-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
-                  <span>1 skill siap pakai &amp; langsung kirim ke AI.</span>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <a href="#produk" class="btn btn-outline btn-full">Lihat Katalog Satuan →</a>
-            </div>
-          </article>
+        <!-- 5-Card Fanned Portrait Deck (Interaktif) -->
+        <div class="hero-deck-wrap">
+          <div class="fanned-deck" id="hero-fanned-deck" role="region" aria-label="Contoh 5 gaya motion portrait 9:16"></div>
 
-          <article class="offer-card offer-card--member">
-            <div>
-              <div class="offer-header">
-                <span class="badge-green">SEKALI BAYAR • LIFETIME</span>
-              </div>
-              <h2 class="offer-title">Member All-Access</h2>
-              <div class="offer-price-wrap">
-                <div class="price-stack price-stack--left">
-                  <div class="price-strike-row">
-                    <span class="price-original">Rp 50.000</span>
-                    <span class="discount-badge">-30%</span>
-                  </div>
-                  <p class="offer-price">Rp 35.000</p>
-                </div>
-              </div>
-              <ul class="offer-list">
-                <li>
-                  <svg class="offer-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
-                  <span>Semua koleksi skill + rilis baru selamanya.</span>
-                </li>
-                <li>
-                  <svg class="offer-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
-                  <span>Akses penuh semua skill &amp; simpan Favoritku.</span>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <button type="button" class="btn btn-primary btn-full" data-buy-member>Jadi Member Rp35.000 →</button>
-              <p class="offer-note">Pakai Gmail aktif saat checkout Lynk.id untuk login Google.</p>
-            </div>
-          </article>
+          <div class="deck-caption-bar">
+            <span class="badge-violet" id="deck-active-code">AM-01</span>
+            <span class="deck-caption-title" id="deck-active-title">Arsip Kinetic</span>
+            <span class="mono" id="deck-active-price" style="color:var(--accent-tertiary);font-weight:700;">Rp 10.000</span>
+            <button type="button" class="btn btn-primary btn-sm btn-pill" id="deck-open-preview">Lihat Detail &amp; Preview</button>
+          </div>
+
+          <div class="deck-controls">
+            <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Gaya sebelumnya">&lt;</button>
+            <div class="deck-controls" id="deck-pills" role="tablist" aria-label="Pilih contoh gaya"></div>
+            <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Gaya berikutnya">&gt;</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Katalog Skill Satuan (Portrait 9:16) -->
-    <section class="section" id="produk">
+    <!-- Section 2: Isinya 4 Kategori Gaya (ala Foto 3) -->
+    <section class="section" id="kategori">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Katalog Skill Satuan</h2>
+        <div class="section-head-editorial">
+          <h2 class="section-h2">Isinya 4 kategori gaya.</h2>
+          <p class="section-lead">
+            Setiap kategori berisi koleksi skill siap pasang ke AI kamu. Bisa ambil paket per kategori, beli satuan, atau ambil Lifetime All-Access supaya langsung dapat kategori Bonus.
+          </p>
+        </div>
+
+        <div class="category-jump-wrap">
+          <div class="jump-group">
+            <span class="jump-group-label">Paket per kategori atau All-Access</span>
+            <div class="jump-pills">
+              <a href="#cat-alight-motion" class="jump-pill">Alight Motion <span class="badge-green">Aktif</span></a>
+              <a href="#cat-animasi-2d" class="jump-pill">Animasi 2D <span class="badge-neutral">Segera</span></a>
+              <a href="#cat-motion-graphics" class="jump-pill">Motion Graphics <span class="badge-neutral">Segera</span></a>
+            </div>
           </div>
-          <span class="badge-neutral">GAYA ALA ALIGHT MOTION</span>
+
+          <div class="jump-group">
+            <span class="jump-group-label">Khusus Lifetime All-Access</span>
+            <div class="jump-pills">
+              <a href="#cat-bonus" class="jump-pill jump-pill--gold">Bonus Eksklusif</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="category-cards-stack" id="category-showcase-list"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Galeri Beli Satuan (Filter Kategori + Search Cepat) -->
+    <section class="section section-bordered" id="produk">
+      <div class="container">
+        <div class="section-head-editorial">
+          <h2 class="section-h2">Galeri Beli Satuan</h2>
+          <p class="section-lead">
+            Mau coba satu gaya dulu tanpa login? Pilih langsung di galeri ini, checkout cepat lewat Lynk.id.
+          </p>
+        </div>
+
+        <div class="gallery-toolbar">
+          <div class="filter-tabs" id="gallery-filter-tabs" role="tablist" aria-label="Filter kategori galeri satuan"></div>
+          <div class="search-field">
+            <label for="gallery-search" class="field-label">CARI GAYA ATAU KODE</label>
+            <input type="search" id="gallery-search" class="text-input" placeholder="Misal: Arsip, Zoom, AM-03..." autocomplete="off">
+          </div>
         </div>
 
         <div class="catalog-grid" id="catalog-grid" aria-live="polite"></div>
       </div>
     </section>
 
-    <!-- Panduan Cara Pakai (Ringkas 3 Langkah) -->
-    <section class="section" id="panduan">
+    <!-- Section 4: Perbandingan Paket & Panduan "Cocok buat siapa?" -->
+    <section class="section section-bordered" id="harga">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">Cara Pakai Skill</h2>
-            <p class="section-desc">Cukup kirim file ke AI favoritmu, lalu biarkan AI memandu sisanya.</p>
-          </div>
-          <span class="badge-green">3 LANGKAH MUDAH</span>
+        <div class="section-head-editorial">
+          <h2 class="section-h2">Bandingkan Satuan vs Paket Lifetime</h2>
+          <p class="section-lead">
+            Setiap paket punya link checkout Lynk.id sendiri dan langsung membuka kategori terkait di Member Area setelah bayar.
+          </p>
         </div>
 
-        <div class="guide-steps-grid">
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Yang kamu dapat</th>
+                <th scope="col">
+                  Beli Satuan
+                  <span class="compare-price-head">Rp 8rb - 15rb</span>
+                </th>
+                <th scope="col">
+                  Paket Alight Motion
+                  <span class="compare-price-head">Rp 35.000</span>
+                  <span class="price-original">Rp 50.000</span>
+                </th>
+                <th scope="col" class="compare-col-highlight">
+                  <span class="badge-gold" style="margin-bottom:6px;">TERMASUK BONUS</span><br>
+                  Lifetime All-Access
+                  <span class="compare-price-head">Rp 79.000</span>
+                  <span class="price-original">Rp 120.000</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Koleksi Alight Motion (5 gaya aktif + update)</td>
+                <td>1 gaya pilihan</td>
+                <td class="compare-check">Semua gaya AM</td>
+                <td class="compare-col-highlight compare-check">Semua gaya AM</td>
+              </tr>
+              <tr>
+                <td>Animasi 2D &amp; Motion Graphics (saat rilis)</td>
+                <td class="compare-dash">Beli terpisah</td>
+                <td class="compare-dash">Beli paket terpisah</td>
+                <td class="compare-col-highlight compare-check">Otomatis terbuka</td>
+              </tr>
+              <tr>
+                <td>Kategori Bonus Eksklusif</td>
+                <td class="compare-dash">Tidak termasuk</td>
+                <td class="compare-dash">Tidak termasuk</td>
+                <td class="compare-col-highlight compare-check">Termasuk selamanya</td>
+              </tr>
+              <tr>
+                <td>Akses Member Area (/vault) &amp; Favoritku</td>
+                <td class="compare-dash">Tanpa login (via email)</td>
+                <td class="compare-check">Login Google (/vault)</td>
+                <td class="compare-col-highlight compare-check">Login Google (/vault)</td>
+              </tr>
+              <tr>
+                <td>Alat Racik Prompt Otomatis di Member Area</td>
+                <td class="compare-dash">Tidak termasuk</td>
+                <td class="compare-check">Tersedia</td>
+                <td class="compare-col-highlight compare-check">Tersedia</td>
+              </tr>
+              <tr>
+                <td>Masa berlaku akses</td>
+                <td>Sekali beli</td>
+                <td class="compare-check">Lifetime (sekali bayar)</td>
+                <td class="compare-col-highlight compare-check">Lifetime (sekali bayar)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="decision-grid">
+          <article class="decision-card">
+            <div>
+              <span class="badge-neutral" style="margin-bottom:10px;">SATUAN • TANPA LOGIN</span>
+              <h3 class="decision-title">Pilih Satuan kalau...</h3>
+              <p class="section-lead" style="font-size:14px;">
+                Kamu cuma butuh 1 gaya spesifik untuk proyek sekarang dan ingin langsung checkout tanpa login akun.
+              </p>
+            </div>
+            <a href="#produk" class="btn btn-outline btn-full">Pilih di Galeri Satuan</a>
+          </article>
+
+          <article class="decision-card">
+            <div>
+              <span class="badge-violet" style="margin-bottom:10px;">LIFETIME KATEGORI</span>
+              <h3 class="decision-title">Pilih Paket Alight Motion kalau...</h3>
+              <p class="section-lead" style="font-size:14px;">
+                Kontenmu fokus di gaya editan Alight Motion dan ingin akses semua gaya AM beserta rilis barunya di Member Area.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-full" data-buy-package="paket-alight-motion">Ambil Alight Motion Rp35.000</button>
+          </article>
+
+          <article class="decision-card decision-card--flagship">
+            <div>
+              <span class="badge-gold" style="margin-bottom:10px;">PALING LENGKAP</span>
+              <h3 class="decision-title">Pilih All-Access kalau...</h3>
+              <p class="section-lead" style="font-size:14px;">
+                Kamu mau langsung pakai Alight Motion hari ini, otomatis dapat Animasi 2D dan Motion Graphics saat rilis, plus kategori Bonus eksklusif.
+              </p>
+            </div>
+            <button type="button" class="btn btn-gold btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp79.000</button>
+          </article>
+        </div>
+
+        <div class="upcoming-packages-strip">
+          <div>
+            <strong>Paket terpisah segera hadir:</strong> Paket Animasi 2D dan Paket Motion Graphics akan dibuka terpisah saat kategorinya rilis.
+          </div>
+          <span class="badge-neutral">All-Access otomatis dapat semuanya</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Cara Pakai Skill (4 Langkah Jelas: 01 Unduh -> 02 Kirim -> 03 Ide -> 04 Jawab) -->
+    <section class="section section-bordered" id="panduan">
+      <div class="container">
+        <div class="section-head-editorial">
+          <h2 class="section-h2">Cara Pakai Skill</h2>
+          <p class="section-lead">
+            Empat langkah sederhana dari unduh file sampai video motion selesai dirakit AI.
+          </p>
+        </div>
+
+        <div class="guide-steps-4">
           <article class="guide-step-card">
             <span class="guide-step-num">01</span>
-            <h3 class="guide-step-title">Kirim skill ke AI kalian</h3>
+            <h3 class="guide-step-title">Unduh skill</h3>
             <p class="guide-step-desc">
-              Upload atau pasang file skill ke Antigravity, Claude Code, atau Gemini.
+              Ambil file skill dari email Lynk.id (untuk pembeli satuan) atau unduh langsung lewat menu Gaya di Member Area.
             </p>
           </article>
 
           <article class="guide-step-card">
             <span class="guide-step-num">02</span>
-            <h3 class="guide-step-title">Ceritakan ide videomu</h3>
+            <h3 class="guide-step-title">Kirim skill ke AI kalian</h3>
             <p class="guide-step-desc">
-              Tulis singkat video apa yang mau dibuat langsung di chat yang sama.
+              Upload atau pasang file skill ke Antigravity, Claude Code, atau Gemini di chat proyekmu.
             </p>
           </article>
 
           <article class="guide-step-card">
             <span class="guide-step-num">03</span>
+            <h3 class="guide-step-title">Ceritakan ide videomu</h3>
+            <p class="guide-step-desc">
+              Tulis singkat video apa yang mau dibuat (atau tempel hasil Racik Prompt dari Member Area).
+            </p>
+          </article>
+
+          <article class="guide-step-card">
+            <span class="guide-step-num">04</span>
             <h3 class="guide-step-title">Jawab pertanyaan dari AI</h3>
             <p class="guide-step-desc">
-              Nanti AI akan menanyakan detail yang dibutuhkan (teks, warna, durasi, atau aset) lalu langsung merakit video motion-nya.
+              AI menanyakan detail yang dibutuhkan (teks, warna, durasi, atau aset) lalu langsung merakit video motion-nya.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Tentang Brand (Logo Keyframe Prism) & FAQ Ringkas -->
-    <section class="section" id="faq">
+    <!-- Section 6: Tentang PresetorLab + FAQ -->
+    <section class="section section-bordered" id="faq">
       <div class="container about-faq-grid">
         <aside class="creator-card">
           <div style="margin-bottom:16px;">
-            <svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-label="Logo PresetorLab">
-              <rect x="1" y="1" width="34" height="34" rx="9" fill="#010101" stroke="#2e3038" stroke-width="1.5"/>
-              <polygon points="18,6 30,18 18,30 6,18" fill="#7f5af0"/>
-              <polygon points="15.5,13 23.5,18 15.5,23" fill="#fffffe"/>
-              <circle cx="27" cy="9" r="3" fill="#2cb67d"/>
+            <svg width="46" height="46" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="34" height="34" rx="9" fill="#111827" stroke="#2e3038" stroke-width="1.5"/>
+              <polygon points="18,6 30,18 18,30 6,18" fill="#5b3df5"/>
+              <polygon points="15.5,13 23.5,18 15.5,23" fill="#ffffff"/>
+              <circle cx="27" cy="9" r="3" fill="#ffcf40"/>
             </svg>
           </div>
-          <h2 class="section-title" style="font-size:22px;">PresetorLab by Alvin</h2>
-          <p class="section-desc" style="margin-bottom:0;">
-            Koleksi skill motion siap pakai untuk Antigravity, Claude Code, dan Gemini.
+          <h2 class="section-h2" style="font-size:24px;">PresetorLab by Alvin</h2>
+          <p class="section-lead" style="font-size:14.5px;margin-bottom:14px;">
+            Koleksi skill motion siap pasang untuk Antigravity, Claude Code, dan Gemini. Dirancang supaya editor dan kreator bisa langsung menghasilkan video motion tanpa merakit instruksi dari nol.
           </p>
+          <span class="badge-green">Kompatibel: Antigravity, Claude Code, Gemini</span>
         </aside>
 
         <div>
-          <h2 class="section-title" style="font-size:22px;margin-bottom:14px;">Tanya Jawab</h2>
+          <h2 class="section-h2" style="font-size:26px;margin-bottom:16px;">Sebelum kamu bayar</h2>
           <div class="faq-list">
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-1">
-                <span>Beda Satuan (Rp8rb–15rb) vs Member (Rp35rb)?</span>
-                <span class="mono">+</span>
+                <span>Apa bedanya Satuan, Paket Alight Motion, dan Lifetime All-Access?</span>
+                <span class="mono" aria-hidden="true">-</span>
               </button>
               <div class="faq-panel" id="faq-1">
-                Satuan langsung checkout di Lynk.id tanpa login untuk 1 skill. Member bayar sekali Rp35.000 untuk akses semua koleksi skill &amp; rilis baru.
+                Satuan (Rp8.000 - Rp15.000) untuk beli 1 gaya tanpa login. Paket Alight Motion (Rp35.000) membuka seluruh kategori Alight Motion selamanya. Lifetime All-Access (Rp79.000) membuka semua kategori (Alight Motion, Animasi 2D, Motion Graphics saat rilis) ditambah kategori Bonus eksklusif.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-2">
-                <span>Cara buka akses Member setelah bayar?</span>
-                <span class="mono">+</span>
+                <span>Kalau saya beli Paket Alight Motion dulu, apa bisa upgrade ke All-Access?</span>
+                <span class="mono" aria-hidden="true">+</span>
               </button>
               <div class="faq-panel" id="faq-2" hidden>
-                Gunakan Gmail aktif saat checkout di Lynk.id, lalu klik "Masuk Member" di website ini dengan akun Google yang sama.
+                Bisa. Di dalam Member Area (/vault), kategori yang belum termasuk paketmu tetap bisa dilihat preview-nya dan dilengkapi tombol upgrade langsung ke paket kategori lain atau All-Access.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-3">
-                <span>Boleh dipakai untuk proyek komersial?</span>
-                <span class="mono">+</span>
+                <span>Bagaimana cara membuka Member Area setelah bayar di Lynk.id?</span>
+                <span class="mono" aria-hidden="true">+</span>
               </button>
               <div class="faq-panel" id="faq-3" hidden>
-                Boleh untuk hasil videonya (pribadi &amp; klien). File skill tidak boleh dijual ulang atau dibagikan.
+                Pastikan kamu memakai alamat Gmail aktif saat checkout di Lynk.id. Setelah lunas, klik tombol Masuk Member di website ini dan login Google dengan Gmail yang sama agar paketmu otomatis terbuka.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-4">
+                <span>Boleh dipakai untuk video klien dan konten monetisasi?</span>
+                <span class="mono" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel" id="faq-4" hidden>
+                Boleh untuk seluruh hasil videonya (pribadi, bisnis, maupun klien). File skill-nya sendiri tidak boleh dijual ulang atau dibagikan ke pihak lain.
               </div>
             </div>
           </div>
@@ -232,33 +398,47 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>© 2026 PresetorLab by Alvin</span>
-      <span class="mono">Skill Motion Ala Alight Motion</span>
+      <div class="footer-links">
+        <a href="#kategori">Kategori Gaya</a>
+        <a href="#produk">Galeri Satuan</a>
+        <a href="#harga">Harga Paket</a>
+        <a href="#panduan">Cara Pakai</a>
+        <a href="/vault">Member Area</a>
+      </div>
     </div>
   </footer>
 
   <!-- Mobile Sticky Bottom Bar -->
   <div class="mobile-sticky-bar">
     <div>
-      <div class="mono" style="font-size:11px;color:var(--text-secondary);">MEMBER LIFETIME</div>
-      <div class="mono" style="font-size:15px;font-weight:700;color:var(--accent-tertiary);">Rp 35.000</div>
+      <div class="mono" style="font-size:11px;color:var(--text-secondary);">ALL-ACCESS + BONUS</div>
+      <div class="mono" style="font-size:16px;font-weight:700;color:var(--text-headline);">Rp 79.000</div>
     </div>
-    <button type="button" class="btn btn-primary btn-sm" data-buy-member>Jadi Member →</button>
+    <button type="button" class="btn btn-gold btn-pill btn-sm" data-buy-package="paket-all-access">Ambil All-Access</button>
   </div>
 
-  <!-- Modal 1: Login Member Vault (Google OAuth) -->
+  <!-- Modal 1: Login Member Vault (Dengan Logo Google Resmi) -->
   <div class="modal-backdrop" id="modal-login" hidden role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="badge-green" style="margin-bottom:8px;">MEMBER LIFETIME</span>
-          <h2 class="modal-title" id="login-modal-title">Masuk ke Member Vault</h2>
+          <span class="badge-green" style="margin-bottom:8px;">MEMBER AREA</span>
+          <h2 class="modal-title" id="login-modal-title">Masuk ke Member Area</h2>
         </div>
-        <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">✕</button>
+        <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
       </div>
       <div class="info-callout">
-        Gunakan akun Google dengan <strong>Gmail yang sama</strong> seperti saat checkout Member di Lynk.id.
+        Gunakan akun Google dengan <strong>Gmail yang sama</strong> seperti saat checkout paket di Lynk.id supaya kategori milikmu langsung terbuka otomatis.
       </div>
-      <button type="button" class="btn btn-primary btn-full" id="btn-google-oauth">Lanjutkan dengan Google</button>
+      <button type="button" class="btn btn-google btn-full btn-lg" id="btn-google-oauth">
+        <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.09A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.29a7.21 7.21 0 0 1 0-4.58V6.62H1.27a12 12 0 0 0 0 10.76l4.01-3.09z"/>
+          <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4.01 3.09c.95-2.84 3.6-4.95 6.72-4.95z"/>
+        </svg>
+        <span>Lanjutkan dengan Google</span>
+      </button>
       <p class="offer-note" id="login-modal-status" hidden></p>
     </div>
   </div>
@@ -271,40 +451,40 @@
           <span class="badge-neutral" style="margin-bottom:8px;">CHECKOUT LYNK.ID</span>
           <h2 class="modal-title" id="checkout-preview-heading">Pratinjau Checkout</h2>
         </div>
-        <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">✕</button>
+        <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
       </div>
       <div class="info-callout">
         <div style="font-weight:700;color:var(--text-headline);margin-bottom:4px;" id="checkout-preview-title"></div>
-        <div class="mono" style="font-size:18px;font-weight:700;color:var(--accent-tertiary);" id="checkout-preview-price"></div>
+        <div class="mono" style="font-size:20px;font-weight:700;color:var(--accent-tertiary);" id="checkout-preview-price"></div>
         <div class="mono" style="font-size:11px;margin-top:8px;word-break:break-all;" id="checkout-preview-url"></div>
       </div>
-      <p class="section-desc" id="checkout-preview-note"></p>
+      <p class="section-lead" style="font-size:14px;" id="checkout-preview-note"></p>
       <div style="margin-top:16px;display:flex;justify-content:flex-end;">
         <button type="button" class="btn btn-outline btn-sm" data-modal-close>Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 3: Portrait 9:16 Split Preview (Video Kiri + Info & Beli Kanan, Tanpa Scrollbar) -->
+  <!-- Modal 3: Portrait 9:16 Split Preview -->
   <div class="modal-backdrop" id="modal-video-preview" hidden role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
     <div class="modal-dialog modal-dialog--split">
       <div class="modal-split-grid">
-        <div class="portrait-stage modal-split-video" id="preview-modal-stage" style="cursor:default;"></div>
+        <div class="portrait-stage modal-split-video" id="preview-modal-stage"></div>
 
         <div class="modal-split-side">
           <div>
-            <div class="modal-head" style="margin-bottom:12px;">
+            <div class="modal-head">
               <div>
-                <span class="badge-neutral" style="margin-bottom:6px;" id="preview-modal-code">AM-01</span>
+                <span class="badge-violet" style="margin-bottom:6px;" id="preview-modal-code">AM-01</span>
                 <h2 class="modal-title" id="preview-modal-title">Preview Gaya</h2>
                 <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="preview-modal-meta"></div>
               </div>
-              <button type="button" class="modal-close" data-modal-close aria-label="Tutup preview">✕</button>
+              <button type="button" class="modal-close" data-modal-close aria-label="Tutup preview">X</button>
             </div>
 
-            <p class="section-desc" id="preview-modal-desc" style="margin-bottom:16px;"></p>
+            <p class="section-lead" id="preview-modal-desc" style="font-size:14.5px;margin-bottom:14px;"></p>
 
-            <div class="info-callout" style="margin:0 0 16px;">
+            <div class="info-callout" id="preview-modal-price-box">
               <div class="mono" style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">HARGA SATUAN (TANPA LOGIN)</div>
               <div class="price-stack price-stack--left">
                 <div class="price-strike-row">
@@ -317,8 +497,8 @@
           </div>
 
           <div style="display:grid;gap:10px;">
-            <button type="button" class="btn btn-primary btn-full" id="preview-modal-buy">Beli</button>
-            <button type="button" class="btn btn-ghost btn-full" data-buy-member>Jadi Member Rp35.000 (Semua Skill + Rilis Baru) →</button>
+            <button type="button" class="btn btn-primary btn-full" id="preview-modal-buy">Beli Satuan</button>
+            <button type="button" class="btn btn-gold btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp79.000 (Semua Kategori + Bonus)</button>
           </div>
         </div>
       </div>
