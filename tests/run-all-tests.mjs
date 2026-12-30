@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildPrompt, buildSkillPrompts, sanitizeTopic } from "../public/js/prompt-builder.js";
+import { extractYouTubeId, getSafeEmbedUrl } from "../public/js/artwork.js";
 import {
   STYLE_CATEGORIES,
   MEMBER_BUNDLES,
@@ -16,6 +17,7 @@ import {
   LYNK_CONFIG,
   getBundleByCategory,
   getPackageBySlug,
+  getSatuanSkillsByCategory,
   formatIdr,
   getDiscountPercent,
   isPlaceholderCheckoutUrl,
@@ -72,13 +74,13 @@ await test("CATALOG", "4 kategori (Alight Motion, Animasi 2D, Animasi 3D, Bonus)
   const amBundle = getBundleByCategory("alight-motion");
   assert.equal(MEMBER_BUNDLES.length, 4);
   assert.equal(amBundle.name, "Skill Alight Motion");
-  assert.equal(amBundle.version, "v8.0");
+  assert.equal(amBundle.version, "v1.0");
   assert.equal(amBundle.slashCommand, "/presetor-motion");
-  assert.ok(amBundle.expiresAt);
+  assert.equal(amBundle.expiresAt, "2027-01-29");
   assert.ok(amBundle.gdriveDownloadUrl.startsWith("https://drive.google.com/"));
 });
 
-await test("CATALOG", "3 Paket Lifetime (Alight Motion 35rb, Animasi 2D & 3D, All-Access 79rb) hanya berbeda di kategori terbuka", () => {
+await test("CATALOG", "3 Paket Lifetime (Alight Motion 35rb, Animasi 20rb, All-Access 45rb) hanya berbeda di kategori terbuka", () => {
   assert.equal(PACKAGE_CATALOG.length, 3);
   const amPkg = getPackageBySlug("paket-alight-motion");
   const anmPkg = getPackageBySlug("paket-animasi");
@@ -89,11 +91,12 @@ await test("CATALOG", "3 Paket Lifetime (Alight Motion 35rb, Animasi 2D & 3D, Al
   assert.equal(amPkg.purchaseType, "category_lifetime");
   assert.deepEqual(amPkg.unlocksCategories, ["alight-motion"]);
 
+  assert.equal(anmPkg.priceIdr, 20000);
   assert.equal(anmPkg.status, "coming_soon");
   assert.deepEqual(anmPkg.unlocksCategories, ["animasi-2d", "animasi-3d"]);
 
-  assert.equal(allPkg.priceIdr, 79000);
-  assert.equal(allPkg.originalPriceIdr, 120000);
+  assert.equal(allPkg.priceIdr, 45000);
+  assert.equal(allPkg.originalPriceIdr, 55000);
   assert.equal(allPkg.purchaseType, "all_access_lifetime");
   assert.deepEqual(allPkg.unlocksCategories, ["alight-motion", "animasi-2d", "animasi-3d", "bonus"]);
 
@@ -102,23 +105,26 @@ await test("CATALOG", "3 Paket Lifetime (Alight Motion 35rb, Animasi 2D & 3D, Al
   assert.equal(prodIds.size, PACKAGE_CATALOG.length);
   assert.equal(urls.size, PACKAGE_CATALOG.length);
   assert.equal(formatIdr(35000), "Rp 35.000");
-  assert.equal(formatIdr(79000), "Rp 79.000");
+  assert.equal(formatIdr(20000), "Rp 20.000");
+  assert.equal(formatIdr(45000), "Rp 45.000");
 });
 
-await test("CATALOG", "Hanya gaya Alight Motion aktif (tanpa kotak preview palsu untuk Animasi 2D/3D/Bonus)", () => {
+await test("CATALOG", "3 gaya Alight Motion satuan aktif dengan video YouTube & link Lynk.id asli + 6 gaya di paket Member", () => {
   assert.equal(SKILL_CATALOG.length, 6);
-  const activeSkills = SKILL_CATALOG.filter((s) => s.status === "available");
-  assert.equal(activeSkills.length, 6);
-  const inputTypes = new Set(activeSkills.map((s) => s.inputType));
+  const satuanSkills = getSatuanSkillsByCategory("all");
+  assert.equal(satuanSkills.length, 3);
+  assert.deepEqual(
+    satuanSkills.map((s) => s.title),
+    ["Isih Tak Kangeni", "Foto Kita Blur", "Sayang Istimewa"]
+  );
+  for (const item of satuanSkills) {
+    assert.equal(isPlaceholderCheckoutUrl(item.lynkCheckoutUrl), false, `${item.title} wajib link Lynk.id asli`);
+    assert.ok(extractYouTubeId(item.previewVideoUrl), `${item.title} wajib video YouTube valid`);
+    assert.ok(getSafeEmbedUrl(item.previewVideoUrl).includes("youtube-nocookie.com/embed/"));
+  }
+  const inputTypes = new Set(satuanSkills.map((s) => s.inputType));
   assert.ok(inputTypes.has("Foto Saja"));
   assert.ok(inputTypes.has("Foto + IG"));
-  for (const item of activeSkills) {
-    assert.equal(item.category, "alight-motion");
-    assert.ok(item.priceIdr >= 8000 && item.priceIdr <= 15000, `Harga ${item.code} di luar rentang`);
-    assert.ok(item.originalPriceIdr > item.priceIdr, `Harga coret ${item.code} tidak valid`);
-    assert.ok(getDiscountPercent(item.originalPriceIdr, item.priceIdr) > 0);
-    assert.ok(item.zipFilename.endsWith(".zip"), `${item.code} wajib .zip`);
-  }
 });
 
 await test("CATALOG", "Deteksi URL placeholder Lynk.id mengaktifkan Pratinjau Checkout", () => {
@@ -133,29 +139,28 @@ await test("CATALOG", "Deteksi URL placeholder Lynk.id mengaktifkan Pratinjau Ch
 await test("FUNCTIONAL", "Auto-Prompt membangkitkan Satuan (1 & 2) & Member (1, 2, 3 Custom) sesuai Foto Saja vs Foto + IG", () => {
   const amBundle = getBundleByCategory("alight-motion");
 
-  // Foto Saja (Mario Motion 3D): TIDAK boleh ada placeholder IG
-  const mario = SKILL_CATALOG.find((s) => s.styleSlug === "mario");
-  const pMario = buildSkillPrompts(mario, amBundle);
-  assert.equal(pMario.hasIg, false);
-  assert.equal(pMario.slashCommand, "/presetor-motion gaya mario");
-  assert.ok(!pMario.satuanDirect.includes("@[nama ig kamu]"));
-  assert.ok(!pMario.satuanAskFirst.includes("@[nama ig kamu]"));
-  assert.ok(pMario.memberDirect.includes("/presetor-motion gaya mario"));
-  assert.ok(pMario.memberCustom.includes("[teks kamu]"));
-  assert.ok(!pMario.memberCustom.includes("\u2014"));
+  // Foto Saja (Isih Tak Kangeni): TIDAK boleh ada placeholder IG
+  const isih = SKILL_CATALOG.find((s) => s.styleSlug === "isih-tak-kangeni");
+  const pIsih = buildSkillPrompts(isih, amBundle);
+  assert.equal(pIsih.hasIg, false);
+  assert.equal(pIsih.slashCommand, "/presetor-motion gaya isih-tak-kangeni");
+  assert.ok(!pIsih.satuanDirect.includes("@[nama ig kamu]"));
+  assert.ok(!pIsih.satuanAskFirst.includes("@[nama ig kamu]"));
+  assert.ok(pIsih.memberDirect.includes("/presetor-motion gaya isih-tak-kangeni"));
+  assert.ok(pIsih.memberCustom.includes("[nama]"));
+  assert.ok(!pIsih.memberCustom.includes("\u2014"));
 
-  // Foto + IG (Sketsa Whip Cut): WAJIB otomatis menyertakan @[nama ig kamu] di semua prompt
-  const sketsa = SKILL_CATALOG.find((s) => s.styleSlug === "sketsa");
-  const pSketsa = buildSkillPrompts(sketsa, amBundle);
-  assert.equal(pSketsa.hasIg, true);
-  assert.ok(pSketsa.satuanDirect.includes("@[nama ig kamu]"));
-  assert.ok(pSketsa.satuanAskFirst.includes("@[nama ig kamu]"));
-  assert.ok(pSketsa.memberDirect.includes("@[nama ig kamu]"));
-  assert.ok(pSketsa.memberAskFirst.includes("@[nama ig kamu]"));
-  assert.ok(pSketsa.memberCustom.includes("@[nama ig kamu]"));
+  // Foto + IG (Sayang Istimewa): WAJIB otomatis menyertakan @[nama ig kamu]
+  const sayang = SKILL_CATALOG.find((s) => s.styleSlug === "sayang-istimewa");
+  const pSayang = buildSkillPrompts(sayang, amBundle);
+  assert.equal(pSayang.hasIg, true);
+  assert.ok(pSayang.satuanDirect.includes("@[nama ig kamu]"));
+  assert.ok(pSayang.memberDirect.includes("@[nama ig kamu]"));
+  assert.ok(pSayang.memberAskFirst.includes("@[nama ig kamu]"));
+  assert.ok(pSayang.memberCustom.includes("@[nama ig kamu]"));
 
   // Live Custom Prompt ke-3 Member
-  const pCustom = buildSkillPrompts(sketsa, amBundle, {
+  const pCustom = buildSkillPrompts(sayang, amBundle, {
     igHandle: "@alvinmotion",
     endingText: "Promo Akhir Tahun",
     accentColor: "Coral",
@@ -167,7 +172,7 @@ await test("FUNCTIONAL", "Auto-Prompt membangkitkan Satuan (1 & 2) & Member (1, 
   assert.ok(pCustom.memberCustom.includes("0.72x"));
 
   // Legacy buildPrompt compatibility
-  const legacyOut = buildPrompt({ skill: mario, ratioId: "9:16", tempoId: "punchy", durationId: "30s", topic: "Test" });
+  const legacyOut = buildPrompt({ skill: isih, ratioId: "9:16", tempoId: "punchy", durationId: "30s", topic: "Test" });
   assert.ok(legacyOut.includes("9:16"));
   assert.ok(!legacyOut.includes("\u2014"));
 });

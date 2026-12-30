@@ -1,7 +1,7 @@
 /**
- * Presetor.id: XSS-Safe Portrait 9:16 Motion Poster & Safe Video Embed Renderer
- * Mendukung video MP4/WebM langsung, embed iframe YouTube/Google Drive aman,
- * serta fallback artwork poster Coral Wave murni tanpa innerHTML.
+ * Presetor.id: XSS-Safe Portrait 9:16 Motion Poster & Safe YouTube/Google Drive Video Embed Renderer
+ * Mendukung YouTube Shorts, youtu.be, watch?v=, embed, Google Drive preview, & fallback poster Coral Wave.
+ * Zero innerHTML.
  */
 
 function el(tag, className, text) {
@@ -25,20 +25,45 @@ export function createPlayIconSvg(size = 14) {
   return svg;
 }
 
-function getSafeEmbedUrl(rawUrl) {
+export function extractYouTubeId(rawUrl) {
   if (typeof rawUrl !== "string" || !rawUrl.startsWith("https://")) return null;
   try {
     const u = new URL(rawUrl);
     const host = u.hostname.toLowerCase();
-    if (host === "www.youtube.com" || host === "youtube.com" || host === "www.youtube-nocookie.com") {
-      if (u.pathname.startsWith("/embed/")) return rawUrl;
-      const vid = u.searchParams.get("v");
-      if (vid) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}`;
+    let id = "";
+    if (host === "youtu.be") {
+      id = u.pathname.replace(/^\/+/, "").split("/")[0];
+    } else if (
+      host === "www.youtube.com" ||
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "www.youtube-nocookie.com"
+    ) {
+      if (u.pathname.startsWith("/shorts/")) {
+        id = u.pathname.slice("/shorts/".length).split("/")[0];
+      } else if (u.pathname.startsWith("/embed/")) {
+        id = u.pathname.slice("/embed/".length).split("/")[0];
+      } else {
+        id = u.searchParams.get("v") || "";
+      }
     }
-    if (host === "youtu.be" && u.pathname.length > 1) {
-      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(u.pathname.slice(1))}`;
-    }
-    if (host === "drive.google.com") {
+    if (/^[a-zA-Z0-9_-]{6,20}$/.test(id)) return id;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function getSafeEmbedUrl(rawUrl, autoplay = false) {
+  if (typeof rawUrl !== "string" || !rawUrl.startsWith("https://")) return null;
+  const ytId = extractYouTubeId(rawUrl);
+  if (ytId) {
+    const params = autoplay ? "autoplay=1&rel=0&modestbranding=1" : "rel=0&modestbranding=1";
+    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?${params}`;
+  }
+  try {
+    const u = new URL(rawUrl);
+    if (u.hostname.toLowerCase() === "drive.google.com") {
       const m = /\/file\/d\/([^/]+)/.exec(u.pathname);
       if (m) return `https://drive.google.com/file/d/${encodeURIComponent(m[1])}/preview`;
     }
@@ -49,17 +74,23 @@ function getSafeEmbedUrl(rawUrl) {
 }
 
 export function buildPortraitPoster(skill, options = {}) {
-  const { showPlay = true, topRightEl = null, allowVideo = false } = options;
+  const {
+    showPlay = true,
+    topRightEl = null,
+    allowVideo = false,
+    autoplay = false,
+    isHeroPrimary = false,
+  } = options;
 
   if (allowVideo && skill.previewVideoUrl && skill.previewVideoUrl.startsWith("https://")) {
-    const embedUrl = getSafeEmbedUrl(skill.previewVideoUrl);
+    const embedUrl = getSafeEmbedUrl(skill.previewVideoUrl, autoplay);
     if (embedUrl) {
       const iframe = document.createElement("iframe");
       iframe.src = embedUrl;
       iframe.title = `Preview video ${skill.title}`;
       iframe.width = "360";
       iframe.height = "640";
-      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
       iframe.setAttribute("allowfullscreen", "");
       iframe.style.width = "100%";
       iframe.style.height = "100%";
@@ -78,6 +109,7 @@ export function buildPortraitPoster(skill, options = {}) {
     return video;
   }
 
+  const ytId = extractYouTubeId(skill.previewVideoUrl || "");
   const artClassMap = {
     mario: "art-mario",
     arsip: "art-arsip",
@@ -85,93 +117,73 @@ export function buildPortraitPoster(skill, options = {}) {
     sketsa: "art-sketsa",
     geometrik: "art-geometrik",
     editorial: "art-editorial",
-    "coming-2d-a": "art-coming-2d",
-    "coming-2d-b": "art-coming-2d",
-    "coming-mg-a": "art-coming-mg",
-    "coming-mg-b": "art-coming-mg",
-    "coming-bonus-a": "art-coming-bonus",
-    "coming-bonus-b": "art-coming-bonus",
   };
 
-  const root = el("div", `poster-root ${artClassMap[skill.artwork] || "art-arsip"}`);
+  const root = el("div", `poster-root ${ytId ? "poster-root--yt" : artClassMap[skill.artwork] || "art-mario"}`);
+
+  if (ytId) {
+    const thumb = document.createElement("img");
+    thumb.className = "poster-thumb-img";
+    thumb.src = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+    thumb.alt = `Preview video ${skill.title}`;
+    thumb.width = 360;
+    thumb.height = 640;
+    if (isHeroPrimary) {
+      thumb.setAttribute("fetchpriority", "high");
+    } else {
+      thumb.loading = "lazy";
+    }
+    root.appendChild(thumb);
+    root.appendChild(el("div", "poster-scrim"));
+  }
 
   const top = el("div", "poster-top");
   top.appendChild(el("span", "poster-chip", skill.code));
   if (topRightEl) {
     top.appendChild(topRightEl);
-  } else if (skill.status === "coming_soon") {
-    top.appendChild(
-      el(
-        "span",
-        skill.category === "bonus" ? "poster-chip poster-chip--sun" : "poster-chip poster-chip--soon",
-        skill.category === "bonus" ? "ALL-ACCESS" : "SEGERA HADIR"
-      )
-    );
   } else {
-    top.appendChild(el("span", "poster-chip", skill.version || "v8.0"));
+    top.appendChild(el("span", "poster-chip", skill.version || "v1.0"));
   }
   root.appendChild(top);
 
   const center = el("div", "poster-center");
-
-  if (skill.artwork === "mario") {
+  if (ytId) {
+    const playCenter = el("span", "poster-play-center");
+    playCenter.appendChild(createPlayIconSvg(20));
+    center.appendChild(playCenter);
+  } else if (skill.artwork === "mario") {
     const stage3d = el("div", "art-mario-cube");
     stage3d.appendChild(el("div", "art-mario-badge", "3D PHOTO"));
-    stage3d.appendChild(el("div", "art-mario-title", "MARIO MOTION"));
-    stage3d.appendChild(el("div", "art-mario-bar", "ORBIT • DEPTH • 60FPS"));
+    stage3d.appendChild(el("div", "art-mario-title", skill.title.toUpperCase()));
+    stage3d.appendChild(el("div", "art-mario-bar", "ALIGHT MOTION • 60FPS"));
     center.appendChild(stage3d);
   } else if (skill.artwork === "arsip") {
     const sheet = el("div", "art-arsip-card");
-    sheet.appendChild(el("div", "art-arsip-month", "FEBRUARI"));
+    sheet.appendChild(el("div", "art-arsip-month", "BLANK SPACE"));
     const grid = el("div", "art-arsip-grid");
-    for (let d = 1; d <= 28; d++) {
-      grid.appendChild(el("span", d === 28 ? "art-arsip-hot" : "", String(d)));
+    for (let d = 1; d <= 14; d++) {
+      grid.appendChild(el("span", d === 13 ? "art-arsip-hot" : "", String(d)));
     }
     sheet.appendChild(grid);
     center.appendChild(sheet);
-    center.appendChild(el("span", "art-arsip-sub", "Arsip Kinetic Cut"));
-  } else if (skill.artwork === "blueprint") {
-    const box = el("div", "art-bp-frame");
-    box.appendChild(el("div", "art-bp-ring", "1.6x"));
-    box.appendChild(el("div", "art-bp-title", "ZOOM CALLOUT"));
-    center.appendChild(box);
-  } else if (skill.artwork === "sketsa") {
-    center.appendChild(el("div", "art-sketsa-hl", "Whip Cut Motion"));
-    const bars = el("div", "art-sketsa-bars");
-    bars.appendChild(el("span", "art-sketsa-cone"));
-    bars.appendChild(el("span", "art-sketsa-cone"));
-    bars.appendChild(el("span", "art-sketsa-cone"));
-    center.appendChild(bars);
-  } else if (skill.artwork === "geometrik") {
-    center.appendChild(el("div", "art-geo-circle", "60"));
-    center.appendChild(el("span", "art-geo-sub", "FPS KEYFRAME"));
-  } else if (skill.artwork === "editorial") {
-    const stack = el("div", "art-ed-stack");
-    stack.appendChild(el("div", "art-ed-card", "01. Kartu Pembuka"));
-    stack.appendChild(el("div", "art-ed-card", "02. Transisi Geser"));
-    stack.appendChild(el("div", "art-ed-card", "03. Penutup Tajam"));
-    center.appendChild(stack);
+    center.appendChild(el("span", "art-arsip-sub", "Motion Edit"));
   } else {
-    center.appendChild(
-      el(
-        "div",
-        "art-soon-badge",
-        skill.category === "bonus" ? "BONUS ALL-ACCESS\nSEGERA HADIR" : `${skill.title}\nSEGERA HADIR`
-      )
-    );
+    const box = el("div", "art-bp-frame");
+    box.appendChild(el("div", "art-bp-ring", "60"));
+    box.appendChild(el("div", "art-bp-title", skill.title.toUpperCase()));
+    center.appendChild(box);
   }
-
   root.appendChild(center);
 
   const bottom = el("div", "poster-bottom");
-  if (showPlay && skill.status === "available") {
+  if (!ytId && showPlay && skill.status === "available") {
     const play = el("span", "poster-play-badge");
     play.appendChild(createPlayIconSvg(13));
     bottom.appendChild(play);
   } else {
     bottom.appendChild(el("span", "poster-bottom-label", skill.heroLabel || skill.code));
   }
-  bottom.appendChild(el("span", "poster-bottom-label", skill.duration));
+  bottom.appendChild(el("span", "poster-bottom-label", ytId ? "9:16 VIDEO" : skill.duration));
   root.appendChild(bottom);
 
   return root;

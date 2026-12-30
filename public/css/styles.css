@@ -751,6 +751,50 @@ button:disabled,
   color: #230d15;
 }
 
+.poster-root--yt {
+  background-color: #160d11;
+}
+
+.poster-thumb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.poster-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 13, 17, 0.56) 0%,
+    rgba(22, 13, 17, 0.14) 42%,
+    rgba(22, 13, 17, 0.72) 100%
+  );
+}
+
+.poster-play-center {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--bg-cta-grad);
+  color: #ffffff;
+  border: 2px solid rgba(252, 237, 216, 0.9);
+  box-shadow: 0 8px 24px rgba(22, 13, 17, 0.48);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fast) var(--ease-snappy);
+}
+
+.portrait-card-trigger:hover .poster-play-center,
+.deck-card:hover .poster-play-center {
+  transform: scale(1.08);
+}
+
 .poster-chip--soon {
   background-color: rgba(35, 13, 21, 0.88);
   color: #ffd464;
@@ -1210,6 +1254,10 @@ button:disabled,
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
+}
+
+.cat-portrait-strip--3 {
+  grid-template-columns: repeat(3, minmax(0, 230px));
 }
 
 .cat-portrait-strip--compact {
@@ -2631,6 +2679,7 @@ button:disabled,
     display: none;
   }
   .cat-portrait-strip,
+  .cat-portrait-strip--3,
   .cat-portrait-strip--compact,
   .catalog-grid,
   .timeline-4,

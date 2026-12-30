@@ -32,7 +32,7 @@ END $$;
 INSERT INTO public.skill_packs
   (id, slug, code, title, purchase_type, category_slug, unlocks_categories, style_label, summary, duration_label, version, price_idr, lynk_product_id, lynk_checkout_url, is_published)
 VALUES
-  ('99999999-9999-4999-8999-999999999904', 'paket-animasi', 'PKT-ANM', 'Paket Animasi (2D & 3D)', 'category_lifetime', 'animasi-2d', ARRAY['animasi-2d', 'animasi-3d'], 'Animasi 2D & 3D', 'Akses seumur hidup kategori Animasi 2D dan Animasi 3D (segera hadir).', 'ALL', 'v1.0', 0, 'PLACEHOLDER-PAKET-ANIMASI', 'https://lynk.id/presetorid/PLACEHOLDER-PAKET-ANIMASI', FALSE)
+  ('99999999-9999-4999-8999-999999999904', 'paket-animasi', 'PKT-ANM', 'Lifetime Member Animasi', 'category_lifetime', 'animasi-2d', ARRAY['animasi-2d', 'animasi-3d'], 'Animasi 2D & 3D', 'Akses seumur hidup kategori Animasi 2D dan Animasi 3D (segera hadir).', 'ALL', 'v1.0', 20000, 'PLACEHOLDER-PAKET-ANIMASI', 'https://lynk.id/presetorid/PLACEHOLDER-PAKET-ANIMASI', FALSE)
 ON CONFLICT (slug) DO NOTHING;
 
 UPDATE public.skill_packs
@@ -107,7 +107,7 @@ CREATE POLICY "Members can view unlocked category bundles"
 INSERT INTO public.member_bundles
   (category_slug, bundle_name, version, slash_command, expires_at, gdrive_download_url, is_published)
 VALUES
-  ('alight-motion', 'Skill Alight Motion', 'v8.0', '/presetor-motion', '2027-01-31', 'https://drive.google.com/drive/folders/1NSWEOLDlv6YXVz-KeX0bAzoJKlEA-BkD?usp=drive_link', TRUE),
+  ('alight-motion', 'Skill Alight Motion', 'v1.0', '/presetor-motion', '2027-01-29', 'https://drive.google.com/file/d/1JLuc_5CxTrcjckQteIidbxXS0a856BfH/view?usp=drivesdk', TRUE),
   ('animasi-2d', 'Skill Animasi 2D', 'Segera Hadir', '/presetor-2d', NULL, '', FALSE),
   ('animasi-3d', 'Skill Animasi 3D', 'Segera Hadir', '/presetor-3d', NULL, '', FALSE),
   ('bonus', 'Skill Bonus All-Access', 'Segera Hadir', '/presetor-bonus', NULL, '', FALSE)

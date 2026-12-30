@@ -593,7 +593,7 @@ function renderBundleDownloadMenu() {
       const upBtn = createEl(
         "button",
         isBonus ? "btn btn-sun btn-pill btn-full" : "btn btn-ink btn-full",
-        "Upgrade Lifetime All-Access Rp79.000"
+        "Upgrade Lifetime All-Access Rp45.000"
       );
       upBtn.type = "button";
       upBtn.addEventListener("click", () => openUpgradeCheckout("paket-all-access"));
