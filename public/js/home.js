@@ -1,19 +1,23 @@
 /**
- * PresetorLab v3.0: Home Page Controller
- * Hero 5-Card Fanned Deck, 4 Kategori Showcase, Galeri Satuan + Filter/Search,
- * Multi-Package Lynk.id Checkout, Google OAuth Modal, XSS-Safe DOM rendering.
+ * Presetor.id: Home Page Controller
+ * Coral Wave Fanned 5-Card Hero Deck, Tabbed 4-Category Stage,
+ * Katalog Satuan dengan Preview Prompt 1 & 2 (tampil sebelum beli) + Copy,
+ * Multi-Package Lynk.id Checkout (Google Drive delivery), & Google OAuth Modal.
+ * Zero innerHTML (XSS-safe DOM rendering).
  */
 
 import {
   STYLE_CATEGORIES,
   SKILL_CATALOG,
   getCategoryById,
+  getBundleByCategory,
   getPackageBySlug,
   formatIdr,
   getDiscountPercent,
   isPlaceholderCheckoutUrl,
 } from "./config.js";
 import { buildPortraitPoster } from "./artwork.js";
+import { buildSkillPrompts } from "./prompt-builder.js";
 import { initThemeToggle } from "./theme.js";
 import {
   captureSessionFromUrlHash,
@@ -31,8 +35,11 @@ const state = {
   unlockedCategories: new Set(),
   userEmail: "",
   heroIndex: 0,
+  activeShowcaseCategory: "alight-motion",
   galleryCategory: "all",
   galleryQuery: "",
+  previewModalSkill: heroItems[0] || SKILL_CATALOG[0],
+  previewModalPromptTab: 1,
 };
 
 function createEl(tag, className, text) {
@@ -40,6 +47,24 @@ function createEl(tag, className, text) {
   if (className) el.className = className;
   if (typeof text === "string") el.textContent = text;
   return el;
+}
+
+async function copyTextWithFeedback(text, btn) {
+  const original = btn.textContent;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    }
+    btn.textContent = "Tersalin";
+    window.setTimeout(() => {
+      btn.textContent = original;
+    }, 2000);
+  } catch {
+    btn.textContent = "Salin manual";
+    window.setTimeout(() => {
+      btn.textContent = original;
+    }, 2000);
+  }
 }
 
 function openModal(id) {
@@ -73,8 +98,8 @@ function handleCheckout(itemTitle, priceIdr, checkoutUrl, isPackage) {
   if (urlEl) urlEl.textContent = checkoutUrl || "URL Lynk.id belum diisi di config.js";
   if (noteEl) {
     noteEl.textContent = isPackage
-      ? "Gunakan Gmail aktif saat checkout di Lynk.id agar kategori paketmu otomatis terbuka saat login Google di Member Area."
-      : "Checkout satuan langsung lewat Lynk.id tanpa perlu login website.";
+      ? "Gunakan Gmail aktif saat checkout di Lynk.id agar paket Member dan link Google Drive di Menu Unduh Skill otomatis terbuka saat login Google."
+      : "Checkout satuan lewat Lynk.id tanpa perlu login website. Setelah bayar, link Google Drive file satuan dikirim ke email kamu.";
   }
   openModal("modal-checkout-preview");
 }
@@ -86,12 +111,42 @@ function handlePackagePurchase(packageSlug) {
   handleCheckout(pkg.name, pkg.priceIdr, pkg.lynkCheckoutUrl, true);
 }
 
+function updatePreviewModalPrompt() {
+  const skill = state.previewModalSkill;
+  const bundle = getBundleByCategory(skill.category);
+  const prompts = buildSkillPrompts(skill, bundle);
+  const textEl = document.getElementById("preview-prompt-text");
+  const tab1 = document.getElementById("preview-prompt-tab-1");
+  const tab2 = document.getElementById("preview-prompt-tab-2");
+  const copyBtn = document.getElementById("preview-prompt-copy");
+
+  const activeText = state.previewModalPromptTab === 2 ? prompts.satuanAskFirst : prompts.satuanDirect;
+  if (textEl) textEl.textContent = activeText;
+  if (tab1) {
+    tab1.classList.toggle("is-active", state.previewModalPromptTab === 1);
+    tab1.setAttribute("aria-selected", state.previewModalPromptTab === 1 ? "true" : "false");
+  }
+  if (tab2) {
+    tab2.classList.toggle("is-active", state.previewModalPromptTab === 2);
+    tab2.setAttribute("aria-selected", state.previewModalPromptTab === 2 ? "true" : "false");
+  }
+  if (copyBtn) {
+    copyBtn.onclick = () => copyTextWithFeedback(activeText, copyBtn);
+  }
+}
+
 function openVideoPreview(skill) {
+  state.previewModalSkill = skill;
+  state.previewModalPromptTab = 1;
+
   const cat = getCategoryById(skill.category);
   const codeEl = document.getElementById("preview-modal-code");
+  const versionEl = document.getElementById("preview-modal-version");
+  const inputTypeEl = document.getElementById("preview-modal-input-type");
   const titleEl = document.getElementById("preview-modal-title");
   const metaEl = document.getElementById("preview-modal-meta");
   const descEl = document.getElementById("preview-modal-desc");
+  const promptBox = document.getElementById("preview-modal-prompt-box");
   const priceBox = document.getElementById("preview-modal-price-box");
   const origPriceEl = document.getElementById("preview-modal-original-price");
   const discountEl = document.getElementById("preview-modal-discount");
@@ -103,13 +158,16 @@ function openVideoPreview(skill) {
   const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
 
   if (codeEl) codeEl.textContent = `${skill.code} • ${cat.name}`;
+  if (versionEl) versionEl.textContent = skill.version || "v1.0";
+  if (inputTypeEl) inputTypeEl.textContent = skill.inputType || "Foto Saja";
   if (titleEl) titleEl.textContent = skill.title;
-  if (metaEl) metaEl.textContent = `9:16 • ${skill.duration} • ${skill.version}`;
+  if (metaEl) metaEl.textContent = `9:16 • ${skill.duration} • Satuan Google Drive`;
   if (descEl) descEl.textContent = skill.summary;
 
-  if (priceBox) {
-    priceBox.hidden = skill.status !== "available";
-  }
+  if (promptBox) promptBox.hidden = skill.status !== "available";
+  if (skill.status === "available") updatePreviewModalPrompt();
+
+  if (priceBox) priceBox.hidden = skill.status !== "available";
   if (origPriceEl) {
     origPriceEl.textContent = discPct > 0 ? formatIdr(skill.originalPriceIdr) : "";
     origPriceEl.hidden = discPct <= 0;
@@ -132,7 +190,7 @@ function openVideoPreview(skill) {
       buyBtn.onclick = null;
     } else if (isUnlocked) {
       buyBtn.disabled = false;
-      buyBtn.textContent = "Sudah Dimiliki (Buka Member Area)";
+      buyBtn.textContent = "Sudah Member (Buka Menu Unduh Skill)";
       buyBtn.onclick = () => window.location.assign("/vault");
     } else {
       buyBtn.disabled = false;
@@ -175,7 +233,9 @@ function renderHeroDeck() {
       cardBtn.type = "button";
       cardBtn.dataset.deckIdx = String(idx);
       cardBtn.setAttribute("aria-label", `Pilih contoh gaya ${skill.title}`);
-      cardBtn.appendChild(buildPortraitPoster(skill, { showPlay: true }));
+      cardBtn.appendChild(
+        buildPortraitPoster(skill, { showPlay: true, isHeroPrimary: idx === 0 })
+      );
       cardBtn.addEventListener("click", () => {
         if (state.heroIndex === idx) {
           openVideoPreview(skill);
@@ -213,7 +273,7 @@ function renderHeroDeck() {
     });
   }
 
-  if (codeEl) codeEl.textContent = activeSkill.code;
+  if (codeEl) codeEl.textContent = `${activeSkill.code} • ${activeSkill.version}`;
   if (titleEl) titleEl.textContent = activeSkill.title;
   if (priceEl) priceEl.textContent = formatIdr(activeSkill.priceIdr);
   if (openBtn) {
@@ -222,123 +282,165 @@ function renderHeroDeck() {
 }
 
 /* ==========================================================================
-   2. Four Stacked Editorial Category Showcase Cards (ala Foto 3)
+   2. Tabbed Interactive 4-Category Showcase Stage (#kategori)
    ========================================================================== */
-function renderCategoryShowcase() {
-  const container = document.getElementById("category-showcase-list");
-  if (!container) return;
-  container.textContent = "";
+function renderCategoryStage() {
+  const tabBar = document.getElementById("category-tab-bar");
+  const panel = document.getElementById("category-stage-panel");
+  if (!tabBar || !panel) return;
 
-  STYLE_CATEGORIES.forEach((cat) => {
-    const items = SKILL_CATALOG.filter((s) => s.category === cat.id);
-    const pkg = getPackageBySlug(cat.packageSlug);
+  tabBar.textContent = "";
+  STYLE_CATEGORIES.forEach((cat, idx) => {
+    const active = cat.id === state.activeShowcaseCategory;
     const isBonus = cat.id === "bonus";
+    const cls = [
+      "cat-tab-btn",
+      isBonus ? "cat-tab-btn--bonus" : "",
+      active ? "is-active" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
-    const card = createEl(
-      "article",
-      isBonus ? "category-showcase-card category-showcase-card--bonus" : "category-showcase-card"
-    );
-    card.id = `cat-${cat.id}`;
+    const tab = createEl("button", cls);
+    tab.type = "button";
+    tab.id = `tab-cat-${cat.id}`;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", active ? "true" : "false");
 
-    const head = createEl("div", "cat-card-head");
-
-    const leftCol = createEl("div");
-    const statusBadge = createEl(
-      "span",
+    const statusText =
       cat.status === "available"
-        ? "badge-green"
+        ? `0${idx + 1} • TERSEDIA`
         : isBonus
-          ? "badge-neutral"
-          : "badge-neutral",
-      cat.status === "available"
-        ? "TERSEDIA SEKARANG"
-        : isBonus
-          ? "KHUSUS ALL-ACCESS • SEGERA HADIR"
-          : "SEGERA HADIR"
+          ? `0${idx + 1} • ALL-ACCESS`
+          : `0${idx + 1} • SEGERA`;
+
+    tab.appendChild(createEl("span", "cat-tab-num", statusText));
+    tab.appendChild(createEl("span", "cat-tab-name", cat.name));
+
+    tab.addEventListener("click", () => {
+      state.activeShowcaseCategory = cat.id;
+      renderCategoryStage();
+    });
+    tabBar.appendChild(tab);
+  });
+
+  const activeCat = getCategoryById(state.activeShowcaseCategory);
+  const bundle = getBundleByCategory(activeCat.id);
+  const items = SKILL_CATALOG.filter(
+    (s) => s.category === activeCat.id && s.status === "available" && s.satuanAvailable !== false
+  );
+  const memberTotalCount = SKILL_CATALOG.filter(
+    (s) => s.category === activeCat.id && s.status === "available"
+  ).length;
+  const pkg = getPackageBySlug(activeCat.packageSlug);
+  const allPkg = getPackageBySlug("paket-all-access");
+  const isBonus = activeCat.id === "bonus";
+
+  panel.className = isBonus ? "cat-stage-panel cat-stage-panel--berry" : "cat-stage-panel";
+  panel.setAttribute("aria-labelledby", `tab-cat-${activeCat.id}`);
+  panel.textContent = "";
+
+  const head = createEl("div", "cat-stage-head");
+  const info = createEl("div");
+
+  const statusBadge = createEl(
+    "span",
+    activeCat.status === "available"
+      ? "badge-teal"
+      : isBonus
+        ? "badge-sun"
+        : "badge-neutral",
+    activeCat.status === "available"
+      ? `${bundle.name.toUpperCase()} ${bundle.version}`
+      : isBonus
+        ? "KHUSUS ALL-ACCESS • SEGERA HADIR"
+        : "SEGERA HADIR"
+  );
+  info.appendChild(statusBadge);
+  info.appendChild(createEl("h3", "cat-stage-title", activeCat.name));
+  info.appendChild(createEl("p", "cat-stage-desc", activeCat.summary));
+  info.appendChild(
+    createEl(
+      "div",
+      "cat-stage-meta",
+      activeCat.status === "available"
+        ? `Slash command: ${bundle.slashCommand} • ${items.length} preview aktif (${memberTotalCount} gaya di paket Member)`
+        : `${activeCat.tierLabel} • Segera hadir`
+    )
+  );
+  head.appendChild(info);
+
+  const ctaWrap = createEl("div");
+  if (activeCat.status === "available" && pkg) {
+    const ctaBtn = createEl(
+      "button",
+      "btn btn-primary btn-pill",
+      `Ambil ${pkg.name} (${formatIdr(pkg.priceIdr)})`
     );
-    statusBadge.style.marginBottom = "10px";
-    leftCol.appendChild(statusBadge);
-    leftCol.appendChild(createEl("h3", "cat-card-title", cat.name));
-    head.appendChild(leftCol);
+    ctaBtn.type = "button";
+    ctaBtn.addEventListener("click", () => handlePackagePurchase(pkg.slug));
+    ctaWrap.appendChild(ctaBtn);
+  } else {
+    const ctaBtn = createEl(
+      "button",
+      isBonus ? "btn btn-sun btn-pill" : "btn btn-ink btn-pill",
+      `Ambil All-Access (${formatIdr(allPkg.priceIdr)})`
+    );
+    ctaBtn.type = "button";
+    ctaBtn.addEventListener("click", () => handlePackagePurchase("paket-all-access"));
+    ctaWrap.appendChild(ctaBtn);
+  }
+  head.appendChild(ctaWrap);
+  panel.appendChild(head);
 
-    const rightCol = createEl("div");
-    rightCol.appendChild(createEl("p", "cat-card-desc", cat.summary));
-
-    const metaRow = createEl("div", "cat-meta-row");
-    metaRow.appendChild(createEl("span", "cat-meta-item", cat.tierLabel));
-    metaRow.appendChild(
+  // Kategori belum tersedia (Animasi 2D, Animasi 3D, Bonus): TANPA kotak preview palsu!
+  if (activeCat.status !== "available" || items.length === 0) {
+    const soonBox = createEl("div", "soon-stage-notice");
+    const soonText = createEl("div");
+    soonText.appendChild(createEl("span", isBonus ? "badge-sun" : "badge-neutral", "SEGERA HADIR"));
+    soonText.appendChild(createEl("h4", "soon-stage-title", `Kategori ${activeCat.name} sedang disiapkan.`));
+    soonText.appendChild(
       createEl(
-        "span",
-        "cat-meta-item mono",
-        cat.status === "available" ? `${items.length} gaya aktif` : `${items.length} konsep disiapkan`
+        "p",
+        "soon-stage-desc",
+        isBonus
+          ? "Koleksi Bonus akan otomatis terbuka untuk pemilik Lifetime All-Access saat dirilis."
+          : `Saat dirilis, kategori ${activeCat.name} masuk ke Lifetime Member Animasi (Rp 20.000) dan otomatis terbuka untuk pemilik Lifetime All-Access (Rp 45.000).`
       )
     );
-    rightCol.appendChild(metaRow);
+    soonBox.appendChild(soonText);
+    panel.appendChild(soonBox);
+    return;
+  }
 
-    if (cat.status === "available" && pkg) {
-      const ctaBtn = createEl(
-        "button",
-        "btn btn-primary btn-sm btn-pill",
-        `Ambil ${pkg.name} (${formatIdr(pkg.priceIdr)})`
-      );
-      ctaBtn.type = "button";
-      ctaBtn.addEventListener("click", () => handlePackagePurchase(pkg.slug));
-      rightCol.appendChild(ctaBtn);
-    } else if (isBonus) {
-      const ctaBtn = createEl(
-        "button",
-        "btn btn-dark-solid btn-sm btn-pill",
-        `Ambil All-Access (${formatIdr(getPackageBySlug("paket-all-access").priceIdr)})`
-      );
-      ctaBtn.type = "button";
-      ctaBtn.addEventListener("click", () => handlePackagePurchase("paket-all-access"));
-      rightCol.appendChild(ctaBtn);
-    }
+  const strip = createEl(
+    "div",
+    items.length <= 3 ? "cat-portrait-strip cat-portrait-strip--3" : "cat-portrait-strip"
+  );
 
-    head.appendChild(rightCol);
-    card.appendChild(head);
+  items.slice(0, 5).forEach((skill) => {
+    const thumbBtn = createEl("button", "cat-thumb-btn portrait-card-trigger");
+    thumbBtn.type = "button";
+    thumbBtn.setAttribute("aria-label", `Lihat preview ${skill.title}`);
 
-    // Portrait Strip
-    const strip = createEl(
-      "div",
-      items.length <= 2 ? "cat-portrait-strip cat-portrait-strip--compact" : "cat-portrait-strip"
-    );
+    const frame = createEl("div", "cat-thumb-frame");
+    frame.appendChild(buildPortraitPoster(skill, { showPlay: true }));
+    thumbBtn.appendChild(frame);
 
-    items.forEach((skill) => {
-      const thumbBtn = createEl("button", "cat-thumb-btn portrait-card-trigger");
-      thumbBtn.type = "button";
-      thumbBtn.disabled = skill.status !== "available";
-      thumbBtn.setAttribute(
-        "aria-label",
-        skill.status === "available"
-          ? `Lihat preview ${skill.title}`
-          : `${skill.title} segera hadir`
-      );
+    const caption = createEl("div", "cat-thumb-caption");
+    caption.appendChild(createEl("span", "cat-thumb-name", skill.title));
+    caption.appendChild(createEl("span", "mono", formatIdr(skill.priceIdr)));
+    thumbBtn.appendChild(caption);
 
-      const frame = createEl("div", "cat-thumb-frame");
-      frame.appendChild(buildPortraitPoster(skill, { showPlay: skill.status === "available" }));
-      thumbBtn.appendChild(frame);
-
-      const caption = createEl("div", "cat-thumb-caption");
-      caption.appendChild(createEl("span", "cat-thumb-name", skill.title));
-      if (skill.status === "available") {
-        caption.appendChild(createEl("span", "mono", formatIdr(skill.priceIdr)));
-      }
-      thumbBtn.appendChild(caption);
-
-      if (skill.status === "available") {
-        thumbBtn.addEventListener("click", () => openVideoPreview(skill));
-      }
-      strip.appendChild(thumbBtn);
-    });
-
-    card.appendChild(strip);
-    container.appendChild(card);
+    thumbBtn.addEventListener("click", () => openVideoPreview(skill));
+    strip.appendChild(thumbBtn);
   });
+
+  panel.appendChild(strip);
 }
 
 /* ==========================================================================
-   3. Galeri Beli Satuan (Category Tabs + Real-time Search)
+   3. Katalog Beli Satuan (Category Tabs + Search + Preview Prompt 1 & 2!)
    ========================================================================== */
 function renderGalleryFilters() {
   const tabsEl = document.getElementById("gallery-filter-tabs");
@@ -368,17 +470,106 @@ function renderGalleryFilters() {
   });
 }
 
+function buildSatuanPromptWidget(skill, bundle) {
+  const prompts = buildSkillPrompts(skill, bundle);
+  let activeIdx = 1;
+
+  const box = createEl("div", "satuan-prompt-box");
+  const head = createEl("div", "prompt-mini-head");
+  const tabs = createEl("div", "prompt-mini-tabs");
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", `Preview prompt ${skill.title}`);
+
+  const t1 = createEl("button", "prompt-mini-tab is-active", "Prompt 1");
+  t1.type = "button";
+  t1.setAttribute("role", "tab");
+  t1.setAttribute("aria-selected", "true");
+
+  const t2 = createEl("button", "prompt-mini-tab", "Prompt 2");
+  t2.type = "button";
+  t2.setAttribute("role", "tab");
+  t2.setAttribute("aria-selected", "false");
+
+  const copyBtn = createEl("button", "prompt-copy-mini", "Salin");
+  copyBtn.type = "button";
+  copyBtn.setAttribute("aria-label", `Salin prompt ${skill.title}`);
+
+  const textEl = createEl("p", "prompt-mini-text", prompts.satuanDirect);
+
+  const sync = () => {
+    const current = activeIdx === 2 ? prompts.satuanAskFirst : prompts.satuanDirect;
+    textEl.textContent = current;
+    t1.classList.toggle("is-active", activeIdx === 1);
+    t1.setAttribute("aria-selected", activeIdx === 1 ? "true" : "false");
+    t2.classList.toggle("is-active", activeIdx === 2);
+    t2.setAttribute("aria-selected", activeIdx === 2 ? "true" : "false");
+  };
+
+  t1.addEventListener("click", () => {
+    activeIdx = 1;
+    sync();
+  });
+  t2.addEventListener("click", () => {
+    activeIdx = 2;
+    sync();
+  });
+  copyBtn.addEventListener("click", () => {
+    const current = activeIdx === 2 ? prompts.satuanAskFirst : prompts.satuanDirect;
+    copyTextWithFeedback(current, copyBtn);
+  });
+
+  tabs.appendChild(t1);
+  tabs.appendChild(t2);
+  head.appendChild(tabs);
+  head.appendChild(copyBtn);
+  box.appendChild(head);
+  box.appendChild(textEl);
+  return box;
+}
+
 function renderGalleryGrid() {
   const grid = document.getElementById("catalog-grid");
   if (!grid) return;
   grid.textContent = "";
 
+  // Jika memilih kategori Segera Hadir (Animasi 2D / Animasi 3D): tampilkan info ringkas tanpa kotak preview kosong
+  if (state.galleryCategory !== "all") {
+    const selectedCat = getCategoryById(state.galleryCategory);
+    if (selectedCat && selectedCat.status !== "available") {
+      const soon = createEl("div", "soon-stage-notice");
+      const info = createEl("div");
+      info.appendChild(createEl("span", "badge-neutral", "SEGERA HADIR"));
+      info.appendChild(createEl("h3", "soon-stage-title", `Katalog ${selectedCat.name} segera hadir.`));
+      info.appendChild(
+        createEl(
+          "p",
+          "soon-stage-desc",
+          `Belum ada preview untuk ${selectedCat.name}. Saat dirilis, kategori ini masuk ke Paket Animasi (2D & 3D) dan Lifetime All-Access.`
+        )
+      );
+      soon.appendChild(info);
+
+      const backBtn = createEl("button", "btn btn-outline btn-sm", "Lihat Alight Motion");
+      backBtn.type = "button";
+      backBtn.addEventListener("click", () => {
+        state.galleryCategory = "all";
+        renderGalleryFilters();
+        renderGalleryGrid();
+      });
+      soon.appendChild(backBtn);
+      grid.appendChild(soon);
+      return;
+    }
+  }
+
   const q = state.galleryQuery.trim().toLowerCase();
   const items = SKILL_CATALOG.filter((item) => {
-    if (item.category === "bonus") return false; // Bonus khusus All-Access, tidak dijual satuan
+    if (item.category === "bonus" || item.status !== "available" || item.satuanAvailable === false) {
+      return false;
+    }
     if (state.galleryCategory !== "all" && item.category !== state.galleryCategory) return false;
     if (q) {
-      const hay = `${item.code} ${item.title} ${item.summary} ${item.category}`.toLowerCase();
+      const hay = `${item.code} ${item.title} ${item.summary} ${item.category} ${item.inputType}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -410,58 +601,70 @@ function renderGalleryGrid() {
 
   items.forEach((skill) => {
     const cat = getCategoryById(skill.category);
+    const bundle = getBundleByCategory(skill.category);
     const isUnlocked = state.unlockedCategories.has(skill.category);
-    const card = createEl("article", "skill-card");
+    const card = createEl("article", "skill-card skill-card--split");
 
+    // Kiri: Video Portrait 9:16 (klik langsung putar YouTube inline di sebelah prompt!)
+    const stageWrap = createEl("div", "portrait-stage-wrap");
     const stage = createEl("button", "portrait-stage portrait-card-trigger");
     stage.type = "button";
-    stage.disabled = skill.status !== "available";
-    stage.setAttribute(
-      "aria-label",
-      skill.status === "available"
-        ? `Putar preview ${skill.code} ${skill.title}`
-        : `${skill.title} segera hadir`
-    );
-    stage.appendChild(buildPortraitPoster(skill, { showPlay: skill.status === "available" }));
-    if (skill.status === "available") {
-      stage.addEventListener("click", () => openVideoPreview(skill));
-    }
+    stage.setAttribute("aria-label", `Putar video ${skill.code} ${skill.title}`);
+    stage.appendChild(buildPortraitPoster(skill, { showPlay: true }));
+    stage.addEventListener("click", () => {
+      if (skill.previewVideoUrl && skill.previewVideoUrl.startsWith("https://")) {
+        const inlineFrameWrap = createEl("div", "portrait-stage");
+        inlineFrameWrap.appendChild(buildPortraitPoster(skill, { allowVideo: true, autoplay: true }));
+        stageWrap.replaceChild(inlineFrameWrap, stage);
+      } else {
+        openVideoPreview(skill);
+      }
+    });
+    stageWrap.appendChild(stage);
 
+    // Kanan: Teks rapi + Prompt 1 & 2 di sebelah video + Tombol Beli
     const body = createEl("div", "skill-body");
+    const topStack = createEl("div", "skill-top-stack");
+
     const metaRow = createEl("div", "skill-meta-row");
     metaRow.appendChild(createEl("span", "skill-code", `${skill.code} • ${cat.name}`));
 
-    if (skill.status === "available") {
-      const priceStack = createEl("div", "price-stack");
-      const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
-      if (discPct > 0) {
-        const strikeRow = createEl("div", "price-strike-row");
-        strikeRow.appendChild(createEl("span", "price-original", formatIdr(skill.originalPriceIdr)));
-        strikeRow.appendChild(createEl("span", "discount-badge", `-${discPct}%`));
-        priceStack.appendChild(strikeRow);
-      }
-      priceStack.appendChild(createEl("span", "skill-price", formatIdr(skill.priceIdr)));
-      metaRow.appendChild(priceStack);
-    } else {
-      metaRow.appendChild(createEl("span", "badge-neutral", "Segera"));
+    const priceStack = createEl("div", "price-stack");
+    const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
+    if (discPct > 0) {
+      const strikeRow = createEl("div", "price-strike-row");
+      strikeRow.appendChild(createEl("span", "price-original", formatIdr(skill.originalPriceIdr)));
+      strikeRow.appendChild(createEl("span", "discount-badge", `-${discPct}%`));
+      priceStack.appendChild(strikeRow);
     }
+    priceStack.appendChild(createEl("span", "skill-price", formatIdr(skill.priceIdr)));
+    metaRow.appendChild(priceStack);
+    topStack.appendChild(metaRow);
 
-    body.appendChild(metaRow);
-    body.appendChild(createEl("h3", "skill-name", skill.title));
-    body.appendChild(createEl("p", "skill-desc", skill.summary));
+    topStack.appendChild(createEl("h3", "skill-name", skill.title));
 
-    if (skill.status !== "available") {
-      const soonBtn = createEl("button", "btn btn-outline btn-sm btn-full", "Segera Hadir");
-      soonBtn.type = "button";
-      soonBtn.disabled = true;
-      body.appendChild(soonBtn);
-    } else if (isUnlocked) {
-      const openVaultBtn = createEl("button", "btn btn-tertiary btn-sm btn-full", "Buka di Member Area");
+    const badges = createEl("div", "skill-badge-row");
+    badges.appendChild(createEl("span", "badge-teal", skill.version || "v1.0"));
+    badges.appendChild(
+      createEl(
+        "span",
+        skill.inputType === "Foto + IG" ? "badge-coral" : "badge-neutral",
+        skill.inputType || "Foto Saja"
+      )
+    );
+    topStack.appendChild(badges);
+
+    topStack.appendChild(createEl("p", "skill-desc", skill.summary));
+    topStack.appendChild(buildSatuanPromptWidget(skill, bundle));
+    body.appendChild(topStack);
+
+    if (isUnlocked) {
+      const openVaultBtn = createEl("button", "btn btn-tertiary btn-sm btn-full", "Buka di Menu Unduh Skill");
       openVaultBtn.type = "button";
       openVaultBtn.addEventListener("click", () => window.location.assign("/vault"));
       body.appendChild(openVaultBtn);
     } else {
-      const buyBtn = createEl("button", "btn btn-primary btn-sm btn-full", "Beli Satuan");
+      const buyBtn = createEl("button", "btn btn-ink btn-sm btn-full", "Beli Satuan");
       buyBtn.type = "button";
       buyBtn.addEventListener("click", () => {
         handleCheckout(`${skill.code} ${skill.title}`, skill.priceIdr, skill.lynkCheckoutUrl, false);
@@ -469,7 +672,7 @@ function renderGalleryGrid() {
       body.appendChild(buyBtn);
     }
 
-    card.appendChild(stage);
+    card.appendChild(stageWrap);
     card.appendChild(body);
     grid.appendChild(card);
   });
@@ -549,6 +752,16 @@ function initEvents() {
     renderHeroDeck();
   });
 
+  document.getElementById("preview-prompt-tab-1")?.addEventListener("click", () => {
+    state.previewModalPromptTab = 1;
+    updatePreviewModalPrompt();
+  });
+
+  document.getElementById("preview-prompt-tab-2")?.addEventListener("click", () => {
+    state.previewModalPromptTab = 2;
+    updatePreviewModalPrompt();
+  });
+
   document.getElementById("gallery-search")?.addEventListener("input", (e) => {
     state.galleryQuery = e.target.value || "";
     renderGalleryGrid();
@@ -602,7 +815,7 @@ function initEvents() {
 document.addEventListener("DOMContentLoaded", () => {
   initThemeToggle();
   renderHeroDeck();
-  renderCategoryShowcase();
+  renderCategoryStage();
   renderGalleryFilters();
   renderGalleryGrid();
   initFaq();

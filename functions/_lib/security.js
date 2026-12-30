@@ -5,6 +5,28 @@
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const VALID_CATEGORIES = new Set(["alight-motion", "animasi-2d", "animasi-3d", "bonus"]);
+
+export function isValidCategorySlug(value) {
+  return typeof value === "string" && VALID_CATEGORIES.has(value.trim());
+}
+
+/**
+ * Validates that a Member download link points strictly to HTTPS Google Drive.
+ */
+export function isSafeGoogleDriveUrl(value) {
+  if (typeof value !== "string") return false;
+  const cleaned = value.trim();
+  if (!cleaned || cleaned.length > 2048) return false;
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === "drive.google.com" || host === "docs.google.com" || host === "drive.usercontent.google.com";
+  } catch {
+    return false;
+  }
+}
 
 export function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
