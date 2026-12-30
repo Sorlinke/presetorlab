@@ -627,7 +627,7 @@ async function syncAuthState() {
   if (!user) return;
 
   state.userEmail = user.email || "";
-  const ent = await fetchMemberEntitlement(session.access_token);
+  const ent = await fetchMemberEntitlement(session.access_token, state.userEmail);
   state.isMemberActive = ent.isMember;
   state.unlockedCategories = ent.unlockedCategories;
 

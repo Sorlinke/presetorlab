@@ -44,6 +44,7 @@ const state = {
   vaultExpanded: false,
   userEmail: "",
   accessToken: "",
+  isDeveloper: false,
   hasAllAccess: false,
   unlockedCategories: new Set(),
   activePackages: [],
@@ -322,7 +323,10 @@ function renderStateVisibility() {
 
   if (statusBadge) {
     if (state.viewMode === "unlocked") {
-      if (state.hasAllAccess) {
+      if (state.isDeveloper) {
+        statusBadge.className = "badge-berry";
+        statusBadge.textContent = "DEVELOPER ALL-ACCESS";
+      } else if (state.hasAllAccess) {
         statusBadge.className = "badge-berry";
         statusBadge.textContent = "ALL-ACCESS + BONUS";
       } else {
@@ -1013,7 +1017,7 @@ async function bootstrapVault() {
   }
 
   state.userEmail = user.email || "";
-  const ent = await fetchMemberEntitlement(session.access_token);
+  const ent = await fetchMemberEntitlement(session.access_token, state.userEmail);
   (ent.bundles || []).forEach((b) => state.serverBundlesByCategory.set(b.category_slug, b));
 
   if (!ent.isMember) {
@@ -1022,6 +1026,7 @@ async function bootstrapVault() {
     return;
   }
 
+  state.isDeveloper = Boolean(ent.isDeveloper);
   state.hasAllAccess = ent.hasAllAccess;
   state.unlockedCategories = ent.unlockedCategories;
   state.activePackages = ent.activePackages;

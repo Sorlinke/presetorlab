@@ -402,6 +402,43 @@ await test("DOWNLOAD-GDRIVE", "Member aktif menerima link Google Drive paket gab
   assert.equal(data.downloadUrl, "https://drive.google.com/file/d/LIVE-AM-V8/view");
 });
 
+await test("DOWNLOAD-DEV", "Akun Developer terverifikasi Google (erlanggasans021@gmail.com) otomatis mendapat semua akses Google Drive", async () => {
+  const res = await downloadBundle({
+    request: new Request("https://presetor.id/api/download", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer dev_jwt" },
+      body: JSON.stringify({ category_slug: "alight-motion" }),
+    }),
+    env: TEST_ENV,
+    fetchImpl: async (url) => {
+      if (url.includes("/auth/v1/user")) {
+        return new Response(JSON.stringify({ email: "erlanggasans021@gmail.com" }), { status: 200 });
+      }
+      if (url.includes("/rest/v1/member_bundles")) {
+        return new Response(
+          JSON.stringify([
+            {
+              category_slug: "alight-motion",
+              bundle_name: "Skill Alight Motion",
+              version: "v1.0",
+              slash_command: "/presetor-motion",
+              expires_at: "2027-01-29",
+              gdrive_download_url: "https://drive.google.com/file/d/1JLuc_5CxTrcjckQteIidbxXS0a856BfH/view",
+              is_published: true,
+            },
+          ]),
+          { status: 200 }
+        );
+      }
+      return new Response("Not found", { status: 404 });
+    },
+  });
+  const data = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(data.source, "google_drive");
+  assert.equal(data.version, "v1.0");
+});
+
 // ---------------------------------------------------------------------------
 // 6. STATIC SECURITY, ZERO-STORAGE SQL RLS & ANTI-SLOP AUDIT
 // ---------------------------------------------------------------------------
