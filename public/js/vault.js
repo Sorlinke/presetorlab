@@ -33,6 +33,7 @@ import {
 } from "./supabase-client.js";
 
 const FAV_STORAGE_KEY = "presetorlab_favorites";
+const VAULT_INITIAL_LIMIT = 4;
 
 const state = {
   viewMode: "loading",
@@ -40,6 +41,7 @@ const state = {
   activeCategory: "alight-motion",
   highlightedBundleCategory: "",
   searchQuery: "",
+  vaultExpanded: false,
   userEmail: "",
   accessToken: "",
   hasAllAccess: false,
@@ -177,6 +179,7 @@ function setActiveSection(section, highlightCategory = "") {
 function setActiveCategory(category) {
   state.activeSection = "gaya";
   state.activeCategory = category;
+  state.vaultExpanded = false;
   document.querySelectorAll("[data-vault-menu]").forEach((btn) => {
     const active = btn.getAttribute("data-vault-menu") === "gaya";
     btn.classList.toggle("is-active", active);
@@ -262,8 +265,7 @@ function openStyleModal(skill) {
   if (dlStatus) dlStatus.hidden = true;
   if (badgeEl) badgeEl.textContent = bundle.name.toUpperCase();
   if (versionEl) versionEl.textContent = skill.version || bundle.version;
-  if (inputTypeEl) inputTypeEl.textContent = skill.inputType || "Foto Saja";
-  if (selectedLabel) selectedLabel.textContent = `${skill.code} ${skill.title}`;
+  if (selectedLabel) selectedLabel.textContent = skill.title;
   if (slashEl) slashEl.textContent = prompts.slashCommand;
   if (descEl) descEl.textContent = skill.summary;
   if (gotoBtn) {
@@ -676,7 +678,11 @@ function renderVaultWorkspace() {
     return true;
   });
 
+  const moreWrap = document.getElementById("vault-more-wrap");
+  const moreBtn = document.getElementById("vault-more-btn");
+
   if (list.length === 0) {
+    if (moreWrap) moreWrap.hidden = true;
     if (state.activeCategory !== "favorites" && !q) {
       const cat = getCategoryById(state.activeCategory);
       const soon = createEl("div", "soon-stage-notice");
@@ -722,7 +728,21 @@ function renderVaultWorkspace() {
     return;
   }
 
-  list.forEach((skill) => {
+  const hasMoreVault = !q && list.length > VAULT_INITIAL_LIMIT;
+  const visibleList =
+    hasMoreVault && !state.vaultExpanded ? list.slice(0, VAULT_INITIAL_LIMIT) : list;
+
+  if (moreWrap && moreBtn) {
+    moreWrap.hidden = !hasMoreVault;
+    if (hasMoreVault) {
+      const rem = list.length - VAULT_INITIAL_LIMIT;
+      moreBtn.textContent = state.vaultExpanded
+        ? "Tampilkan Lebih Sedikit"
+        : `Lihat Selengkapnya (+${rem} gaya lainnya)`;
+    }
+  }
+
+  visibleList.forEach((skill) => {
     const bundle = getEffectiveBundle(skill.category);
     const prompts = buildSkillPrompts(skill, bundle);
     const catUnlocked = state.unlockedCategories.has(skill.category);
@@ -776,7 +796,7 @@ function renderVaultWorkspace() {
     const topStack = createEl("div", "skill-top-stack");
 
     const metaRow = createEl("div", "skill-meta-row");
-    metaRow.appendChild(createEl("span", "skill-code", `${skill.code} • ${bundle.name}`));
+    metaRow.appendChild(createEl("span", "skill-code", bundle.name));
     metaRow.appendChild(
       createEl(
         "span",
@@ -789,13 +809,6 @@ function renderVaultWorkspace() {
     topStack.appendChild(createEl("h3", "skill-name", skill.title));
 
     const infoRow = createEl("div", "skill-badge-row");
-    infoRow.appendChild(
-      createEl(
-        "span",
-        skill.inputType === "Foto + IG" ? "badge-coral" : "badge-neutral",
-        skill.inputType || "Foto Saja"
-      )
-    );
     infoRow.appendChild(createEl("span", "slash-code-pill", prompts.slashCommand));
     topStack.appendChild(infoRow);
 
@@ -1022,6 +1035,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("vault-search")?.addEventListener("input", (e) => {
     state.searchQuery = e.target.value || "";
+    renderVaultWorkspace();
+  });
+
+  document.getElementById("vault-more-btn")?.addEventListener("click", () => {
+    state.vaultExpanded = !state.vaultExpanded;
     renderVaultWorkspace();
   });
 

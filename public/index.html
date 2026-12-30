@@ -32,9 +32,8 @@
       </a>
 
       <nav class="header-nav" aria-label="Navigasi Utama">
-        <a href="#kategori">Kategori</a>
-        <a href="#produk">Katalog Satuan</a>
-        <a href="#harga">Paket Lifetime</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#harga">Harga Paket</a>
         <a href="#panduan">Cara Pakai</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -50,7 +49,6 @@
           <span data-theme-label>Light</span>
         </button>
         <button type="button" class="btn btn-outline btn-sm header-login-cta" data-auth-trigger>Masuk Member</button>
-        <button type="button" class="btn btn-primary btn-pill btn-sm header-member-cta" data-buy-package="paket-all-access">Ambil All-Access</button>
         <button type="button" class="mobile-menu-trigger" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer">
           Menu
         </button>
@@ -58,20 +56,18 @@
     </div>
 
     <nav class="mobile-drawer" id="mobile-nav-drawer" aria-label="Navigasi Mobile" hidden>
-      <a href="#kategori">Kategori</a>
-      <a href="#produk">Katalog Satuan</a>
-      <a href="#harga">Paket Lifetime</a>
+      <a href="#katalog">Katalog</a>
+      <a href="#harga">Harga Paket</a>
       <a href="#panduan">Cara Pakai</a>
       <a href="#faq">FAQ</a>
       <div class="mobile-drawer-actions">
         <button type="button" class="btn btn-outline btn-full" data-auth-trigger>Masuk Member</button>
-        <button type="button" class="btn btn-primary btn-pill btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp45.000</button>
       </div>
     </nav>
   </header>
 
   <main id="main-content">
-    <!-- Section 1: Coral Wave Hero + 2-Choice Strip + 5-Card Fanned Deck -->
+    <!-- Section 1: Perkenalan Produk + Contoh Video Interaktif (Tanpa Duplikasi Tombol Beli) -->
     <section class="hero-coral" id="top">
       <div class="container">
         <div class="hero-header">
@@ -79,26 +75,25 @@
             Ubah foto jadi video <span class="hero-title-accent">motion &amp; animasi</span> pakai AI.
           </h1>
           <p class="hero-subtitle">
-            Pasang skill siap pakai dari Presetor.id ke Antigravity, Claude Code, atau Gemini. Pilih beli satuan atau paket Lifetime sesuai kategori yang kamu butuhkan.
+            Pasang skill siap pakai dari Presetor.id ke Antigravity, Claude Code, atau Gemini. Cukup kirim foto, langsung jadi video siap unggah.
           </p>
 
           <div class="hero-cta-group">
             <div class="hero-cta-row">
-              <button type="button" class="btn btn-primary btn-pill btn-lg" data-buy-package="paket-all-access">
-                All-Access Rp45.000
-              </button>
-              <button type="button" class="btn btn-outline btn-pill btn-lg" data-buy-package="paket-alight-motion">
-                Alight Motion Rp35.000
-              </button>
+              <a href="#katalog" class="btn btn-primary btn-pill btn-lg">
+                Jelajahi Katalog Gaya
+              </a>
+              <a href="#harga" class="btn btn-outline btn-pill btn-lg">
+                Lihat Harga Paket
+              </a>
             </div>
-            <a href="#produk" class="hero-secondary-link">Lihat Katalog Satuan (Rp10.000 - Rp12.000)</a>
           </div>
 
           <div class="access-compare-2">
             <div class="access-pill-card">
               <div class="access-pill-title">1. Beli Satuan</div>
               <div class="access-pill-desc">
-                Bayar sekali untuk 1 gaya tanpa login. File dikirim lewat Lynk.id &amp; Google Drive.
+                Pilih 1 gaya favorit tanpa login. File langsung dikirim lewat Lynk.id &amp; Google Drive.
               </div>
             </div>
             <div class="access-pill-card access-pill-card--member">
@@ -115,7 +110,6 @@
           <div class="fanned-deck" id="hero-fanned-deck" role="region" aria-label="Contoh gaya motion portrait 9:16"></div>
 
           <div class="deck-caption-bar">
-            <span class="badge-coral" id="deck-active-code">AM-01</span>
             <span class="deck-caption-title" id="deck-active-title">Isih Tak Kangeni</span>
             <span class="mono" id="deck-active-price" style="color:var(--accent-tertiary);font-weight:700;">Rp 10.000</span>
             <button type="button" class="btn btn-primary btn-pill btn-sm" id="deck-open-preview">Putar Video &amp; Prompt</button>
@@ -130,51 +124,41 @@
       </div>
     </section>
 
-    <!-- Section 2: Tabbed 4-Category Stage (#kategori) -->
-    <section class="section" id="kategori">
+    <!-- Section 2: Katalog Terpadu (Pilih Kategori -> Pilihan Lifetime Kategori Ini atau Beli Satuan) -->
+    <section class="section section-stone" id="katalog">
       <div class="container">
         <div class="section-head-split">
           <div>
-            <h2 class="section-h2">Empat kategori gaya.</h2>
+            <h2 class="section-h2">Katalog gaya.</h2>
             <p class="section-lead">
-              Alight Motion siap dipakai hari ini. Animasi 2D, Animasi 3D, dan Bonus sedang disiapkan.
+              Pilih kategori untuk melihat preview video, menyalin contoh prompt di sebelahnya, beli satuan, atau ambil paket Lifetime kategori tersebut.
             </p>
           </div>
-          <a href="#harga" class="btn btn-outline btn-sm">Lihat Paket Lifetime</a>
-        </div>
-
-        <div class="cat-tab-bar" id="category-tab-bar" role="tablist" aria-label="Kategori Gaya Presetor.id"></div>
-        <div class="cat-stage-panel" id="category-stage-panel" role="tabpanel"></div>
-      </div>
-    </section>
-
-    <!-- Section 3: Katalog Beli Satuan (Prompt di Sebelah Video) -->
-    <section class="section section-stone" id="produk">
-      <div class="container">
-        <div class="section-head-split">
-          <div>
-            <h2 class="section-h2">Katalog beli satuan.</h2>
-            <p class="section-lead">
-              Lihat video dan salin contoh prompt di sebelahnya sebelum beli. File dikirim via Lynk.id &amp; Google Drive.
-            </p>
-          </div>
-          <span class="badge-teal">RP 10.000 - RP 12.000 • SATUAN LIFETIME</span>
         </div>
 
         <div class="gallery-toolbar">
-          <div class="filter-tabs" id="gallery-filter-tabs" role="tablist" aria-label="Filter kategori katalog satuan"></div>
+          <div class="filter-tabs" id="gallery-filter-tabs" role="tablist" aria-label="Pilih kategori gaya"></div>
 
-          <div class="search-field">
+          <div class="search-field" id="gallery-search-wrap">
             <label for="gallery-search" class="field-label">CARI GAYA</label>
             <input type="search" id="gallery-search" class="text-input" placeholder="Cari Isih Tak Kangeni, Foto Kita Blur, Sayang...">
           </div>
         </div>
 
+        <!-- Bar Kontekstual Kategori: Opsi Lifetime Kategori Ini vs Satuan -->
+        <div class="katalog-cat-banner" id="katalog-category-banner"></div>
+
+        <!-- Grid Kartu Split (Video Kiri, Prompt Kanan) -->
         <div class="catalog-grid" id="catalog-grid"></div>
+
+        <!-- Tombol Selengkapnya (Otomatis muncul jika gaya di kategori > 4) -->
+        <div class="catalog-more-wrap" id="catalog-more-wrap" hidden>
+          <button type="button" class="btn btn-outline" id="catalog-more-btn">Lihat Selengkapnya</button>
+        </div>
       </div>
     </section>
 
-    <!-- Section 4: 3 Paket Lifetime & Perbandingan (#harga) -->
+    <!-- Section 3: 3 Paket Lifetime & Perbandingan Manfaat (#harga) -->
     <section class="section" id="harga">
       <div class="container">
         <div class="section-head-split">
@@ -186,7 +170,7 @@
           </div>
         </div>
 
-        <!-- 2 Paket Per Kategori -->
+        <!-- 2 Paket Per Kategori (Header & Harga 100% Sejajar) -->
         <div class="package-cards-2">
           <article class="package-card">
             <div>
@@ -195,7 +179,7 @@
                   <span class="badge-teal">PAKET 1 • TERSEDIA</span>
                   <h3 class="package-name">Lifetime Alight Motion</h3>
                 </div>
-                <div class="price-stack">
+                <div class="package-price-block">
                   <div class="price-strike-row">
                     <span class="price-original">Rp 50.000</span>
                     <span class="discount-badge">-30%</span>
@@ -204,7 +188,7 @@
                 </div>
               </div>
 
-              <p class="package-fit" style="margin:10px 0 16px;">
+              <p class="package-fit" style="margin:14px 0 16px;">
                 Membuka kategori <strong>Alight Motion</strong> selamanya. Kategori Animasi 2D, 3D, dan Bonus tetap terkunci.
               </p>
 
@@ -227,7 +211,7 @@
                   <span class="badge-neutral">PAKET 2 • SEGERA HADIR</span>
                   <h3 class="package-name">Lifetime Member Animasi</h3>
                 </div>
-                <div class="price-stack">
+                <div class="package-price-block">
                   <div class="price-strike-row">
                     <span class="price-original">Rp 35.000</span>
                     <span class="discount-badge">-43%</span>
@@ -236,7 +220,7 @@
                 </div>
               </div>
 
-              <p class="package-fit" style="margin:10px 0 16px;">
+              <p class="package-fit" style="margin:14px 0 16px;">
                 Membuka kategori <strong>Animasi 2D</strong> dan <strong>Animasi 3D</strong> sekaligus. Kategori Alight Motion &amp; Bonus tidak termasuk.
               </p>
 
@@ -282,23 +266,11 @@
           </div>
         </article>
 
-        <div class="satuan-strip">
-          <div>
-            <div style="font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--text-headline);margin-bottom:2px;">
-              Cuma butuh 1 gaya saja?
-            </div>
-            <div style="font-size:14px;color:var(--text-body);">
-              Pilih <strong>Beli Satuan (Rp 10.000 - Rp 12.000)</strong> tanpa login, langsung kirim lewat Lynk.id &amp; Google Drive.
-            </div>
-          </div>
-          <a href="#produk" class="btn btn-outline btn-sm">Buka Katalog Satuan</a>
-        </div>
-
         <div class="compare-table-wrap">
           <table class="compare-table">
             <thead>
               <tr>
-                <th scope="col">Akses Kategori &amp; Fitur</th>
+                <th scope="col">Manfaat &amp; Akses Kategori</th>
                 <th scope="col">
                   Satuan
                   <span class="compare-price-head">Rp 10rb - 12rb</span>
@@ -352,7 +324,7 @@
       </div>
     </section>
 
-    <!-- Section 5: Connected 4-Step Studio Timeline (#panduan) -->
+    <!-- Section 4: Connected 4-Step Studio Timeline (#panduan) -->
     <section class="section section-stone" id="panduan">
       <div class="container">
         <div class="section-head-split">
@@ -409,7 +381,7 @@
       </div>
     </section>
 
-    <!-- Section 6: Tentang Pembuat & FAQ (#faq) -->
+    <!-- Section 5: Tentang Pembuat & FAQ (#faq) -->
     <section class="section" id="faq">
       <div class="container about-faq-grid">
         <div class="creator-card">
@@ -432,7 +404,7 @@
                 <span class="mono" aria-hidden="true">+</span>
               </button>
               <div class="faq-panel" id="faq-1" hidden>
-                Semua paket mendapat fitur Member yang sama lengkap (Prompt ke-3 Custom &amp; update Google Drive). Bedanya hanya kategori yang terbuka: Paket Alight Motion buka Alight Motion, Paket Animasi buka Animasi 2D &amp; 3D, dan All-Access buka semuanya plus Bonus.
+                Semua paket mendapat fitur Member yang sama lengkap (Prompt ke-3 Custom &amp; update Google Drive). Bedanya hanya kategori yang terbuka: Lifetime Alight Motion buka Alight Motion, Lifetime Member Animasi buka Animasi 2D &amp; 3D, dan All-Access buka semuanya plus Bonus.
               </div>
             </div>
 
@@ -475,22 +447,21 @@
     <div class="container footer-inner">
       <span>© 2026 Presetor.id by Alvin</span>
       <div class="footer-links">
-        <a href="#kategori">Kategori</a>
-        <a href="#produk">Katalog Satuan</a>
-        <a href="#harga">Paket Lifetime</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#harga">Harga Paket</a>
         <a href="#panduan">Cara Pakai</a>
         <a href="/vault">Member Area</a>
       </div>
     </div>
   </footer>
 
-  <!-- Mobile Sticky Bottom Bar -->
+  <!-- Mobile Sticky Bottom Bar (Navigasi cepat ke #harga tanpa duplikasi tombol checkout) -->
   <div class="mobile-sticky-bar">
     <div>
-      <div class="mono" style="font-size:11px;color:var(--text-secondary);">ALL-ACCESS + BONUS</div>
-      <div class="mono" style="font-size:16px;font-weight:700;color:var(--text-headline);">Rp 45.000</div>
+      <div class="mono" style="font-size:11px;color:var(--text-secondary);">PAKET LIFETIME</div>
+      <div class="mono" style="font-size:15px;font-weight:700;color:var(--text-headline);">Mulai Rp 20.000</div>
     </div>
-    <button type="button" class="btn btn-primary btn-pill btn-sm" data-buy-package="paket-all-access">Ambil All-Access</button>
+    <a href="#harga" class="btn btn-primary btn-pill btn-sm">Lihat Paket</a>
   </div>
 
   <!-- Modal 1: Login Member Area -->
@@ -541,7 +512,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: Portrait 9:16 Split Preview (Prompt di Sebelah Video) -->
+  <!-- Modal 3: Portrait 9:16 Split Preview (Clean: Tanpa AM-01 & Foto Saja) -->
   <div class="modal-backdrop" id="modal-video-preview" hidden role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
     <div class="modal-dialog modal-dialog--split">
       <div class="modal-split-grid">
@@ -552,9 +523,8 @@
             <div class="modal-head">
               <div>
                 <div class="skill-badge-row" style="margin-bottom:6px;">
-                  <span class="badge-coral" id="preview-modal-code">AM-01</span>
+                  <span class="badge-coral" id="preview-modal-category">Alight Motion</span>
                   <span class="badge-teal" id="preview-modal-version">v1.0</span>
-                  <span class="badge-neutral" id="preview-modal-input-type">Foto Saja</span>
                 </div>
                 <h2 class="modal-title" id="preview-modal-title">Preview Gaya</h2>
                 <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="preview-modal-meta"></div>
@@ -576,7 +546,7 @@
             </div>
 
             <div class="info-callout" id="preview-modal-price-box" style="margin:0;">
-              <div class="mono" style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">SATUAN LIFETIME (LYNK.ID &amp; GOOGLE DRIVE)</div>
+              <div class="mono" style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">HARGA SATUAN (LYNK.ID &amp; GOOGLE DRIVE)</div>
               <div class="price-stack price-stack--left">
                 <div class="price-strike-row">
                   <span class="price-original" id="preview-modal-original-price"></span>
@@ -587,9 +557,8 @@
             </div>
           </div>
 
-          <div style="display:grid;gap:8px;margin-top:12px;">
+          <div style="margin-top:12px;">
             <button type="button" class="btn btn-ink btn-full" id="preview-modal-buy">Beli Satuan</button>
-            <button type="button" class="btn btn-primary btn-full" data-buy-package="paket-all-access">Ambil All-Access Rp45.000</button>
           </div>
         </div>
       </div>

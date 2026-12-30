@@ -1,7 +1,6 @@
 /**
  * Presetor.id: XSS-Safe Portrait 9:16 Motion Poster & Safe YouTube/Google Drive Video Embed Renderer
- * Mendukung YouTube Shorts, youtu.be, watch?v=, embed, Google Drive preview, & fallback poster Coral Wave.
- * Zero innerHTML.
+ * Clean visual preview tanpa badge kode berlebih. Zero innerHTML.
  */
 
 function el(tag, className, text) {
@@ -137,12 +136,11 @@ export function buildPortraitPoster(skill, options = {}) {
     root.appendChild(el("div", "poster-scrim"));
   }
 
+  // Clean top bar: tanpa kode AM-01; hanya tampilkan versi (atau spacer fav di Vault)
   const top = el("div", "poster-top");
-  top.appendChild(el("span", "poster-chip", skill.code));
+  top.appendChild(el("span", "poster-chip", skill.version || "v1.0"));
   if (topRightEl) {
     top.appendChild(topRightEl);
-  } else {
-    top.appendChild(el("span", "poster-chip", skill.version || "v1.0"));
   }
   root.appendChild(top);
 
@@ -153,9 +151,8 @@ export function buildPortraitPoster(skill, options = {}) {
     center.appendChild(playCenter);
   } else if (skill.artwork === "mario") {
     const stage3d = el("div", "art-mario-cube");
-    stage3d.appendChild(el("div", "art-mario-badge", "3D PHOTO"));
     stage3d.appendChild(el("div", "art-mario-title", skill.title.toUpperCase()));
-    stage3d.appendChild(el("div", "art-mario-bar", "ALIGHT MOTION • 60FPS"));
+    stage3d.appendChild(el("div", "art-mario-bar", "ALIGHT MOTION"));
     center.appendChild(stage3d);
   } else if (skill.artwork === "arsip") {
     const sheet = el("div", "art-arsip-card");
@@ -166,7 +163,6 @@ export function buildPortraitPoster(skill, options = {}) {
     }
     sheet.appendChild(grid);
     center.appendChild(sheet);
-    center.appendChild(el("span", "art-arsip-sub", "Motion Edit"));
   } else {
     const box = el("div", "art-bp-frame");
     box.appendChild(el("div", "art-bp-ring", "60"));
@@ -175,16 +171,15 @@ export function buildPortraitPoster(skill, options = {}) {
   }
   root.appendChild(center);
 
-  const bottom = el("div", "poster-bottom");
+  // Clean bottom bar: untuk YouTube cukup label singkat tanpa teks terpotong
   if (!ytId && showPlay && skill.status === "available") {
+    const bottom = el("div", "poster-bottom");
     const play = el("span", "poster-play-badge");
     play.appendChild(createPlayIconSvg(13));
     bottom.appendChild(play);
-  } else {
-    bottom.appendChild(el("span", "poster-bottom-label", skill.heroLabel || skill.code));
+    bottom.appendChild(el("span", "poster-bottom-label", skill.duration));
+    root.appendChild(bottom);
   }
-  bottom.appendChild(el("span", "poster-bottom-label", ytId ? "9:16 VIDEO" : skill.duration));
-  root.appendChild(bottom);
 
   return root;
 }
