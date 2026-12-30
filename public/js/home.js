@@ -324,7 +324,7 @@ function renderCategoryStage() {
 
   const activeCat = getCategoryById(state.activeShowcaseCategory);
   const bundle = getBundleByCategory(activeCat.id);
-  const items = SKILL_CATALOG.filter((s) => s.category === activeCat.id);
+  const items = SKILL_CATALOG.filter((s) => s.category === activeCat.id && s.status === "available");
   const pkg = getPackageBySlug(activeCat.packageSlug);
   const allPkg = getPackageBySlug("paket-all-access");
   const isBonus = activeCat.id === "bonus";
@@ -344,7 +344,7 @@ function renderCategoryStage() {
         ? "badge-sun"
         : "badge-neutral",
     activeCat.status === "available"
-      ? `PAKET MEMBER: ${bundle.name.toUpperCase()} ${bundle.version}`
+      ? `${bundle.name.toUpperCase()} ${bundle.version}`
       : isBonus
         ? "KHUSUS ALL-ACCESS • SEGERA HADIR"
         : "SEGERA HADIR"
@@ -356,11 +356,9 @@ function renderCategoryStage() {
     createEl(
       "div",
       "cat-stage-meta",
-      `Slash command: ${bundle.slashCommand} • ${
-        activeCat.status === "available"
-          ? `${items.length} gaya dalam 1 paket Google Drive`
-          : `${items.length} konsep disiapkan`
-      }`
+      activeCat.status === "available"
+        ? `Slash command: ${bundle.slashCommand} • ${items.length} gaya aktif`
+        : `${activeCat.tierLabel} • Segera hadir`
     )
   );
   head.appendChild(info);
@@ -388,36 +386,43 @@ function renderCategoryStage() {
   head.appendChild(ctaWrap);
   panel.appendChild(head);
 
-  const strip = createEl(
-    "div",
-    items.length <= 2 ? "cat-portrait-strip cat-portrait-strip--compact" : "cat-portrait-strip"
-  );
+  // Kategori belum tersedia (Animasi 2D, Animasi 3D, Bonus): TANPA kotak preview palsu!
+  if (activeCat.status !== "available" || items.length === 0) {
+    const soonBox = createEl("div", "soon-stage-notice");
+    const soonText = createEl("div");
+    soonText.appendChild(createEl("span", isBonus ? "badge-sun" : "badge-neutral", "SEGERA HADIR"));
+    soonText.appendChild(createEl("h4", "soon-stage-title", `Kategori ${activeCat.name} sedang disiapkan.`));
+    soonText.appendChild(
+      createEl(
+        "p",
+        "soon-stage-desc",
+        isBonus
+          ? "Koleksi Bonus akan otomatis terbuka untuk pemilik Lifetime All-Access saat dirilis."
+          : `Saat dirilis, kategori ${activeCat.name} masuk ke Paket Animasi (2D & 3D) dan otomatis terbuka untuk pemilik Lifetime All-Access.`
+      )
+    );
+    soonBox.appendChild(soonText);
+    panel.appendChild(soonBox);
+    return;
+  }
+
+  const strip = createEl("div", "cat-portrait-strip");
 
   items.slice(0, 5).forEach((skill) => {
     const thumbBtn = createEl("button", "cat-thumb-btn portrait-card-trigger");
     thumbBtn.type = "button";
-    thumbBtn.disabled = skill.status !== "available";
-    thumbBtn.setAttribute(
-      "aria-label",
-      skill.status === "available"
-        ? `Lihat preview ${skill.title}`
-        : `${skill.title} segera hadir`
-    );
+    thumbBtn.setAttribute("aria-label", `Lihat preview ${skill.title}`);
 
     const frame = createEl("div", "cat-thumb-frame");
-    frame.appendChild(buildPortraitPoster(skill, { showPlay: skill.status === "available" }));
+    frame.appendChild(buildPortraitPoster(skill, { showPlay: true }));
     thumbBtn.appendChild(frame);
 
     const caption = createEl("div", "cat-thumb-caption");
     caption.appendChild(createEl("span", "cat-thumb-name", skill.title));
-    if (skill.status === "available") {
-      caption.appendChild(createEl("span", "mono", formatIdr(skill.priceIdr)));
-    }
+    caption.appendChild(createEl("span", "mono", formatIdr(skill.priceIdr)));
     thumbBtn.appendChild(caption);
 
-    if (skill.status === "available") {
-      thumbBtn.addEventListener("click", () => openVideoPreview(skill));
-    }
+    thumbBtn.addEventListener("click", () => openVideoPreview(skill));
     strip.appendChild(thumbBtn);
   });
 
@@ -517,9 +522,39 @@ function renderGalleryGrid() {
   if (!grid) return;
   grid.textContent = "";
 
+  // Jika memilih kategori Segera Hadir (Animasi 2D / Animasi 3D): tampilkan info ringkas tanpa kotak preview kosong
+  if (state.galleryCategory !== "all") {
+    const selectedCat = getCategoryById(state.galleryCategory);
+    if (selectedCat && selectedCat.status !== "available") {
+      const soon = createEl("div", "soon-stage-notice");
+      const info = createEl("div");
+      info.appendChild(createEl("span", "badge-neutral", "SEGERA HADIR"));
+      info.appendChild(createEl("h3", "soon-stage-title", `Katalog ${selectedCat.name} segera hadir.`));
+      info.appendChild(
+        createEl(
+          "p",
+          "soon-stage-desc",
+          `Belum ada preview untuk ${selectedCat.name}. Saat dirilis, kategori ini masuk ke Paket Animasi (2D & 3D) dan Lifetime All-Access.`
+        )
+      );
+      soon.appendChild(info);
+
+      const backBtn = createEl("button", "btn btn-outline btn-sm", "Lihat Alight Motion");
+      backBtn.type = "button";
+      backBtn.addEventListener("click", () => {
+        state.galleryCategory = "all";
+        renderGalleryFilters();
+        renderGalleryGrid();
+      });
+      soon.appendChild(backBtn);
+      grid.appendChild(soon);
+      return;
+    }
+  }
+
   const q = state.galleryQuery.trim().toLowerCase();
   const items = SKILL_CATALOG.filter((item) => {
-    if (item.category === "bonus") return false;
+    if (item.category === "bonus" || item.status !== "available") return false;
     if (state.galleryCategory !== "all" && item.category !== state.galleryCategory) return false;
     if (q) {
       const hay = `${item.code} ${item.title} ${item.summary} ${item.category} ${item.inputType}`.toLowerCase();
@@ -556,44 +591,36 @@ function renderGalleryGrid() {
     const cat = getCategoryById(skill.category);
     const bundle = getBundleByCategory(skill.category);
     const isUnlocked = state.unlockedCategories.has(skill.category);
-    const card = createEl("article", "skill-card");
+    const card = createEl("article", "skill-card skill-card--split");
 
+    // Kiri: Video Portrait 9:16
     const stage = createEl("button", "portrait-stage portrait-card-trigger");
     stage.type = "button";
-    stage.disabled = skill.status !== "available";
-    stage.setAttribute(
-      "aria-label",
-      skill.status === "available"
-        ? `Putar preview ${skill.code} ${skill.title}`
-        : `${skill.title} segera hadir`
-    );
-    stage.appendChild(buildPortraitPoster(skill, { showPlay: skill.status === "available" }));
-    if (skill.status === "available") {
-      stage.addEventListener("click", () => openVideoPreview(skill));
-    }
+    stage.setAttribute("aria-label", `Putar preview ${skill.code} ${skill.title}`);
+    stage.appendChild(buildPortraitPoster(skill, { showPlay: true }));
+    stage.addEventListener("click", () => openVideoPreview(skill));
 
+    // Kanan: Teks rapi + Prompt 1 & 2 di sebelah video + Tombol Beli
     const body = createEl("div", "skill-body");
+    const topStack = createEl("div", "skill-top-stack");
+
     const metaRow = createEl("div", "skill-meta-row");
     metaRow.appendChild(createEl("span", "skill-code", `${skill.code} • ${cat.name}`));
 
-    if (skill.status === "available") {
-      const priceStack = createEl("div", "price-stack");
-      const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
-      if (discPct > 0) {
-        const strikeRow = createEl("div", "price-strike-row");
-        strikeRow.appendChild(createEl("span", "price-original", formatIdr(skill.originalPriceIdr)));
-        strikeRow.appendChild(createEl("span", "discount-badge", `-${discPct}%`));
-        priceStack.appendChild(strikeRow);
-      }
-      priceStack.appendChild(createEl("span", "skill-price", formatIdr(skill.priceIdr)));
-      metaRow.appendChild(priceStack);
-    } else {
-      metaRow.appendChild(createEl("span", "badge-neutral", "Segera"));
+    const priceStack = createEl("div", "price-stack");
+    const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
+    if (discPct > 0) {
+      const strikeRow = createEl("div", "price-strike-row");
+      strikeRow.appendChild(createEl("span", "price-original", formatIdr(skill.originalPriceIdr)));
+      strikeRow.appendChild(createEl("span", "discount-badge", `-${discPct}%`));
+      priceStack.appendChild(strikeRow);
     }
+    priceStack.appendChild(createEl("span", "skill-price", formatIdr(skill.priceIdr)));
+    metaRow.appendChild(priceStack);
+    topStack.appendChild(metaRow);
 
-    body.appendChild(metaRow);
+    topStack.appendChild(createEl("h3", "skill-name", skill.title));
 
-    // Badge Versi + Badge Tipe Input (Foto Saja / Foto + IG)
     const badges = createEl("div", "skill-badge-row");
     badges.appendChild(createEl("span", "badge-teal", skill.version || "v8.0"));
     badges.appendChild(
@@ -603,22 +630,13 @@ function renderGalleryGrid() {
         skill.inputType || "Foto Saja"
       )
     );
-    body.appendChild(badges);
+    topStack.appendChild(badges);
 
-    body.appendChild(createEl("h3", "skill-name", skill.title));
-    body.appendChild(createEl("p", "skill-desc", skill.summary));
+    topStack.appendChild(createEl("p", "skill-desc", skill.summary));
+    topStack.appendChild(buildSatuanPromptWidget(skill, bundle));
+    body.appendChild(topStack);
 
-    // Preview Prompt 1 & Prompt 2 tampil langsung sebelum beli!
-    if (skill.status === "available") {
-      body.appendChild(buildSatuanPromptWidget(skill, bundle));
-    }
-
-    if (skill.status !== "available") {
-      const soonBtn = createEl("button", "btn btn-outline btn-sm btn-full", "Segera Hadir");
-      soonBtn.type = "button";
-      soonBtn.disabled = true;
-      body.appendChild(soonBtn);
-    } else if (isUnlocked) {
+    if (isUnlocked) {
       const openVaultBtn = createEl("button", "btn btn-tertiary btn-sm btn-full", "Buka di Menu Unduh Skill");
       openVaultBtn.type = "button";
       openVaultBtn.addEventListener("click", () => window.location.assign("/vault"));

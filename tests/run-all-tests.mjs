@@ -62,11 +62,12 @@ console.log("=== Presetor.id: Automated Functional, 0-Storage Google Drive & Sec
 // ---------------------------------------------------------------------------
 // 1. MULTI-CATEGORY, MEMBER BUNDLES & SINGLE-SOURCE CATALOG TESTS
 // ---------------------------------------------------------------------------
-await test("CATALOG", "4 kategori & 4 paket gabungan Google Drive (MEMBER_BUNDLES) terdefinisi jujur", () => {
+await test("CATALOG", "4 kategori (Alight Motion, Animasi 2D, Animasi 3D, Bonus) & 4 bundle Google Drive terdefinisi jujur", () => {
   const ids = STYLE_CATEGORIES.map((c) => c.id);
-  assert.deepEqual(ids, ["alight-motion", "animasi-2d", "motion-graphics", "bonus"]);
+  assert.deepEqual(ids, ["alight-motion", "animasi-2d", "animasi-3d", "bonus"]);
   assert.equal(STYLE_CATEGORIES.find((c) => c.id === "alight-motion").status, "available");
-  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "animasi-2d").name, "Animasi 2");
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "animasi-2d").name, "Animasi 2D");
+  assert.equal(STYLE_CATEGORIES.find((c) => c.id === "animasi-3d").name, "Animasi 3D");
 
   const amBundle = getBundleByCategory("alight-motion");
   assert.equal(MEMBER_BUNDLES.length, 4);
@@ -77,18 +78,24 @@ await test("CATALOG", "4 kategori & 4 paket gabungan Google Drive (MEMBER_BUNDLE
   assert.ok(amBundle.gdriveDownloadUrl.startsWith("https://drive.google.com/"));
 });
 
-await test("CATALOG", "Paket Lifetime bernama lengkap dengan link Lynk.id terpisah & harga diskon valid", () => {
+await test("CATALOG", "3 Paket Lifetime (Alight Motion 35rb, Animasi 2D & 3D, All-Access 79rb) hanya berbeda di kategori terbuka", () => {
+  assert.equal(PACKAGE_CATALOG.length, 3);
   const amPkg = getPackageBySlug("paket-alight-motion");
+  const anmPkg = getPackageBySlug("paket-animasi");
   const allPkg = getPackageBySlug("paket-all-access");
+
   assert.equal(amPkg.priceIdr, 35000);
   assert.equal(amPkg.originalPriceIdr, 50000);
   assert.equal(amPkg.purchaseType, "category_lifetime");
   assert.deepEqual(amPkg.unlocksCategories, ["alight-motion"]);
 
+  assert.equal(anmPkg.status, "coming_soon");
+  assert.deepEqual(anmPkg.unlocksCategories, ["animasi-2d", "animasi-3d"]);
+
   assert.equal(allPkg.priceIdr, 79000);
   assert.equal(allPkg.originalPriceIdr, 120000);
   assert.equal(allPkg.purchaseType, "all_access_lifetime");
-  assert.deepEqual(allPkg.unlocksCategories, ["alight-motion", "animasi-2d", "motion-graphics", "bonus"]);
+  assert.deepEqual(allPkg.unlocksCategories, ["alight-motion", "animasi-2d", "animasi-3d", "bonus"]);
 
   const prodIds = new Set(PACKAGE_CATALOG.map((p) => p.lynkProductId));
   const urls = new Set(PACKAGE_CATALOG.map((p) => p.lynkCheckoutUrl));
@@ -98,7 +105,8 @@ await test("CATALOG", "Paket Lifetime bernama lengkap dengan link Lynk.id terpis
   assert.equal(formatIdr(79000), "Rp 79.000");
 });
 
-await test("CATALOG", "Gaya Alight Motion aktif berada di Rp 8.000 - Rp 15.000 dengan Foto Saja & Foto + IG", () => {
+await test("CATALOG", "Hanya gaya Alight Motion aktif (tanpa kotak preview palsu untuk Animasi 2D/3D/Bonus)", () => {
+  assert.equal(SKILL_CATALOG.length, 6);
   const activeSkills = SKILL_CATALOG.filter((s) => s.status === "available");
   assert.equal(activeSkills.length, 6);
   const inputTypes = new Set(activeSkills.map((s) => s.inputType));
@@ -222,6 +230,7 @@ await test("SECURITY-GDRIVE", "isSafeGoogleDriveUrl & isValidCategorySlug hanya 
   assert.equal(isSafeGoogleDriveUrl("javascript:alert(1)"), false);
 
   assert.equal(isValidCategorySlug("alight-motion"), true);
+  assert.equal(isValidCategorySlug("animasi-3d"), true);
   assert.equal(isValidCategorySlug("bonus"), true);
   assert.equal(isValidCategorySlug("../etc/passwd"), false);
 
@@ -276,7 +285,7 @@ await test("WEBHOOK-FLOW", "Mengabaikan pembelian satuan & memberi entitlement p
     fetchImpl: async (url) => {
       if (url.includes("/rest/v1/skill_packs")) {
         return new Response(
-          JSON.stringify([{ id: "99999999-9999-4999-8999-999999999999", slug: "paket-all-access", purchase_type: "all_access_lifetime", unlocks_categories: ["alight-motion", "animasi-2d", "motion-graphics", "bonus"] }]),
+          JSON.stringify([{ id: "99999999-9999-4999-8999-999999999999", slug: "paket-all-access", purchase_type: "all_access_lifetime", unlocks_categories: ["alight-motion", "animasi-2d", "animasi-3d", "bonus"] }]),
           { status: 200 }
         );
       }

@@ -109,7 +109,7 @@ export function resolveUnlockedCategories(entitlements) {
     activePackages.push(pack.title || pack.slug || "Member");
     if (pack.purchase_type === "all_access_lifetime" || pack.purchase_type === "member_lifetime") {
       hasAllAccess = true;
-      ["alight-motion", "animasi-2d", "motion-graphics", "bonus"].forEach((c) => unlocked.add(c));
+      ["alight-motion", "animasi-2d", "animasi-3d", "bonus"].forEach((c) => unlocked.add(c));
     } else if (pack.purchase_type === "category_lifetime" && Array.isArray(pack.unlocks_categories)) {
       pack.unlocks_categories.forEach((c) => unlocked.add(c));
     }

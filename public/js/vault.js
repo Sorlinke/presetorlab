@@ -532,7 +532,7 @@ function renderBundleDownloadMenu() {
       createEl(
         "span",
         "bundle-meta-value",
-        isAvailable ? `${stylesInCat.length} gaya aktif` : `${allInCat.length} konsep disiapkan`
+        isAvailable ? `${stylesInCat.length} gaya aktif` : "Segera hadir"
       )
     );
     metaGrid.appendChild(m3);
@@ -623,10 +623,10 @@ function renderVaultWorkspace() {
   if (!grid) return;
 
   STYLE_CATEGORIES.forEach((cat) => {
-    const catItems = SKILL_CATALOG.filter((s) => s.category === cat.id);
+    const catItems = SKILL_CATALOG.filter((s) => s.category === cat.id && s.status === "available");
     const countNode = document.getElementById(`vault-count-${cat.id}`);
     const lockNode = document.getElementById(`vault-lock-${cat.id}`);
-    if (countNode) countNode.textContent = String(catItems.length);
+    if (countNode) countNode.textContent = cat.status === "available" ? String(catItems.length) : "Segera";
     if (lockNode) lockNode.hidden = state.unlockedCategories.has(cat.id);
   });
 
@@ -677,6 +677,26 @@ function renderVaultWorkspace() {
   });
 
   if (list.length === 0) {
+    if (state.activeCategory !== "favorites" && !q) {
+      const cat = getCategoryById(state.activeCategory);
+      const soon = createEl("div", "soon-stage-notice");
+      const soonText = createEl("div");
+      soonText.appendChild(createEl("span", "badge-neutral", "SEGERA HADIR"));
+      soonText.appendChild(createEl("h2", "soon-stage-title", `Kategori ${cat.name} segera hadir.`));
+      soonText.appendChild(
+        createEl(
+          "p",
+          "soon-stage-desc",
+          state.unlockedCategories.has(cat.id)
+            ? "Paketmu sudah mencakup kategori ini. Saat dirilis, seluruh gaya & tombol Google Drive otomatis aktif."
+            : "Upgrade ke Lifetime All-Access agar otomatis terbuka saat dirilis."
+        )
+      );
+      soon.appendChild(soonText);
+      grid.appendChild(soon);
+      return;
+    }
+
     const empty = createEl("div", "empty-state-box");
     empty.appendChild(
       createEl(
@@ -710,7 +730,7 @@ function renderVaultWorkspace() {
     const canUse = isAvailable && catUnlocked;
     const isFav = state.favorites.has(skill.id);
 
-    const card = createEl("article", "skill-card");
+    const card = createEl("article", "skill-card skill-card--split");
     const stageWrap = createEl("div", "portrait-stage-wrap");
 
     const stageTrigger = createEl("button", "portrait-stage portrait-card-trigger");
@@ -753,6 +773,8 @@ function renderVaultWorkspace() {
     }
 
     const body = createEl("div", "skill-body");
+    const topStack = createEl("div", "skill-top-stack");
+
     const metaRow = createEl("div", "skill-meta-row");
     metaRow.appendChild(createEl("span", "skill-code", `${skill.code} • ${bundle.name}`));
     metaRow.appendChild(
@@ -762,35 +784,85 @@ function renderVaultWorkspace() {
         canUse ? skill.version || bundle.version : !catUnlocked ? "Terkunci" : "Segera"
       )
     );
-    body.appendChild(metaRow);
+    topStack.appendChild(metaRow);
 
-    body.appendChild(createEl("h3", "skill-name", skill.title));
+    topStack.appendChild(createEl("h3", "skill-name", skill.title));
 
-    if (isAvailable) {
-      const infoRow = createEl("div", "skill-badge-row");
-      infoRow.appendChild(
-        createEl(
-          "span",
-          skill.inputType === "Foto + IG" ? "badge-coral" : "badge-neutral",
-          skill.inputType || "Foto Saja"
-        )
-      );
-      body.appendChild(infoRow);
-      body.appendChild(createEl("span", "slash-code-pill", prompts.slashCommand));
+    const infoRow = createEl("div", "skill-badge-row");
+    infoRow.appendChild(
+      createEl(
+        "span",
+        skill.inputType === "Foto + IG" ? "badge-coral" : "badge-neutral",
+        skill.inputType || "Foto Saja"
+      )
+    );
+    infoRow.appendChild(createEl("span", "slash-code-pill", prompts.slashCommand));
+    topStack.appendChild(infoRow);
+
+    topStack.appendChild(createEl("p", "skill-desc", skill.summary));
+
+    // Kotak Prompt Member langsung di sebelah video
+    if (canUse) {
+      const pBox = createEl("div", "satuan-prompt-box");
+      const pHead = createEl("div", "prompt-mini-head");
+      const pTabs = createEl("div", "prompt-mini-tabs");
+      pTabs.setAttribute("role", "tablist");
+      const pt1 = createEl("button", "prompt-mini-tab is-active", "P1");
+      pt1.type = "button";
+      pt1.setAttribute("role", "tab");
+      pt1.setAttribute("aria-selected", "true");
+      const pt2 = createEl("button", "prompt-mini-tab", "P2");
+      pt2.type = "button";
+      pt2.setAttribute("role", "tab");
+      pt2.setAttribute("aria-selected", "false");
+      const pt3 = createEl("button", "prompt-mini-tab", "P3 Custom");
+      pt3.type = "button";
+      pt3.setAttribute("role", "tab");
+      pt3.setAttribute("aria-selected", "false");
+      const pCopy = createEl("button", "prompt-copy-mini", "Salin");
+      pCopy.type = "button";
+      const pText = createEl("p", "prompt-mini-text", prompts.memberDirect);
+      let activeIdx = 1;
+      const syncCardP = () => {
+        const cur = activeIdx === 3 ? prompts.memberCustom : activeIdx === 2 ? prompts.memberAskFirst : prompts.memberDirect;
+        pText.textContent = cur;
+        [pt1, pt2, pt3].forEach((b, i) => {
+          b.classList.toggle("is-active", activeIdx === i + 1);
+          b.setAttribute("aria-selected", activeIdx === i + 1 ? "true" : "false");
+        });
+      };
+      pt1.addEventListener("click", () => { activeIdx = 1; syncCardP(); });
+      pt2.addEventListener("click", () => { activeIdx = 2; syncCardP(); });
+      pt3.addEventListener("click", () => { activeIdx = 3; syncCardP(); });
+      pCopy.addEventListener("click", async () => {
+        const cur = activeIdx === 3 ? prompts.memberCustom : activeIdx === 2 ? prompts.memberAskFirst : prompts.memberDirect;
+        try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(cur); } catch {}
+        pCopy.textContent = "Tersalin";
+        window.setTimeout(() => { pCopy.textContent = "Salin"; }, 1800);
+      });
+      pTabs.appendChild(pt1);
+      pTabs.appendChild(pt2);
+      pTabs.appendChild(pt3);
+      pHead.appendChild(pTabs);
+      pHead.appendChild(pCopy);
+      pBox.appendChild(pHead);
+      pBox.appendChild(pText);
+      topStack.appendChild(pBox);
     }
 
-    body.appendChild(createEl("p", "skill-desc", skill.summary));
+    body.appendChild(topStack);
 
     if (canUse) {
       const actions = createEl("div");
       actions.style.display = "grid";
-      actions.style.gap = "6px";
+      actions.style.gridTemplateColumns = "1fr 1fr";
+      actions.style.gap = "8px";
 
-      const promptBtn = createEl("button", "btn btn-primary btn-sm btn-full", "Salin 3 Prompt Member");
+      const promptBtn = createEl("button", "btn btn-primary btn-sm btn-full", "Racik Custom");
       promptBtn.type = "button";
       promptBtn.addEventListener("click", () => openStyleModal(skill));
 
-      const dlJumpBtn = createEl("button", "btn btn-outline btn-sm btn-full", "Unduh di Menu Skill");
+      const dlJumpBtn = createEl("button", "btn btn-outline btn-sm btn-full", "Unduh Skill");
       dlJumpBtn.type = "button";
       dlJumpBtn.addEventListener("click", () => setActiveSection("download", skill.category));
 
@@ -900,7 +972,7 @@ async function bootstrapVault() {
       state.activePackages = ["Paket Alight Motion"];
     } else {
       state.hasAllAccess = true;
-      state.unlockedCategories = new Set(["alight-motion", "animasi-2d", "motion-graphics", "bonus"]);
+      state.unlockedCategories = new Set(["alight-motion", "animasi-2d", "animasi-3d", "bonus"]);
       state.activePackages = ["Lifetime All-Access"];
     }
 

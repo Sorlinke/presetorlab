@@ -1331,23 +1331,32 @@ button:disabled,
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
 }
 
 .skill-card {
   display: flex;
   flex-direction: column;
-  padding: 10px;
+  padding: 12px;
   border-radius: var(--radius-lg);
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition: transform 180ms var(--ease-snappy), border-color var(--dur-fast) var(--ease-snappy);
+  min-width: 0;
+}
+
+.skill-card--split {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  padding: 14px;
 }
 
 .skill-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--accent-primary);
 }
 
@@ -1363,12 +1372,71 @@ button:disabled,
   text-align: left;
 }
 
+.skill-card--split .portrait-stage,
+.skill-card--split .portrait-stage-wrap {
+  width: 100%;
+  align-self: start;
+}
+
 .skill-body {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   flex: 1;
   padding: 12px 4px 4px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.skill-card--split .skill-body {
+  padding: 2px 0;
+}
+
+.skill-top-stack {
+  display: grid;
   gap: 8px;
+}
+
+/* Honest Segera Hadir notice panel (tanpa kotak preview palsu) */
+.soon-stage-notice {
+  grid-column: 1 / -1;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-input);
+  border: 1px dashed var(--border-control);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.cat-stage-panel--berry .soon-stage-notice {
+  background-color: rgba(35, 13, 21, 0.42);
+  border-color: var(--border-berry);
+}
+
+.soon-stage-title {
+  margin: 8px 0 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-headline);
+}
+
+.soon-stage-desc {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 14px;
+  color: var(--text-body);
+}
+
+.cat-stage-panel--berry .soon-stage-title {
+  color: #ffffff;
+}
+
+.cat-stage-panel--berry .soon-stage-desc {
+  color: var(--text-on-berry-muted);
 }
 
 .skill-meta-row {
@@ -1691,6 +1759,30 @@ button:disabled,
 .package-card--berry .discount-badge {
   background-color: rgba(255, 212, 100, 0.22);
   color: #ffd464;
+}
+
+.package-card--flagship {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: var(--space-6);
+  align-items: center;
+  margin-bottom: var(--space-5);
+}
+
+.package-flagship-cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: rgba(35, 13, 21, 0.34);
+  border: 1px solid var(--border-berry);
+}
+
+.package-card--muted {
+  background-color: var(--bg-deep);
+  border-style: dashed;
+  border-color: var(--border-control);
 }
 
 .package-head {
@@ -2359,8 +2451,8 @@ button:disabled,
 
 .vault-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
 }
 
 .fav-btn {
@@ -2409,11 +2501,9 @@ button:disabled,
   .cat-portrait-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .catalog-grid,
   .vault-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
   .timeline-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2442,6 +2532,7 @@ button:disabled,
   }
   .cat-stage-head,
   .package-cards-2,
+  .package-card--flagship,
   .about-faq-grid,
   .bundle-download-grid,
   .access-compare-2 {
@@ -2473,7 +2564,16 @@ button:disabled,
     padding: var(--space-5);
   }
   .vault-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+  }
+  .btn-sm,
+  .choice-chip,
+  .deck-pill,
+  .prompt-mini-tab,
+  .prompt-copy-mini {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
   .modal-dialog--split {
     max-height: 92vh;
@@ -2510,7 +2610,10 @@ button:disabled,
 
 @media (max-width: 600px) {
   body.has-mobile-sticky {
-    padding-bottom: 78px;
+    padding-bottom: 0;
+  }
+  .site-footer {
+    padding-bottom: 120px;
   }
   .container {
     padding-inline: var(--space-4);
@@ -2540,12 +2643,27 @@ button:disabled,
   .vault-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .skill-card--split {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .skill-card--split .portrait-stage,
+  .skill-card--split .portrait-stage-wrap {
+    max-width: 210px;
+    margin: 0 auto;
+  }
   .btn-sm,
   .choice-chip,
-  .deck-pill,
+  .deck-pill {
+    min-height: 44px;
+  }
   .prompt-mini-tab,
   .prompt-copy-mini {
     min-height: 44px;
+    padding: 10px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .btn-full,
   .btn-lg {
