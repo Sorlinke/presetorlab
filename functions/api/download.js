@@ -11,6 +11,12 @@ import {
   isSafeGoogleDriveUrl,
 } from "../_lib/security.js";
 
+const DEVELOPER_EMAILS = new Set(["erlanggasans021@gmail.com"]);
+
+export function isDeveloperEmail(email) {
+  return typeof email === "string" && DEVELOPER_EMAILS.has(email.trim().toLowerCase());
+}
+
 export function hasCategoryEntitlement(entitlements, targetCategorySlug) {
   if (!Array.isArray(entitlements) || entitlements.length === 0) return false;
   return entitlements.some((ent) => {
@@ -96,20 +102,25 @@ export async function onRequest(context) {
     "Content-Type": "application/json",
   };
 
-  // 2. Ambil seluruh paket Member aktif milik user
-  const entUrl =
-    `${env.SUPABASE_URL}/rest/v1/entitlements` +
-    `?user_email=eq.${encodeURIComponent(verifiedEmail)}` +
-    `&status=eq.active&select=id,status,skill_packs!inner(purchase_type,unlocks_categories)`;
+  // 2. Ambil seluruh paket Member aktif milik user (Developer terverifikasi Google otomatis All-Access)
+  const isDevAccount = isDeveloperEmail(verifiedEmail);
+  let entitlements = [];
 
-  const entRes = await fetchImpl(entUrl, { headers: serviceHeaders });
-  if (!entRes.ok) {
-    return jsonResponse({ error: "Failed to verify membership" }, 502);
-  }
+  if (!isDevAccount) {
+    const entUrl =
+      `${env.SUPABASE_URL}/rest/v1/entitlements` +
+      `?user_email=eq.${encodeURIComponent(verifiedEmail)}` +
+      `&status=eq.active&select=id,status,skill_packs!inner(purchase_type,unlocks_categories)`;
 
-  const entitlements = await entRes.json();
-  if (!Array.isArray(entitlements) || entitlements.length === 0) {
-    return jsonResponse({ error: "Forbidden: Active member package required" }, 403);
+    const entRes = await fetchImpl(entUrl, { headers: serviceHeaders });
+    if (!entRes.ok) {
+      return jsonResponse({ error: "Failed to verify membership" }, 502);
+    }
+
+    entitlements = await entRes.json();
+    if (!Array.isArray(entitlements) || entitlements.length === 0) {
+      return jsonResponse({ error: "Forbidden: Active member package required" }, 403);
+    }
   }
 
   // 3. Tentukan target kategori (langsung dari category_slug atau lookup dari pack_id)
@@ -130,7 +141,7 @@ export async function onRequest(context) {
   }
 
   // 4. Cek hak akses kategori user
-  if (!hasCategoryEntitlement(entitlements, targetCategory)) {
+  if (!isDevAccount && !hasCategoryEntitlement(entitlements, targetCategory)) {
     return jsonResponse(
       {
         error: "Forbidden: Paket aktifmu belum mencakup kategori skill ini",

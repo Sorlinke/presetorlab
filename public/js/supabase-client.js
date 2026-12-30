@@ -118,13 +118,20 @@ export function resolveUnlockedCategories(entitlements) {
   return { unlockedCategories: unlocked, hasAllAccess, activePackages };
 }
 
+const DEVELOPER_EMAILS = new Set(["erlanggasans021@gmail.com"]);
+
+export function isDeveloperEmail(email) {
+  return typeof email === "string" && DEVELOPER_EMAILS.has(email.trim().toLowerCase());
+}
+
 /**
  * Mengambil entitlements aktif milik user + metadata bundle Google Drive (via RLS).
  */
-export async function fetchMemberEntitlement(accessToken) {
+export async function fetchMemberEntitlement(accessToken, verifiedEmail = "") {
   if (!isSupabaseConfigured() || !accessToken) {
     return {
       isMember: false,
+      isDeveloper: false,
       hasAllAccess: false,
       unlockedCategories: new Set(),
       activePackages: [],
@@ -150,9 +157,25 @@ export async function fetchMemberEntitlement(accessToken) {
     ).catch(() => ({ ok: false })),
   ]);
 
+  const bundles = bundlesRes && bundlesRes.ok ? await bundlesRes.json() : [];
+
+  // Akun Developer resmi (diverifikasi langsung dari JWT Google OAuth) otomatis terbuka semua akses
+  if (isDeveloperEmail(verifiedEmail)) {
+    return {
+      isMember: true,
+      isDeveloper: true,
+      hasAllAccess: true,
+      unlockedCategories: new Set(["alight-motion", "animasi-2d", "animasi-3d", "bonus"]),
+      activePackages: ["Developer All-Access"],
+      entitlements: entRes.ok ? await entRes.json() : [],
+      bundles: Array.isArray(bundles) ? bundles : [],
+    };
+  }
+
   if (!entRes.ok) {
     return {
       isMember: false,
+      isDeveloper: false,
       hasAllAccess: false,
       unlockedCategories: new Set(),
       activePackages: [],
@@ -162,11 +185,11 @@ export async function fetchMemberEntitlement(accessToken) {
   }
 
   const entitlements = await entRes.json();
-  const bundles = bundlesRes && bundlesRes.ok ? await bundlesRes.json() : [];
   const resolved = resolveUnlockedCategories(entitlements);
 
   return {
     isMember: Array.isArray(entitlements) && entitlements.length > 0,
+    isDeveloper: false,
     hasAllAccess: resolved.hasAllAccess,
     unlockedCategories: resolved.unlockedCategories,
     activePackages: resolved.activePackages,
