@@ -1,6 +1,7 @@
 /**
- * Presetor.id: XSS-Safe Portrait 9:16 Motion Poster Renderer
- * Menggunakan createElement/textContent murni tanpa innerHTML.
+ * Presetor.id: XSS-Safe Portrait 9:16 Motion Poster & Safe Video Embed Renderer
+ * Mendukung video MP4/WebM langsung, embed iframe YouTube/Google Drive aman,
+ * serta fallback artwork poster Coral Wave murni tanpa innerHTML.
  */
 
 function el(tag, className, text) {
@@ -24,10 +25,47 @@ export function createPlayIconSvg(size = 14) {
   return svg;
 }
 
+function getSafeEmbedUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !rawUrl.startsWith("https://")) return null;
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.toLowerCase();
+    if (host === "www.youtube.com" || host === "youtube.com" || host === "www.youtube-nocookie.com") {
+      if (u.pathname.startsWith("/embed/")) return rawUrl;
+      const vid = u.searchParams.get("v");
+      if (vid) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}`;
+    }
+    if (host === "youtu.be" && u.pathname.length > 1) {
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(u.pathname.slice(1))}`;
+    }
+    if (host === "drive.google.com") {
+      const m = /\/file\/d\/([^/]+)/.exec(u.pathname);
+      if (m) return `https://drive.google.com/file/d/${encodeURIComponent(m[1])}/preview`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function buildPortraitPoster(skill, options = {}) {
   const { showPlay = true, topRightEl = null, allowVideo = false } = options;
 
   if (allowVideo && skill.previewVideoUrl && skill.previewVideoUrl.startsWith("https://")) {
+    const embedUrl = getSafeEmbedUrl(skill.previewVideoUrl);
+    if (embedUrl) {
+      const iframe = document.createElement("iframe");
+      iframe.src = embedUrl;
+      iframe.title = `Preview video ${skill.title}`;
+      iframe.width = "360";
+      iframe.height = "640";
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.style.width = "100%";
+      iframe.style.height = "100%";
+      iframe.style.border = "0";
+      return iframe;
+    }
     const video = document.createElement("video");
     video.src = skill.previewVideoUrl;
     video.controls = true;
@@ -41,6 +79,7 @@ export function buildPortraitPoster(skill, options = {}) {
   }
 
   const artClassMap = {
+    mario: "art-mario",
     arsip: "art-arsip",
     blueprint: "art-blueprint",
     sketsa: "art-sketsa",
@@ -69,13 +108,19 @@ export function buildPortraitPoster(skill, options = {}) {
       )
     );
   } else {
-    top.appendChild(el("span", "poster-chip", "9:16"));
+    top.appendChild(el("span", "poster-chip", skill.version || "v8.0"));
   }
   root.appendChild(top);
 
   const center = el("div", "poster-center");
 
-  if (skill.artwork === "arsip") {
+  if (skill.artwork === "mario") {
+    const stage3d = el("div", "art-mario-cube");
+    stage3d.appendChild(el("div", "art-mario-badge", "3D PHOTO"));
+    stage3d.appendChild(el("div", "art-mario-title", "MARIO MOTION"));
+    stage3d.appendChild(el("div", "art-mario-bar", "ORBIT • DEPTH • 60FPS"));
+    center.appendChild(stage3d);
+  } else if (skill.artwork === "arsip") {
     const sheet = el("div", "art-arsip-card");
     sheet.appendChild(el("div", "art-arsip-month", "FEBRUARI"));
     const grid = el("div", "art-arsip-grid");

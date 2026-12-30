@@ -1,16 +1,15 @@
 /**
- * PresetorLab v3.0: Cloudflare Pages Function POST /api/download
- * Memverifikasi JWT Supabase + hak akses kategori dari paket aktif (category_lifetime
- * atau all_access_lifetime), lalu membuat Signed URL 60 detik dari Private Bucket.
+ * Presetor.id: Cloudflare Pages Function POST /api/download (ZERO SUPABASE STORAGE)
+ * - Supabase hanya dipakai untuk verifikasi Login Google (JWT) & Entitlements Member.
+ * - Seluruh paket .zip gabungan Member diunduh langsung dari Google Drive (`member_bundles`).
  */
 
 import {
   jsonResponse,
   isValidUUID,
-  sanitizeStoragePath,
+  isValidCategorySlug,
+  isSafeGoogleDriveUrl,
 } from "../_lib/security.js";
-
-const SIGNED_URL_TTL_SECONDS = 60;
 
 export function hasCategoryEntitlement(entitlements, targetCategorySlug) {
   if (!Array.isArray(entitlements) || entitlements.length === 0) return false;
@@ -58,14 +57,22 @@ export async function onRequest(context) {
     return jsonResponse({ error: "Malformed JSON body" }, 400);
   }
 
-  const packId = body?.pack_id;
-  if (!isValidUUID(packId)) {
+  const rawCategory = body?.category_slug;
+  const rawPackId = body?.pack_id;
+
+  if (!rawCategory && !rawPackId) {
+    return jsonResponse({ error: "Missing category_slug or pack_id" }, 400);
+  }
+  if (rawCategory && !isValidCategorySlug(rawCategory)) {
+    return jsonResponse({ error: "Invalid category_slug" }, 400);
+  }
+  if (!rawCategory && !isValidUUID(rawPackId)) {
     return jsonResponse({ error: "Invalid pack_id format" }, 400);
   }
 
   const fetchImpl = context.fetchImpl || fetch;
 
-  // 1. Verifikasi JWT langsung ke Supabase Auth
+  // 1. Verifikasi JWT Google Login langsung ke Supabase Auth
   const userRes = await fetchImpl(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
@@ -89,7 +96,7 @@ export async function onRequest(context) {
     "Content-Type": "application/json",
   };
 
-  // 2. Ambil seluruh paket aktif milik user beserta kategori yang dibuka
+  // 2. Ambil seluruh paket Member aktif milik user
   const entUrl =
     `${env.SUPABASE_URL}/rest/v1/entitlements` +
     `?user_email=eq.${encodeURIComponent(verifiedEmail)}` +
@@ -105,23 +112,24 @@ export async function onRequest(context) {
     return jsonResponse({ error: "Forbidden: Active member package required" }, 403);
   }
 
-  // 3. Ambil metadata kategori target + path file .zip di Private Bucket
-  const assetUrl =
-    `${env.SUPABASE_URL}/rest/v1/skill_assets` +
-    `?pack_id=eq.${encodeURIComponent(packId)}` +
-    `&select=zip_filename,storage_path,skill_packs!inner(category_slug)&limit=1`;
-
-  const assetRes = await fetchImpl(assetUrl, { headers: serviceHeaders });
-  if (!assetRes.ok) {
-    return jsonResponse({ error: "Failed to load skill asset" }, 502);
+  // 3. Tentukan target kategori (langsung dari category_slug atau lookup dari pack_id)
+  let targetCategory = rawCategory ? rawCategory.trim() : "";
+  if (!targetCategory) {
+    const packRes = await fetchImpl(
+      `${env.SUPABASE_URL}/rest/v1/skill_packs?id=eq.${encodeURIComponent(rawPackId)}&select=category_slug&limit=1`,
+      { headers: serviceHeaders }
+    );
+    if (!packRes.ok) {
+      return jsonResponse({ error: "Failed to resolve skill category" }, 502);
+    }
+    const packs = await packRes.json();
+    if (!Array.isArray(packs) || packs.length === 0 || !isValidCategorySlug(packs[0]?.category_slug)) {
+      return jsonResponse({ error: "Skill pack not found" }, 404);
+    }
+    targetCategory = packs[0].category_slug;
   }
 
-  const assets = await assetRes.json();
-  if (!Array.isArray(assets) || assets.length === 0) {
-    return jsonResponse({ error: "Skill asset not found" }, 404);
-  }
-
-  const targetCategory = assets[0]?.skill_packs?.category_slug || "";
+  // 4. Cek hak akses kategori user
   if (!hasCategoryEntitlement(entitlements, targetCategory)) {
     return jsonResponse(
       {
@@ -132,42 +140,37 @@ export async function onRequest(context) {
     );
   }
 
-  const safePath = sanitizeStoragePath(assets[0].storage_path);
-  if (!safePath) {
-    return jsonResponse({ error: "Unsafe storage path rejected" }, 400);
+  // 5. Ambil link Google Drive paket gabungan kategori dari `member_bundles` (0 Storage Supabase)
+  const bundleUrl =
+    `${env.SUPABASE_URL}/rest/v1/member_bundles` +
+    `?category_slug=eq.${encodeURIComponent(targetCategory)}` +
+    `&select=category_slug,bundle_name,version,slash_command,expires_at,gdrive_download_url,is_published&limit=1`;
+
+  const bundleRes = await fetchImpl(bundleUrl, { headers: serviceHeaders });
+  if (!bundleRes.ok) {
+    return jsonResponse({ error: "Failed to load Google Drive bundle metadata" }, 502);
   }
 
-  // 4. Buat Signed URL 60 detik dari Private Bucket `skill-presets`
-  const signEndpoint = `${env.SUPABASE_URL}/storage/v1/object/sign/skill-presets/${safePath
-    .split("/")
-    .map(encodeURIComponent)
-    .join("/")}`;
-
-  const signRes = await fetchImpl(signEndpoint, {
-    method: "POST",
-    headers: serviceHeaders,
-    body: JSON.stringify({ expiresIn: SIGNED_URL_TTL_SECONDS }),
-  });
-
-  if (!signRes.ok) {
-    return jsonResponse({ error: "Failed to generate signed download URL" }, 502);
+  const bundles = await bundleRes.json();
+  if (!Array.isArray(bundles) || bundles.length === 0) {
+    return jsonResponse({ error: "Bundle unduhan belum tersedia untuk kategori ini" }, 404);
   }
 
-  const signData = await signRes.json();
-  const signedPath = signData?.signedURL || signData?.signedUrl;
-  if (!signedPath) {
-    return jsonResponse({ error: "Invalid storage response" }, 502);
+  const bundle = bundles[0];
+  const driveLink = String(bundle.gdrive_download_url || "").trim();
+  if (!isSafeGoogleDriveUrl(driveLink)) {
+    return jsonResponse({ error: "Tautan Google Drive belum valid atau belum diisi admin" }, 400);
   }
-
-  const fullSignedUrl = signedPath.startsWith("http")
-    ? signedPath
-    : `${env.SUPABASE_URL}/storage/v1${signedPath}`;
 
   return jsonResponse(
     {
-      signedUrl: fullSignedUrl,
-      filename: assets[0].zip_filename || "presetorlab-skill.zip",
-      expiresIn: SIGNED_URL_TTL_SECONDS,
+      downloadUrl: driveLink,
+      bundleName: bundle.bundle_name,
+      version: bundle.version,
+      slashCommand: bundle.slash_command,
+      expiresAt: bundle.expires_at || null,
+      categorySlug: bundle.category_slug,
+      source: "google_drive",
     },
     200
   );

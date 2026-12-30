@@ -1,7 +1,9 @@
 /**
- * Presetor.id: Konfigurasi Publik (ZERO SECRETS)
- * Atur kategori, nama paket, harga, dan link produk Lynk.id terpisah di sini.
- * Jangan pernah menaruh SUPABASE_SERVICE_ROLE_KEY atau LYNK_MERCHANT_KEY di file ini.
+ * Presetor.id: Konfigurasi Publik & Sumber Data Tunggal Katalog (ZERO SECRETS)
+ * - Supabase hanya dipakai untuk Login Google & verifikasi Entitlements (0 Storage).
+ * - Seluruh distribusi file .zip (Satuan & Member gabungan) menggunakan Google Drive.
+ * - Tambah 1 item di SKILL_CATALOG -> otomatis muncul di Katalog Satuan, Katalog Member,
+ *   dan terhitung otomatis di Menu Unduh Skill sesuai kategorinya.
  */
 
 export const BRAND_NAME = "Presetor.id";
@@ -14,27 +16,31 @@ export const SUPABASE_PUBLIC_CONFIG = {
 };
 
 /**
- * 4 Kategori Utama di dalam menu Gaya & Etalase Depan.
- * Untuk mengaktifkan kategori yang masih "coming_soon", cukup ubah status -> "available".
+ * 4 Kategori Utama di Katalog Satuan & Katalog Gaya Member.
+ * Untuk mengaktifkan kategori mendatang, cukup ubah status -> "available".
  */
 export const STYLE_CATEGORIES = [
   {
     id: "alight-motion",
     name: "Alight Motion",
+    bundleName: "Skill Alight Motion",
+    slashCommand: "/presetor-motion",
     status: "available",
     tierGroup: "category",
     tierLabel: "Paket Alight Motion atau All-Access",
     summary:
-      "Gaya editan keyframe tegas, overshoot elastis, transisi whip cepat, dan kamera zoom ala Alight Motion.",
+      "Gaya editan keyframe tegas, 3D photo motion, overshoot elastis, transisi whip cepat, dan kamera zoom ala Alight Motion.",
     packageSlug: "paket-alight-motion",
-    accentTone: "vermilion",
+    accentTone: "coral",
   },
   {
     id: "animasi-2d",
-    name: "Animasi 2D",
+    name: "Animasi 2",
+    bundleName: "Skill Animasi 2",
+    slashCommand: "/presetor-animasi2",
     status: "coming_soon",
     tierGroup: "category",
-    tierLabel: "Paket Animasi 2D atau All-Access",
+    tierLabel: "Paket Animasi 2 atau All-Access",
     summary:
       "Animasi karakter 2D, storytelling flat-vector, dan adegan narasi bergaya komik yang langsung dirakit AI.",
     packageSlug: "paket-animasi-2d",
@@ -43,6 +49,8 @@ export const STYLE_CATEGORIES = [
   {
     id: "motion-graphics",
     name: "Motion Graphics",
+    bundleName: "Skill Motion Graphics",
+    slashCommand: "/presetor-mograph",
     status: "coming_soon",
     tierGroup: "category",
     tierLabel: "Paket Motion Graphics atau All-Access",
@@ -54,19 +62,76 @@ export const STYLE_CATEGORIES = [
   {
     id: "bonus",
     name: "Bonus",
+    bundleName: "Skill Bonus All-Access",
+    slashCommand: "/presetor-bonus",
     status: "coming_soon",
     tierGroup: "all_access_only",
     tierLabel: "Khusus Lifetime All-Access",
     summary:
       "Koleksi skill tambahan, pack transisi ekstra, dan preset eksperimental khusus member Lifetime All-Access.",
     packageSlug: "paket-all-access",
-    accentTone: "espresso",
+    accentTone: "berry",
   },
 ];
 
 /**
- * Daftar Paket Lifetime dengan Lynk.id terpisah per paket.
- * Setiap paket menentukan kategori mana saja yang otomatis terbuka di Member Area (/vault).
+ * Menu Unduh Skill Member: 1 file .zip gabungan per kategori di Google Drive (0 Storage Supabase).
+ * Saat rilis versi baru lewat PRESETOR_BUILDER.bat, cukup perbarui version, expiresAt, & gdriveDownloadUrl
+ * (dan baris terkait di Supabase `member_bundles` untuk proteksi RLS produksi).
+ */
+export const MEMBER_BUNDLES = [
+  {
+    id: "bundle-alight-motion",
+    category: "alight-motion",
+    name: "Skill Alight Motion",
+    version: "v8.0",
+    slashCommand: "/presetor-motion",
+    expiresAt: "2027-01-31",
+    status: "available",
+    gdriveDownloadUrl: "https://drive.google.com/file/d/PLACEHOLDER-SKILL-ALIGHT-MOTION-V8/view",
+    releaseNote:
+      "Berisi seluruh gaya Alight Motion dalam 1 file .zip gabungan dengan slash command /presetor-motion dan Prompt ke-3 kustomisasi lengkap.",
+  },
+  {
+    id: "bundle-animasi-2d",
+    category: "animasi-2d",
+    name: "Skill Animasi 2",
+    version: "Segera Hadir",
+    slashCommand: "/presetor-animasi2",
+    expiresAt: "",
+    status: "coming_soon",
+    gdriveDownloadUrl: "",
+    releaseNote:
+      "Paket gabungan kategori Animasi 2 sedang disiapkan. Member All-Access otomatis bisa mengunduh di sini saat rilis.",
+  },
+  {
+    id: "bundle-motion-graphics",
+    category: "motion-graphics",
+    name: "Skill Motion Graphics",
+    version: "Segera Hadir",
+    slashCommand: "/presetor-mograph",
+    expiresAt: "",
+    status: "coming_soon",
+    gdriveDownloadUrl: "",
+    releaseNote:
+      "Paket gabungan kategori Motion Graphics sedang disiapkan. Member All-Access otomatis bisa mengunduh di sini saat rilis.",
+  },
+  {
+    id: "bundle-bonus",
+    category: "bonus",
+    name: "Skill Bonus All-Access",
+    version: "Segera Hadir",
+    slashCommand: "/presetor-bonus",
+    expiresAt: "",
+    status: "coming_soon",
+    gdriveDownloadUrl: "",
+    releaseNote:
+      "Koleksi transisi ekstra & helper eksklusif khusus pemegang paket Lifetime All-Access.",
+  },
+];
+
+/**
+ * Daftar Paket Lifetime dengan link produk Lynk.id terpisah per paket.
  */
 export const PACKAGE_CATALOG = [
   {
@@ -83,13 +148,13 @@ export const PACKAGE_CATALOG = [
     priceIdr: 35000,
     lynkProductId: "PLACEHOLDER-PAKET-ALIGHT-MOTION",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-ALIGHT-MOTION",
-    tagline: "Bayar sekali untuk semua gaya kategori Alight Motion.",
+    tagline: "1 file .zip gabungan Skill Alight Motion + update berkala seumur hidup.",
     bestFor:
-      "Pas buat kamu yang fokus bikin konten reels atau shorts bergaya editan Alight Motion tanpa butuh kategori lain.",
+      "Pas buat kamu yang fokus bikin konten Reels, TikTok, atau Shorts bergaya Alight Motion tanpa butuh kategori lain.",
     highlights: [
-      "Buka seluruh gaya Alight Motion (5 gaya aktif + rilis baru kategori ini)",
-      "Akses Member Area (/vault) via Login Google & simpan Favoritku",
-      "Alat Racik Prompt otomatis di setiap gaya yang terbuka",
+      "1 file .zip gabungan (Skill Alight Motion) via Google Drive tanpa download satu per satu",
+      "Akses slash command /presetor-motion + Prompt ke-3 kustomisasi lengkap khusus Member",
+      "Rutin dapat gaya baru di Menu Unduh Skill seumur hidup",
     ],
   },
   {
@@ -106,21 +171,21 @@ export const PACKAGE_CATALOG = [
     priceIdr: 79000,
     lynkProductId: "PLACEHOLDER-PAKET-ALL-ACCESS",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-ALL-ACCESS",
-    tagline: "Semua kategori gaya sekarang & mendatang, plus kategori Bonus eksklusif.",
+    tagline: "Semua paket .zip gabungan per kategori sekarang & mendatang, plus kategori Bonus.",
     bestFor:
-      "Pas buat kreator yang ingin langsung punya Alight Motion hari ini, otomatis dapat Animasi 2D & Motion Graphics saat rilis, plus kategori Bonus.",
+      "Pas buat kreator yang ingin langsung memakai Skill Alight Motion hari ini, otomatis dapat Skill Animasi 2 & Motion Graphics saat rilis, plus Bonus.",
     highlights: [
-      "Akses semua kategori: Alight Motion, Animasi 2D, Motion Graphics",
-      "Termasuk kategori Bonus eksklusif khusus All-Access",
-      "Bayar sekali, bebas unduh semua rilis gaya baru selamanya",
+      "Semua paket gabungan: Skill Alight Motion, Skill Animasi 2, & Skill Motion Graphics",
+      "Eksklusif mencakup kategori Bonus + Prompt ke-3 custom lengkap di setiap gaya",
+      "Bayar sekali, bebas unduh versi terbaru via Google Drive di Menu Unduh Skill selamanya",
     ],
   },
   {
     id: "99999999-9999-4999-8999-999999999902",
     slug: "paket-animasi-2d",
     code: "PKT-2D",
-    name: "Paket Animasi 2D",
-    shortName: "Animasi 2D",
+    name: "Paket Animasi 2",
+    shortName: "Animasi 2",
     purchaseType: "category_lifetime",
     status: "coming_soon",
     unlocksCategories: ["animasi-2d"],
@@ -129,11 +194,11 @@ export const PACKAGE_CATALOG = [
     priceIdr: 35000,
     lynkProductId: "PLACEHOLDER-PAKET-ANIMASI-2D",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-ANIMASI-2D",
-    tagline: "Khusus seluruh gaya kategori Animasi 2D (segera hadir).",
+    tagline: "Khusus paket gabungan Skill Animasi 2 (segera hadir).",
     bestFor: "Sedang dalam tahap produksi. Pembeli All-Access otomatis menerimanya saat rilis.",
     highlights: [
-      "Seluruh koleksi gaya Animasi 2D saat rilis",
-      "Akses Member Area (/vault) seumur hidup",
+      "1 file .zip gabungan Skill Animasi 2 saat rilis",
+      "Akses Member Area (/vault) via Login Google seumur hidup",
     ],
   },
   {
@@ -150,16 +215,15 @@ export const PACKAGE_CATALOG = [
     priceIdr: 35000,
     lynkProductId: "PLACEHOLDER-PAKET-MOTION-GRAPHICS",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-PAKET-MOTION-GRAPHICS",
-    tagline: "Khusus seluruh gaya kategori Motion Graphics (segera hadir).",
+    tagline: "Khusus paket gabungan Skill Motion Graphics (segera hadir).",
     bestFor: "Sedang dalam tahap produksi. Pembeli All-Access otomatis menerimanya saat rilis.",
     highlights: [
-      "Seluruh koleksi gaya Motion Graphics saat rilis",
-      "Akses Member Area (/vault) seumur hidup",
+      "1 file .zip gabungan Skill Motion Graphics saat rilis",
+      "Akses Member Area (/vault) via Login Google seumur hidup",
     ],
   },
 ];
 
-// Alias cepat untuk kode lama & konfigurasi utama
 export const LYNK_CONFIG = {
   alightMotionPackage: PACKAGE_CATALOG[0],
   allAccessPackage: PACKAGE_CATALOG[1],
@@ -170,256 +234,293 @@ export const LYNK_CONFIG = {
 };
 
 /**
- * Katalog Gaya Lengkap (5 gaya Alight Motion siap beli/unduh + pratinjau kategori Segera Hadir).
+ * Katalog Skill Sumber Tunggal (Otomatis sinkron ke Katalog Satuan & Katalog Member).
+ * Format tambah item baru: cukup isi title, category, styleSlug, inputType, version,
+ * previewVideoUrl, lynkCheckoutUrl, & prompts (opsional; otomatis dibangkitkan bila kosong).
  */
 export const SKILL_CATALOG = [
   {
-    id: "11111111-1111-4111-8111-111111111101",
+    id: "11111111-1111-4111-8111-111111111106",
     code: "AM-01",
-    slug: "am-01-arsip-kinetic",
+    slug: "am-01-mario-motion-3d",
+    styleSlug: "mario",
+    category: "alight-motion",
+    status: "available",
+    title: "Mario Motion 3D",
+    inputType: "Foto Saja",
+    version: "v8.0",
+    summary: "Ubah koleksi foto jadi animasi 3D motion graphics dinamis dengan kamera orbit dan transisi tegas.",
+    duration: "00:18",
+    originalPriceIdr: 18000,
+    priceIdr: 12000,
+    zipFilename: "mario-motion-3d-satuan-v8-0-presetor.zip",
+    zipSizeKb: 440,
+    lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-MARIO",
+    previewVideoUrl: "",
+    featuredInHero: true,
+    artwork: "mario",
+    heroLabel: "3D Photo Motion",
+    prompts: {
+      direct: "Pakai skill Mario Motion 3D ini, ganti pakai foto-foto ini ya.",
+      askFirst: "Pakai skill Mario Motion 3D ini ya.",
+      memberCustom:
+        '/presetor-motion gaya mario: pakai foto-foto ini, ubah teks akhir jadi "[teks kamu]", warna aksen jadi "[warna]", dan kecepatan [0.72x / 1.0x].',
+    },
+    changelog: "v8.0: Rilis terbaru Mario Motion 3D dengan kamera 3D lebih halus.",
+  },
+  {
+    id: "11111111-1111-4111-8111-111111111101",
+    code: "AM-02",
+    slug: "am-02-arsip-kinetic",
+    styleSlug: "arsip",
     category: "alight-motion",
     status: "available",
     title: "Arsip Kinetic",
-    summary: "Tipografi kinetik tegas ala editan AM dengan overshoot halus dan cut ritmis.",
+    inputType: "Foto Saja",
+    version: "v8.0",
+    summary: "Tipografi kinetik tegas ala editan AM dengan overshoot halus dan cut ritmis dari foto kamu.",
     duration: "00:18",
     originalPriceIdr: 15000,
     priceIdr: 10000,
-    zipFilename: "am-01-arsip-kinetic.zip",
+    zipFilename: "arsip-kinetic-satuan-v8-0-presetor.zip",
     zipSizeKb: 420,
-    version: "v1.0",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-01",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "arsip",
     heroLabel: "Tipografi Arsip",
-    promptBase:
-      "Gunakan skill am-01-arsip-kinetic.zip untuk membuat video motion bergaya Alight Motion dengan tipografi kinetik tegas, overshoot keyframe bersih, dan sinkron ketukan rapi.",
-    changelog: "v1.0: Rilis perdana preset keyframe Arsip Kinetic.",
+    changelog: "v8.0: Pembaruan keyframe Arsip Kinetic dan engine render cepat.",
   },
   {
     id: "11111111-1111-4111-8111-111111111102",
-    code: "AM-02",
-    slug: "am-02-blueprint-zoom",
+    code: "AM-03",
+    slug: "am-03-blueprint-zoom",
+    styleSlug: "blueprint",
     category: "alight-motion",
     status: "available",
     title: "Blueprint Zoom",
+    inputType: "Foto Saja",
+    version: "v8.0",
     summary: "Transisi zoom kamera mulus dengan garis teknis blueprint dan gerak elastis.",
     duration: "00:22",
     originalPriceIdr: 22000,
     priceIdr: 15000,
-    zipFilename: "am-02-blueprint-zoom.zip",
+    zipFilename: "blueprint-zoom-satuan-v8-0-presetor.zip",
     zipSizeKb: 510,
-    version: "v1.0",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-02",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "blueprint",
     heroLabel: "Kamera Blueprint",
-    promptBase:
-      "Gunakan skill am-02-blueprint-zoom.zip untuk membuat video motion bergaya Alight Motion dengan kamera zoom elastis, kurva graph halus, dan sorotan garis blueprint presisi.",
-    changelog: "v1.0: Rilis perdana Blueprint Zoom dengan kurva graph responsif.",
+    changelog: "v8.0: Kurva graph zoom responsif di resolusi 9:16.",
   },
   {
     id: "11111111-1111-4111-8111-111111111103",
-    code: "AM-03",
-    slug: "am-03-sketsa-whip-cut",
+    code: "AM-04",
+    slug: "am-04-sketsa-whip-cut",
+    styleSlug: "sketsa",
     category: "alight-motion",
     status: "available",
     title: "Sketsa Whip Cut",
-    summary: "Patahan whip-pan cepat ala AM lengkap dengan motion blur arah dan framing rapat.",
+    inputType: "Foto + IG",
+    version: "v8.0",
+    summary: "Patahan whip-pan cepat ala AM lengkap dengan motion blur arah dan tag username Instagram.",
     duration: "00:15",
     originalPriceIdr: 12000,
     priceIdr: 8000,
-    zipFilename: "am-03-sketsa-whip-cut.zip",
+    zipFilename: "sketsa-whip-cut-satuan-v8-0-presetor.zip",
     zipSizeKb: 380,
-    version: "v1.0",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-03",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "sketsa",
-    heroLabel: "Whip Cut Cepat",
-    promptBase:
-      "Gunakan skill am-03-sketsa-whip-cut.zip untuk membuat video motion bergaya Alight Motion dengan transisi whip-pan cepat, directional blur terukur, dan pergantian adegan tajam.",
-    changelog: "v1.0: Rilis perdana Sketsa Whip Cut.",
+    heroLabel: "Whip Cut + IG",
+    changelog: "v8.0: Tambahan slot username IG otomatis pada adegan penutup.",
   },
   {
     id: "11111111-1111-4111-8111-111111111104",
-    code: "AM-04",
-    slug: "am-04-geometrik-60",
+    code: "AM-05",
+    slug: "am-05-geometrik-60",
+    styleSlug: "geometrik",
     category: "alight-motion",
     status: "available",
     title: "Geometrik 60",
+    inputType: "Foto Saja",
+    version: "v8.0",
     summary: "Bentuk geometris 60fps dengan sinkronisasi ketukan dan rotasi keyframe presisi.",
     duration: "00:20",
     originalPriceIdr: 18000,
     priceIdr: 12000,
-    zipFilename: "am-04-geometrik-60.zip",
+    zipFilename: "geometrik-60-satuan-v8-0-presetor.zip",
     zipSizeKb: 465,
-    version: "v1.0",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-04",
     previewVideoUrl: "",
-    featuredInHero: true,
+    featuredInHero: false,
     artwork: "geometrik",
     heroLabel: "Poster Geometrik",
-    promptBase:
-      "Gunakan skill am-04-geometrik-60.zip untuk membuat video motion 60fps bergaya Alight Motion berbasis bentuk geometris tajam, rotasi bertahap, dan ritme konsisten.",
-    changelog: "v1.0: Rilis perdana Geometrik 60.",
+    changelog: "v8.0: Optimasi transisi 60fps Geometrik 60.",
   },
   {
     id: "11111111-1111-4111-8111-111111111105",
-    code: "AM-05",
-    slug: "am-05-editorial-slide",
+    code: "AM-06",
+    slug: "am-06-editorial-slide",
+    styleSlug: "editorial",
     category: "alight-motion",
     status: "available",
     title: "Editorial Slide",
-    summary: "Gerakan kartu editorial bertumpuk dengan easing halus untuk konten reels modern.",
+    inputType: "Foto + IG",
+    version: "v8.0",
+    summary: "Gerakan kartu editorial bertumpuk dengan easing halus serta kredit akun Instagram di akhir.",
     duration: "00:24",
     originalPriceIdr: 22000,
     priceIdr: 15000,
-    zipFilename: "am-05-editorial-slide.zip",
+    zipFilename: "editorial-slide-satuan-v8-0-presetor.zip",
     zipSizeKb: 490,
-    version: "v1.0",
     lynkCheckoutUrl: "https://lynk.id/presetorid/PLACEHOLDER-SATUAN-05",
     previewVideoUrl: "",
     featuredInHero: true,
     artwork: "editorial",
-    heroLabel: "Kartu Editorial",
-    promptBase:
-      "Gunakan skill am-05-editorial-slide.zip untuk membuat video motion bergaya Alight Motion dengan tumpukan kartu editorial, transisi geser halus, dan hierarki teks jelas.",
-    changelog: "v1.0: Rilis perdana Editorial Slide.",
+    heroLabel: "Editorial + IG",
+    changelog: "v8.0: Dukungan tag username IG & transisi tumpuk terbaru.",
   },
 
-  // Kategori Segera Hadir (Jujur berlabel Segera Hadir, siap diaktifkan saat skill dirilis)
+  // Kategori Segera Hadir (Jujur berlabel Segera Hadir)
   {
     id: "22222222-2222-4222-8222-222222222201",
     code: "2D-01",
     slug: "2d-01-kronik-flat-paper",
+    styleSlug: "kronik",
     category: "animasi-2d",
     status: "coming_soon",
     title: "Kronik Flat Paper",
+    inputType: "Foto Saja",
+    version: "Segera Hadir",
     summary: "Animasi cerita 2D bergaya potongan kertas vektor dengan kamera geser mulus.",
     duration: "Segera",
     originalPriceIdr: 0,
     priceIdr: 0,
     zipFilename: "",
     zipSizeKb: 0,
-    version: "Segera Hadir",
     lynkCheckoutUrl: "",
     previewVideoUrl: "",
     featuredInHero: false,
     artwork: "coming-2d-a",
-    heroLabel: "Animasi 2D",
-    promptBase: "",
-    changelog: "Sedang disiapkan untuk rilis kategori Animasi 2D.",
+    heroLabel: "Animasi 2",
+    changelog: "Sedang disiapkan untuk paket Skill Animasi 2.",
   },
   {
     id: "22222222-2222-4222-8222-222222222202",
     code: "2D-02",
     slug: "2d-02-karakter-dialog",
+    styleSlug: "dialog",
     category: "animasi-2d",
     status: "coming_soon",
     title: "Karakter Dialog",
+    inputType: "Foto + IG",
+    version: "Segera Hadir",
     summary: "Adegan percakapan karakter 2D ekspresif lengkap dengan transisi panel komik.",
     duration: "Segera",
     originalPriceIdr: 0,
     priceIdr: 0,
     zipFilename: "",
     zipSizeKb: 0,
-    version: "Segera Hadir",
     lynkCheckoutUrl: "",
     previewVideoUrl: "",
     featuredInHero: false,
     artwork: "coming-2d-b",
-    heroLabel: "Animasi 2D",
-    promptBase: "",
-    changelog: "Sedang disiapkan untuk rilis kategori Animasi 2D.",
+    heroLabel: "Animasi 2",
+    changelog: "Sedang disiapkan untuk paket Skill Animasi 2.",
   },
   {
     id: "33333333-3333-4333-8333-333333333301",
     code: "MG-01",
     slug: "mg-01-explainer-angka",
+    styleSlug: "angka",
     category: "motion-graphics",
     status: "coming_soon",
     title: "Explainer Angka",
+    inputType: "Foto Saja",
+    version: "Segera Hadir",
     summary: "Infografis statistik bergerak dan bagan perbandingan bersih untuk video edukasi.",
     duration: "Segera",
     originalPriceIdr: 0,
     priceIdr: 0,
     zipFilename: "",
     zipSizeKb: 0,
-    version: "Segera Hadir",
     lynkCheckoutUrl: "",
     previewVideoUrl: "",
     featuredInHero: false,
     artwork: "coming-mg-a",
     heroLabel: "Motion Graphics",
-    promptBase: "",
-    changelog: "Sedang disiapkan untuk rilis kategori Motion Graphics.",
+    changelog: "Sedang disiapkan untuk paket Skill Motion Graphics.",
   },
   {
     id: "33333333-3333-4333-8333-333333333302",
     code: "MG-02",
     slug: "mg-02-kartu-fakta",
+    styleSlug: "fakta",
     category: "motion-graphics",
     status: "coming_soon",
     title: "Kartu Fakta",
+    inputType: "Foto + IG",
+    version: "Segera Hadir",
     summary: "Tampilan kartu fakta bergaya dokumenter singkat dengan highlight teks dinamis.",
     duration: "Segera",
     originalPriceIdr: 0,
     priceIdr: 0,
     zipFilename: "",
     zipSizeKb: 0,
-    version: "Segera Hadir",
     lynkCheckoutUrl: "",
     previewVideoUrl: "",
     featuredInHero: false,
     artwork: "coming-mg-b",
     heroLabel: "Motion Graphics",
-    promptBase: "",
-    changelog: "Sedang disiapkan untuk rilis kategori Motion Graphics.",
+    changelog: "Sedang disiapkan untuk paket Skill Motion Graphics.",
   },
   {
     id: "44444444-4444-4444-8444-444444444401",
     code: "BN-01",
     slug: "bn-01-transisi-ekstra",
+    styleSlug: "transisi-ekstra",
     category: "bonus",
     status: "coming_soon",
     title: "Pack Transisi Ekstra",
+    inputType: "Foto Saja",
+    version: "Segera Hadir",
     summary: "Kumpulan transisi cepat lintas gaya khusus pemegang paket Lifetime All-Access.",
     duration: "Segera",
     originalPriceIdr: 0,
     priceIdr: 0,
     zipFilename: "",
     zipSizeKb: 0,
-    version: "Segera Hadir",
     lynkCheckoutUrl: "",
     previewVideoUrl: "",
     featuredInHero: false,
     artwork: "coming-bonus-a",
     heroLabel: "Bonus",
-    promptBase: "",
     changelog: "Eksklusif untuk pemegang Lifetime All-Access.",
   },
   {
     id: "44444444-4444-4444-8444-444444444402",
     code: "BN-02",
     slug: "bn-02-beat-sync-helper",
+    styleSlug: "beat-sync",
     category: "bonus",
     status: "coming_soon",
     title: "Beat Sync Helper",
+    inputType: "Foto Saja",
+    version: "Segera Hadir",
     summary: "Utilitas sinkronisasi ketukan audio agar potongan klip lebih pas dengan musik.",
     duration: "Segera",
     originalPriceIdr: 0,
     priceIdr: 0,
     zipFilename: "",
     zipSizeKb: 0,
-    version: "Segera Hadir",
     lynkCheckoutUrl: "",
     previewVideoUrl: "",
     featuredInHero: false,
     artwork: "coming-bonus-b",
     heroLabel: "Bonus",
-    promptBase: "",
     changelog: "Eksklusif untuk pemegang Lifetime All-Access.",
   },
 ];
@@ -428,8 +529,16 @@ export function getCategoryById(categoryId) {
   return STYLE_CATEGORIES.find((c) => c.id === categoryId) || STYLE_CATEGORIES[0];
 }
 
+export function getBundleByCategory(categoryId) {
+  return MEMBER_BUNDLES.find((b) => b.category === categoryId) || MEMBER_BUNDLES[0];
+}
+
 export function getPackageBySlug(slug) {
   return PACKAGE_CATALOG.find((p) => p.slug === slug) || PACKAGE_CATALOG[1];
+}
+
+export function getActiveSkillsByCategory(categoryId) {
+  return SKILL_CATALOG.filter((s) => s.category === categoryId && s.status === "available");
 }
 
 export function formatIdr(amount) {

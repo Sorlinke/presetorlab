@@ -1,5 +1,7 @@
 /**
- * PresetorLab v3.0: Lightweight Supabase Auth & Per-Category RLS Client (Zero Secrets)
+ * Presetor.id: Lightweight Supabase Google Auth & Per-Category Entitlements Client
+ * ZERO Supabase Storage: Supabase hanya dipakai untuk akun Google & cek hak akses paket Member.
+ * File .zip gabungan Member diunduh langsung dari Google Drive via /api/download.
  */
 
 import { SUPABASE_PUBLIC_CONFIG } from "./config.js";
@@ -92,9 +94,6 @@ export async function fetchVerifiedUser(accessToken) {
   return res.json();
 }
 
-/**
- * Menghitung kategori apa saja yang terbuka dari daftar entitlement aktif user.
- */
 export function resolveUnlockedCategories(entitlements) {
   const unlocked = new Set();
   let hasAllAccess = false;
@@ -120,8 +119,7 @@ export function resolveUnlockedCategories(entitlements) {
 }
 
 /**
- * Query Supabase PostgREST di bawah RLS memakai JWT user.
- * Untuk non-member, RLS pada `skill_assets` & `entitlements` mengembalikan 0 baris.
+ * Mengambil entitlements aktif milik user + metadata bundle Google Drive (via RLS).
  */
 export async function fetchMemberEntitlement(accessToken) {
   if (!isSupabaseConfigured() || !accessToken) {
@@ -131,7 +129,7 @@ export async function fetchMemberEntitlement(accessToken) {
       unlockedCategories: new Set(),
       activePackages: [],
       entitlements: [],
-      assets: [],
+      bundles: [],
     };
   }
 
@@ -141,30 +139,30 @@ export async function fetchMemberEntitlement(accessToken) {
     Accept: "application/json",
   };
 
-  const [entRes, assetsRes] = await Promise.all([
+  const [entRes, bundlesRes] = await Promise.all([
     fetch(
       `${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/entitlements?status=eq.active&select=id,pack_id,status,granted_at,skill_packs(slug,title,purchase_type,unlocks_categories)`,
       { headers }
     ),
     fetch(
-      `${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/skill_assets?select=id,pack_id,zip_filename,zip_size_kb,install_guide_md,changelog`,
+      `${SUPABASE_PUBLIC_CONFIG.url}/rest/v1/member_bundles?select=category_slug,bundle_name,version,slash_command,expires_at,is_published`,
       { headers }
-    ),
+    ).catch(() => ({ ok: false })),
   ]);
 
-  if (!entRes.ok || !assetsRes.ok) {
+  if (!entRes.ok) {
     return {
       isMember: false,
       hasAllAccess: false,
       unlockedCategories: new Set(),
       activePackages: [],
       entitlements: [],
-      assets: [],
+      bundles: [],
     };
   }
 
   const entitlements = await entRes.json();
-  const assets = await assetsRes.json();
+  const bundles = bundlesRes && bundlesRes.ok ? await bundlesRes.json() : [];
   const resolved = resolveUnlockedCategories(entitlements);
 
   return {
@@ -173,23 +171,27 @@ export async function fetchMemberEntitlement(accessToken) {
     unlockedCategories: resolved.unlockedCategories,
     activePackages: resolved.activePackages,
     entitlements: Array.isArray(entitlements) ? entitlements : [],
-    assets: Array.isArray(assets) ? assets : [],
+    bundles: Array.isArray(bundles) ? bundles : [],
   };
 }
 
-export async function requestSignedZipDownload(packId, accessToken) {
+/**
+ * Meminta link unduhan Google Drive paket gabungan kategori dari backend /api/download
+ * (0 Storage Supabase; backend memverifikasi JWT & hak akses kategori terlebih dahulu).
+ */
+export async function requestBundleDriveDownload(categorySlug, accessToken) {
   const res = await fetch("/api/download", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     },
-    body: JSON.stringify({ pack_id: packId }),
+    body: JSON.stringify({ category_slug: categorySlug }),
   });
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data?.error || "Gagal membuat tautan unduh.");
+    const err = new Error(data?.error || "Gagal mengambil tautan unduh Google Drive.");
     err.status = res.status;
     throw err;
   }

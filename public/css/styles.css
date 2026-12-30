@@ -521,6 +521,53 @@ button:disabled,
   color: var(--text-secondary);
 }
 
+/* Compact 2-Choice Access Comparison in Hero (Satuan vs Member All-in-One) */
+.access-compare-2 {
+  margin: var(--space-6) auto 0;
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  text-align: left;
+}
+
+.access-pill-card {
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 4px;
+}
+
+.access-pill-card--member {
+  background: var(--bg-berry-grad);
+  border-color: var(--border-berry);
+  color: var(--text-on-berry);
+}
+
+.access-pill-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-headline);
+}
+
+.access-pill-card--member .access-pill-title {
+  color: #ffffff;
+}
+
+.access-pill-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-body);
+}
+
+.access-pill-card--member .access-pill-desc {
+  color: var(--text-on-berry-muted);
+}
+
 /* 5-Card Interactive Fanned Showcase Deck */
 .hero-deck-wrap {
   margin-top: var(--space-8);
@@ -759,6 +806,45 @@ button:disabled,
   background-color: rgba(35, 13, 21, 0.86);
   color: #fcedd8;
   white-space: nowrap;
+}
+
+/* Artwork 0: Mario Motion 3D (Coral Wave 3D Photo Depth Card) */
+.art-mario {
+  background: linear-gradient(155deg, #2b0f1b 0%, #7f102c 52%, #e23c64 100%);
+}
+.art-mario-cube {
+  width: 100%;
+  padding: 14px 10px;
+  border-radius: 12px;
+  background: rgba(35, 13, 21, 0.84);
+  border: 2px solid #ffd464;
+  text-align: center;
+  transform: perspective(260px) rotateY(-8deg) rotateX(4deg);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.36);
+}
+.art-mario-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #ffd464;
+  color: #230d15;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.art-mario-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+.art-mario-bar {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: #fcedd8;
 }
 
 /* Artwork 1: Arsip Kinetic */
@@ -1361,6 +1447,194 @@ button:disabled,
   flex: 1;
 }
 
+.skill-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Preview Prompt 1 & 2 langsung di Kartu Satuan (tampil sebelum beli) */
+.satuan-prompt-box {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 8px;
+}
+
+.prompt-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prompt-mini-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.prompt-mini-tab {
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-control);
+  background-image: none;
+  background-color: var(--bg-card);
+  color: var(--text-headline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.prompt-mini-tab.is-active,
+.prompt-mini-tab[aria-selected="true"] {
+  background-color: var(--accent-primary);
+  background-image: var(--bg-cta-grad);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.prompt-copy-mini {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-card);
+  color: var(--text-headline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.prompt-copy-mini:hover {
+  border-color: var(--accent-primary);
+}
+
+.prompt-mini-text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-headline);
+  word-break: break-word;
+}
+
+/* Member Slash Command Chip & Bundle Download Cards (/vault) */
+.slash-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary-text);
+  word-break: break-all;
+}
+
+.bundle-download-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.bundle-card {
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.bundle-card.is-highlighted {
+  border: 2px solid var(--accent-primary);
+}
+
+.bundle-card--berry {
+  background: var(--bg-berry-grad);
+  border-color: var(--border-berry);
+  color: var(--text-on-berry);
+}
+
+.bundle-card--berry .bundle-title,
+.bundle-card--berry .bundle-meta-value {
+  color: #ffffff;
+}
+
+.bundle-card--berry .bundle-desc,
+.bundle-card--berry .bundle-meta-label {
+  color: var(--text-on-berry-muted);
+}
+
+.bundle-title {
+  margin: 8px 0 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-headline);
+}
+
+.bundle-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-body);
+}
+
+.bundle-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.bundle-card--berry .bundle-meta-grid {
+  background-color: rgba(35, 13, 21, 0.45);
+  border-color: var(--border-berry);
+}
+
+.bundle-meta-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.bundle-meta-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-headline);
+  word-break: break-word;
+}
+
+.bundle-styles-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.member-custom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .empty-state-box {
   grid-column: 1 / -1;
   padding: var(--space-10);
@@ -1835,16 +2109,19 @@ button:disabled,
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-control);
+  background-image: none;
   background-color: var(--bg-card);
-  color: var(--text-body);
+  color: var(--text-headline);
   font-size: 12px;
   font-weight: 600;
   transition: all var(--dur-fast) var(--ease-snappy);
 }
 
 .choice-chip.is-active,
+.choice-chip[aria-selected="true"],
 .choice-chip[aria-pressed="true"] {
-  background: var(--bg-cta-grad);
+  background-color: var(--accent-primary);
+  background-image: var(--bg-cta-grad);
   border-color: transparent;
   color: #ffffff;
 }
@@ -1866,7 +2143,7 @@ button:disabled,
 }
 
 /* ==========================================================================
-   Member Area (/vault) — Presetor.id Coral Wave Shell
+   Member Area (/vault): Presetor.id Coral Wave Shell
    ========================================================================== */
 .vault-layout {
   min-height: 100vh;
@@ -2165,7 +2442,9 @@ button:disabled,
   }
   .cat-stage-head,
   .package-cards-2,
-  .about-faq-grid {
+  .about-faq-grid,
+  .bundle-download-grid,
+  .access-compare-2 {
     grid-template-columns: 1fr;
   }
   .vault-layout {
@@ -2179,7 +2458,7 @@ button:disabled,
   }
   .vault-nav {
     margin-top: var(--space-4);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .vault-nav-group-label {
     grid-column: 1 / -1;
@@ -2253,12 +2532,19 @@ button:disabled,
   .catalog-grid,
   .timeline-4,
   .vault-grid,
-  .racik-row-2 {
+  .racik-row-2,
+  .member-custom-grid,
+  .bundle-meta-grid {
     grid-template-columns: 1fr;
+  }
+  .vault-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .btn-sm,
   .choice-chip,
-  .deck-pill {
+  .deck-pill,
+  .prompt-mini-tab,
+  .prompt-copy-mini {
     min-height: 44px;
   }
   .btn-full,
