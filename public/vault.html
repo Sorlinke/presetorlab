@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Member Area: Presetor.id</title>
+  <title>Presetor.id</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="/js/theme-init.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
@@ -15,7 +16,7 @@
   <a href="#vault-main-content" class="skip-link">Langsung ke konten utama</a>
 
   <div class="vault-layout">
-    <!-- Sidebar Kiri -->
+    <!-- Sidebar Kiri (Sticky di Desktop) -->
     <aside class="vault-sidebar">
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -61,7 +62,7 @@
       </div>
 
       <div class="vault-account-box">
-        <span class="badge-neutral" id="sidebar-member-badge">MEMERIKSA SESI...</span>
+        <div class="vault-status-line vault-status-line--muted" id="sidebar-member-status">Memeriksa sesi...</div>
         <div class="vault-package-summary" id="sidebar-package-summary">Memuat paket aktif...</div>
         <div class="vault-email" id="sidebar-user-email">Memuat akun...</div>
         <button type="button" class="btn btn-outline btn-sm btn-full" id="vault-logout-btn" hidden>Keluar Akun</button>
@@ -77,12 +78,11 @@
         <div class="skeleton-bar" style="width:62%;margin-bottom:0;"></div>
       </section>
 
-      <!-- State 2: Belum Login (Google OAuth via Supabase Auth, 0 Storage) -->
+      <!-- State 2: Belum Login -->
       <section id="vault-state-unauth" class="state-card" hidden>
-        <span class="badge-coral" style="margin-bottom:12px;">MEMBER AREA PRESETOR.ID</span>
         <h1 class="section-h2" style="font-size:30px;">Masuk ke Member Area</h1>
         <p class="section-lead" style="margin-bottom:20px;">
-          Gunakan akun Google dengan Gmail yang sama seperti saat checkout paket di Lynk.id untuk membuka Katalog Gaya Member dan link Google Drive di Menu Unduh Skill.
+          Gunakan akun Google dengan Gmail yang sama seperti saat checkout paket di Lynk.id untuk membuka Katalog Gaya dan Menu Unduh Skill.
         </p>
         <button type="button" class="btn btn-google btn-lg" id="vault-login-btn">
           <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -99,52 +99,56 @@
       <section id="vault-state-locked" class="state-card" hidden>
         <h1 class="section-h2" style="font-size:30px;">Akses Member Terkunci</h1>
         <p class="section-lead" style="margin-bottom:20px;">
-          Email ini belum terdaftar memiliki paket Lifetime. Pilih paket kategori atau ambil All-Access untuk membuka semua paket gabungan Google Drive plus Bonus.
+          Email ini belum terdaftar memiliki paket Lifetime. Pilih paket kategori atau ambil All-Access untuk membuka akses beserta update terus tanpa biaya tambahan.
         </p>
         <div class="chip-row" style="gap:10px;">
-          <button type="button" class="btn btn-primary" data-vault-buy-package="paket-all-access">Ambil All-Access Rp45.000</button>
-          <button type="button" class="btn btn-ink" data-vault-buy-package="paket-alight-motion">Alight Motion Rp35.000</button>
+          <button type="button" class="btn btn-primary" data-vault-buy-package="paket-all-access">Ambil All-Access Rp56.750</button>
+          <button type="button" class="btn btn-ink" data-vault-buy-package="paket-alight-motion">Alight Motion Rp39.400</button>
+          <button type="button" class="btn btn-ink" data-vault-buy-package="paket-video-editor">Video Editor Rp12.000</button>
           <a href="/#katalog" class="btn btn-outline">Beli Satuan</a>
         </div>
       </section>
 
       <!-- State 4: Error State (HTTP 403) -->
       <section id="vault-state-error403" class="state-card" hidden>
-        <span class="badge-danger" style="margin-bottom:12px;">AKSES TIDAK TERSEDIA</span>
         <h1 class="section-h2" style="font-size:30px;">Kategori Belum Tercakup di Paketmu</h1>
         <p class="section-lead" id="vault-error403-msg" style="margin-bottom:20px;">
           Pastikan paket aktifmu mencakup kategori paket unduhan ini atau upgrade ke Lifetime All-Access.
         </p>
         <div class="chip-row" style="gap:10px;">
           <button type="button" class="btn btn-ink" id="vault-retry-download">Kembali ke Member Area</button>
-          <button type="button" class="btn btn-primary" data-vault-buy-package="paket-all-access">Upgrade All-Access Rp45.000</button>
+          <button type="button" class="btn btn-primary" data-vault-buy-package="paket-all-access">Upgrade All-Access Rp56.750</button>
         </div>
       </section>
 
       <!-- State 5: Unlocked Member Workspace -->
       <div id="vault-state-unlocked" hidden>
-        <!-- View 1: Katalog Gaya Member -->
+        <!-- View 1: Katalog Gaya (Tanpa kata "Member" & tanpa pill jumlah gaya) -->
         <section id="vault-gaya-section">
           <div class="vault-top-bar">
             <div>
-              <span class="badge-teal" id="vault-skill-count" style="margin-bottom:10px;">6 GAYA TERBUKA</span>
-              <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Katalog Gaya Member</h1>
+              <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Katalog Gaya</h1>
               <p class="section-lead" id="vault-category-desc" style="font-size:15px;">
-                Salin Prompt 1, 2, atau 3 Custom di sebelah video, lalu unduh paket kategorimu di Menu Unduh Skill.
+                Klik kartu video untuk melihat preview lengkap dan salin Prompt 1, 2, atau 3 Custom.
               </p>
             </div>
 
             <div class="search-field">
               <label for="vault-search" class="field-label">CARI GAYA DI KATEGORI INI</label>
-              <input type="search" id="vault-search" class="text-input" placeholder="Cari Isih Tak Kangeni, Foto Kita Blur, Mario...">
+              <input type="search" id="vault-search" class="text-input" placeholder="Cari Mario 3D, Blank Space, Kinetik Video...">
             </div>
           </div>
 
-          <div class="vault-category-tabs" role="tablist" aria-label="Kategori Gaya Member" style="margin-bottom:20px;">
+          <div class="vault-category-tabs" role="tablist" aria-label="Kategori Gaya" style="margin-bottom:20px;">
             <button type="button" class="vault-tab-btn is-active" id="vault-tab-alight-motion" data-vault-tab="alight-motion" role="tab" aria-selected="true">
               <span>Alight Motion</span>
-              <span class="mono" id="vault-count-alight-motion">6</span>
+              <span class="mono" id="vault-count-alight-motion">9</span>
               <span class="vault-tab-lock" id="vault-lock-alight-motion" hidden>Terkunci</span>
+            </button>
+            <button type="button" class="vault-tab-btn" id="vault-tab-video-editor" data-vault-tab="video-editor" role="tab" aria-selected="false">
+              <span>Video Editor</span>
+              <span class="mono" id="vault-count-video-editor">1</span>
+              <span class="vault-tab-lock" id="vault-lock-video-editor" hidden>Terkunci</span>
             </button>
             <button type="button" class="vault-tab-btn" id="vault-tab-animasi-2d" data-vault-tab="animasi-2d" role="tab" aria-selected="false">
               <span>Animasi 2D</span>
@@ -173,11 +177,10 @@
           <!-- Smart Category Unlock / Upgrade Banner -->
           <div class="vault-upgrade-banner" id="vault-upgrade-banner" hidden>
             <div>
-              <div class="mono banner-kicker" id="vault-banner-kicker" style="font-size:11px;font-weight:700;margin-bottom:4px;"></div>
               <h2 class="banner-title" id="vault-banner-title"></h2>
               <p class="banner-desc" id="vault-banner-desc"></p>
             </div>
-            <button type="button" class="btn btn-sun btn-pill btn-sm" id="vault-banner-cta" hidden>Upgrade All-Access Rp45.000</button>
+            <button type="button" class="btn btn-sun btn-pill btn-sm" id="vault-banner-cta" hidden>Upgrade All-Access Rp56.750</button>
           </div>
 
           <div class="vault-grid" id="vault-style-grid"></div>
@@ -186,14 +189,13 @@
           </div>
         </section>
 
-        <!-- View 2: Menu Unduh Skill (Khusus Member: 1 Paket Gabungan per Kategori via Google Drive) -->
+        <!-- View 2: Menu Unduh Skill -->
         <section id="vault-download-section" hidden>
           <div class="vault-top-bar" style="margin-bottom:24px;">
             <div>
-              <span class="badge-teal" style="margin-bottom:10px;">UNDUH VIA GOOGLE DRIVE • 0 STORAGE SUPABASE</span>
               <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Menu Unduh Skill</h1>
               <p class="section-lead" style="font-size:15px;">
-                Setiap kategori dikemas dalam 1 paket Google Drive. Saat ada update baru, cukup unduh versi terbaru di sini.
+                Unduh file skill sesuai kategori aktifmu. Saat ada pembaruan versi, cukup unduh ulang di sini tanpa biaya tambahan.
               </p>
             </div>
           </div>
@@ -205,10 +207,9 @@
         <section id="vault-guide-section" hidden>
           <div class="vault-top-bar" style="margin-bottom:24px;">
             <div>
-              <span class="badge-coral" style="margin-bottom:10px;">4 LANGKAH MUDAH</span>
               <h1 class="section-h2" style="font-size:clamp(26px,3.2vw,36px);margin-bottom:6px;">Panduan Pakai Skill</h1>
               <p class="section-lead" style="font-size:15px;">
-                Unduh 1 paket gabungan dari Google Drive lewat Menu Unduh Skill, kirim ke AI pilihanmu, lalu pakai slash command dan 3 pilihan prompt Member.
+                Unduh paket skill di Menu Unduh Skill, kirim ke AI pilihanmu, lalu pakai slash command dan 3 pilihan prompt.
               </p>
             </div>
           </div>
@@ -219,7 +220,7 @@
               <div class="timeline-card">
                 <h2 class="guide-step-title">Unduh skill</h2>
                 <p class="guide-step-desc">
-                  Buka <strong>Menu Unduh Skill</strong>, lalu klik tombol unduh Google Drive pada paket gabungan kategorimu (misalnya <strong>Skill Alight Motion v8.0</strong>).
+                  Buka <strong>Menu Unduh Skill</strong>, lalu klik tombol unduh pada paket kategorimu (misalnya <strong>Skill Alight Motion v2.2</strong>).
                 </p>
               </div>
             </article>
@@ -229,7 +230,7 @@
               <div class="timeline-card">
                 <h2 class="guide-step-title">Kirim skill ke AI kalian</h2>
                 <p class="guide-step-desc">
-                  Upload atau pasang paket gabungan tersebut ke Antigravity, Claude Code, atau Gemini di sesi chat baru.
+                  Upload atau pasang file skill tersebut ke AI pilihanmu di sesi chat baru.
                 </p>
               </div>
             </article>
@@ -239,7 +240,7 @@
               <div class="timeline-card">
                 <h2 class="guide-step-title">Ceritakan ide videomu</h2>
                 <p class="guide-step-desc">
-                  Pilih gaya di menu <strong>Gaya</strong>, salin salah satu dari 3 prompt (termasuk <strong>Prompt ke-3 Custom Lengkap</strong>), lalu kirim bersama foto-fotomu.
+                  Pilih gaya di menu <strong>Gaya</strong>, salin Prompt 1, 2, atau <strong>Prompt 3 Custom</strong>, atur teks sesuai kebutuhanmu, lalu kirim bersama foto atau videomu.
                 </p>
               </div>
             </article>
@@ -249,7 +250,7 @@
               <div class="timeline-card">
                 <h2 class="guide-step-title">Jawab pertanyaan dari AI</h2>
                 <p class="guide-step-desc">
-                  Jika AI menanyakan teks penutup, warna aksen, username IG, atau kecepatan, jawab singkat lalu biarkan AI langsung merender videonya.
+                  Jika AI menanyakan detail tambahan seperti teks, warna aksen, atau tempo, jawab singkat lalu biarkan AI merender videonya.
                 </p>
               </div>
             </article>
@@ -259,7 +260,7 @@
     </main>
   </div>
 
-  <!-- Modal Split 9:16 Member: 3 Tab Prompt (Keunggulan Member) + Jump ke Menu Unduh Skill -->
+  <!-- Modal Split 9:16: 3 Tab Prompt + Jump ke Menu Unduh Skill -->
   <div class="modal-backdrop" id="modal-vault-style" hidden role="dialog" aria-modal="true" aria-labelledby="vault-panel-heading">
     <div class="modal-dialog modal-dialog--split">
       <div class="modal-split-grid">
@@ -269,69 +270,37 @@
           <div>
             <div class="modal-head" style="margin-bottom:10px;">
               <div>
-                <div class="skill-badge-row" style="margin-bottom:6px;">
-                  <span class="badge-teal" id="vault-modal-badge">SKILL ALIGHT MOTION</span>
-                  <span class="badge-coral" id="vault-modal-version">v1.0</span>
-                </div>
-                <h2 class="modal-title" id="vault-panel-heading"><span id="vault-selected-style">Isih Tak Kangeni</span></h2>
-                <div class="slash-code-pill" id="vault-selected-slash" style="margin-top:6px;">/presetor-motion gaya isih-tak-kangeni</div>
+                <h2 class="modal-title" id="vault-panel-heading"><span id="vault-selected-style">Mario 3D</span></h2>
+                <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="vault-selected-meta"></div>
+                <div class="slash-code-pill" id="vault-selected-slash" style="margin-top:8px;">/presetor-motion gaya mario</div>
               </div>
               <button type="button" class="modal-close" data-modal-close aria-label="Tutup panel gaya">X</button>
             </div>
 
-            <p class="section-lead" id="vault-selected-desc" style="font-size:13.5px;margin-bottom:10px;"></p>
+            <p class="section-lead" id="vault-selected-desc" style="font-size:13.5px;margin-bottom:12px;"></p>
 
-            <!-- 3 Tab Prompt Khusus Member -->
             <div class="racik-box">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span class="field-label">3 PILIHAN PROMPT MEMBER</span>
+                <span class="field-label">PILIHAN PROMPT</span>
                 <button type="button" class="btn btn-outline btn-sm" id="vault-copy-prompt">Salin Prompt</button>
               </div>
 
-              <div class="chip-row" role="tablist" aria-label="Pilih tab prompt member">
+              <div class="chip-row" role="tablist" aria-label="Pilih tab prompt">
                 <button type="button" class="choice-chip is-active" id="vault-ptab-1" data-member-ptab="1" role="tab" aria-selected="true">Prompt 1 (Langsung)</button>
                 <button type="button" class="choice-chip" id="vault-ptab-2" data-member-ptab="2" role="tab" aria-selected="false">Prompt 2 (Tanya Dulu)</button>
-                <button type="button" class="choice-chip" id="vault-ptab-3" data-member-ptab="3" role="tab" aria-selected="false">Prompt 3 (Custom Member)</button>
+                <button type="button" class="choice-chip" id="vault-ptab-3" data-member-ptab="3" role="tab" aria-selected="false">Prompt 3 (Custom)</button>
               </div>
 
-              <div id="vault-member-perk-badge" hidden style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="badge-sun">KEUNGGULAN MEMBER</span>
-                <span style="font-size:12px;color:var(--text-body);">Bebas ubah teks penutup, warna aksen, dan kecepatan render.</span>
-              </div>
-
-              <!-- Input Kustomisasi Aktif saat Prompt 3 (atau Foto + IG) -->
-              <div id="vault-custom-inputs" hidden>
-                <div class="member-custom-grid">
-                  <div id="vault-ig-field-wrap" hidden>
-                    <label for="vault-input-ig" class="field-label" style="display:block;margin-bottom:4px;">USERNAME IG</label>
-                    <input type="text" id="vault-input-ig" class="text-input" maxlength="40" placeholder="@namaigkamu">
-                  </div>
-                  <div>
-                    <label for="vault-input-text" class="field-label" style="display:block;margin-bottom:4px;">TEKS AKHIR</label>
-                    <input type="text" id="vault-input-text" class="text-input" maxlength="80" placeholder="Contoh: Koleksi Terbaru 2026">
-                  </div>
-                  <div>
-                    <label for="vault-input-color" class="field-label" style="display:block;margin-bottom:4px;">WARNA AKSEN</label>
-                    <input type="text" id="vault-input-color" class="text-input" maxlength="40" placeholder="Contoh: Coral / Emas">
-                  </div>
-                  <div>
-                    <label for="vault-input-speed" class="field-label" style="display:block;margin-bottom:4px;">KECEPATAN</label>
-                    <select id="vault-input-speed" class="text-input">
-                      <option value="">0.72x / 1.0x (Default)</option>
-                      <option value="0.72x">0.72x (Sinematik)</option>
-                      <option value="1.0x">1.0x (Normal)</option>
-                      <option value="1.2x">1.2x (Cepat)</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
+              <p class="offer-note" id="vault-custom-hint" hidden style="margin:0;">
+                Ubah teks di dalam tanda [ ] sesuai keinginanmu sebelum dikirim ke AI.
+              </p>
 
               <pre class="prompt-code" id="vault-prompt-output"></pre>
             </div>
           </div>
 
           <div style="display:grid;gap:8px;margin-top:12px;">
-            <button type="button" class="btn btn-primary btn-full" id="vault-goto-bundle-btn">Unduh di Menu Skill (Google Drive)</button>
+            <button type="button" class="btn btn-primary btn-full" id="vault-goto-bundle-btn">Unduh di Menu Skill</button>
             <p class="offer-note" id="vault-download-status" hidden style="margin-top:0;"></p>
           </div>
         </div>
@@ -339,12 +308,11 @@
     </div>
   </div>
 
-  <!-- Modal Checkout Preview / Google Drive Preview -->
+  <!-- Modal Checkout / Info Preview -->
   <div class="modal-backdrop" id="modal-vault-checkout" hidden role="dialog" aria-modal="true" aria-labelledby="vault-checkout-heading">
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="badge-coral" id="vault-checkout-kicker" style="margin-bottom:8px;">UPGRADE PAKET LYNK.ID</span>
           <h2 class="modal-title" id="vault-checkout-heading">Pratinjau Checkout</h2>
         </div>
         <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
@@ -355,7 +323,7 @@
         <div class="mono" style="font-size:11px;margin-top:8px;word-break:break-all;" id="vault-checkout-url"></div>
       </div>
       <p class="section-lead" id="vault-checkout-note" style="font-size:14px;">
-        Gunakan Gmail yang sama dengan akun Member Area Presetor.id kamu saat checkout di Lynk.id supaya kategori baru otomatis terbuka tanpa konfirmasi manual.
+        Gunakan Gmail yang sama dengan akun Member Area Presetor.id kamu saat checkout di Lynk.id supaya kategori baru otomatis terbuka.
       </p>
       <div style="margin-top:16px;display:flex;justify-content:flex-end;">
         <button type="button" class="btn btn-outline btn-sm" data-modal-close>Tutup</button>

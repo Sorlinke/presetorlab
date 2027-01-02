@@ -5,6 +5,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   /* Light Mode (Default: Coral Wave Sunrise Studio) */
   --bg-canvas: #fffdf9;
   --bg-deep: #fbf4eb;
@@ -92,7 +93,8 @@
   --dur-base: 220ms;
 }
 
-[data-theme="dark"] {
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: #160d11;
   --bg-deep: #10090c;
   --bg-card: #211419;

@@ -1,9 +1,8 @@
 /**
  * Presetor.id: Home Page Controller
- * - Hero perkenalan + 3-Card Fanned Deck interaktif
- * - Katalog Terpadu (#katalog): pilih kategori, banner Lifetime kategori tersebut,
- *   kartu split (video 9:16 kiri + Prompt 1/2 kanan), & tombol "Lihat Selengkapnya" saat gaya > 4
- * - Clean UI tanpa badge kode AM-01 atau "Foto Saja" yang repetitif.
+ * - Hero perkenalan + 5-Card Fanned Deck interaktif dengan tombol geser langsung (tanpa teks judul di bawah deck)
+ * - Katalog Terpadu (#katalog): kartu portrait clean (hanya video 9:16 + nama gaya + harga);
+ *   klik kartu langsung membuka Split Preview Modal berisi video + Prompt 1/2 + Beli Satuan.
  * Zero innerHTML (XSS-safe DOM rendering).
  */
 
@@ -82,6 +81,8 @@ function closeAllModals() {
   document.querySelectorAll(".modal-backdrop").forEach((m) => {
     m.hidden = true;
   });
+  const stage = document.getElementById("preview-modal-stage");
+  if (stage) stage.textContent = "";
   document.body.style.overflow = "";
 }
 
@@ -100,8 +101,8 @@ function handleCheckout(itemTitle, priceIdr, checkoutUrl, isPackage) {
   if (urlEl) urlEl.textContent = checkoutUrl || "URL Lynk.id belum diisi di config.js";
   if (noteEl) {
     noteEl.textContent = isPackage
-      ? "Gunakan Gmail aktif saat checkout di Lynk.id agar paket Member dan link Google Drive di Menu Unduh Skill otomatis terbuka saat login Google."
-      : "Checkout satuan lewat Lynk.id tanpa perlu login website. Setelah bayar, link Google Drive file satuan dikirim ke email kamu.";
+      ? "Gunakan Gmail aktif saat checkout di Lynk.id agar kategori paket dan Menu Unduh Skill otomatis terbuka saat login Google."
+      : "Checkout satuan lewat Lynk.id tanpa perlu login website. Setelah bayar, file skill satuan langsung dikirim ke email kamu.";
   }
   openModal("modal-checkout-preview");
 }
@@ -142,8 +143,6 @@ function openVideoPreview(skill) {
   state.previewModalPromptTab = 1;
 
   const cat = getCategoryById(skill.category);
-  const catEl = document.getElementById("preview-modal-category");
-  const versionEl = document.getElementById("preview-modal-version");
   const titleEl = document.getElementById("preview-modal-title");
   const metaEl = document.getElementById("preview-modal-meta");
   const descEl = document.getElementById("preview-modal-desc");
@@ -158,10 +157,8 @@ function openVideoPreview(skill) {
   const isUnlocked = state.unlockedCategories.has(skill.category);
   const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
 
-  if (catEl) catEl.textContent = cat.name;
-  if (versionEl) versionEl.textContent = skill.version || "v1.0";
   if (titleEl) titleEl.textContent = skill.title;
-  if (metaEl) metaEl.textContent = `Portrait 9:16 • Satuan Google Drive`;
+  if (metaEl) metaEl.textContent = `${cat.name} • ${skill.version || "v1.0"} • Portrait 9:16`;
   if (descEl) descEl.textContent = skill.summary;
 
   if (promptBox) promptBox.hidden = skill.status !== "available";
@@ -206,7 +203,7 @@ function openVideoPreview(skill) {
 }
 
 /* ==========================================================================
-   1. Interactive Fanned Hero Deck
+   1. Interactive Fanned Hero Deck (Clean: Langsung Tombol Geser & Putar Video)
    ========================================================================== */
 function getDeckOffset(index, activeIndex, total) {
   let diff = index - activeIndex;
@@ -218,9 +215,6 @@ function getDeckOffset(index, activeIndex, total) {
 
 function renderHeroDeck() {
   const deckEl = document.getElementById("hero-fanned-deck");
-  const pillsEl = document.getElementById("deck-pills");
-  const titleEl = document.getElementById("deck-active-title");
-  const priceEl = document.getElementById("deck-active-price");
   const openBtn = document.getElementById("deck-open-preview");
   if (!deckEl || heroItems.length === 0) return;
 
@@ -231,7 +225,7 @@ function renderHeroDeck() {
       const cardBtn = createEl("button", "deck-card");
       cardBtn.type = "button";
       cardBtn.dataset.deckIdx = String(idx);
-      cardBtn.setAttribute("aria-label", `Pilih contoh gaya ${skill.title}`);
+      cardBtn.setAttribute("aria-label", `Lihat preview gaya ${skill.title}`);
       cardBtn.appendChild(
         buildPortraitPoster(skill, { showPlay: true, isHeroPrimary: idx === 0 })
       );
@@ -253,34 +247,13 @@ function renderHeroDeck() {
     node.setAttribute("aria-current", offset === 0 ? "true" : "false");
   });
 
-  if (pillsEl) {
-    pillsEl.textContent = "";
-    heroItems.forEach((skill, idx) => {
-      const pill = createEl(
-        "button",
-        idx === state.heroIndex ? "deck-pill is-active" : "deck-pill",
-        skill.title
-      );
-      pill.type = "button";
-      pill.setAttribute("role", "tab");
-      pill.setAttribute("aria-selected", idx === state.heroIndex ? "true" : "false");
-      pill.addEventListener("click", () => {
-        state.heroIndex = idx;
-        renderHeroDeck();
-      });
-      pillsEl.appendChild(pill);
-    });
-  }
-
-  if (titleEl) titleEl.textContent = activeSkill.title;
-  if (priceEl) priceEl.textContent = formatIdr(activeSkill.priceIdr);
   if (openBtn) {
     openBtn.onclick = () => openVideoPreview(activeSkill);
   }
 }
 
 /* ==========================================================================
-   2. Katalog Terpadu (#katalog): Kategori + Opsi Lifetime Kategori + Satuan
+   2. Katalog Terpadu (#katalog): Kartu Portrait Clean (Video + Nama + Harga)
    ========================================================================== */
 function renderGalleryFilters() {
   const tabsEl = document.getElementById("gallery-filter-tabs");
@@ -338,7 +311,7 @@ function renderCatalogCategoryBanner() {
       createEl(
         "p",
         "katalog-banner-desc",
-        `${cat.summary} Paket Lifetime mencakup slash command ${bundle.slashCommand} & update rutin.`
+        `${cat.summary} Paket Lifetime mencakup slash command ${bundle.slashCommand} & update terus tanpa biaya tambahan.`
       )
     );
   } else {
@@ -347,7 +320,7 @@ function renderCatalogCategoryBanner() {
   }
   banner.appendChild(left);
 
-  if (cat.status === "available" && pkg) {
+  if (cat.status === "available" && pkg && pkg.status === "available") {
     const cta = createEl(
       "button",
       "btn btn-primary btn-pill btn-sm",
@@ -363,63 +336,6 @@ function renderCatalogCategoryBanner() {
   }
 }
 
-function buildSatuanPromptWidget(skill, bundle) {
-  const prompts = buildSkillPrompts(skill, bundle);
-  let activeIdx = 1;
-
-  const box = createEl("div", "satuan-prompt-box");
-  const head = createEl("div", "prompt-mini-head");
-  const tabs = createEl("div", "prompt-mini-tabs");
-  tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-label", `Preview prompt ${skill.title}`);
-
-  const t1 = createEl("button", "prompt-mini-tab is-active", "Prompt 1");
-  t1.type = "button";
-  t1.setAttribute("role", "tab");
-  t1.setAttribute("aria-selected", "true");
-
-  const t2 = createEl("button", "prompt-mini-tab", "Prompt 2");
-  t2.type = "button";
-  t2.setAttribute("role", "tab");
-  t2.setAttribute("aria-selected", "false");
-
-  const copyBtn = createEl("button", "prompt-copy-mini", "Salin");
-  copyBtn.type = "button";
-  copyBtn.setAttribute("aria-label", `Salin prompt ${skill.title}`);
-
-  const textEl = createEl("p", "prompt-mini-text", prompts.satuanDirect);
-
-  const sync = () => {
-    const current = activeIdx === 2 ? prompts.satuanAskFirst : prompts.satuanDirect;
-    textEl.textContent = current;
-    t1.classList.toggle("is-active", activeIdx === 1);
-    t1.setAttribute("aria-selected", activeIdx === 1 ? "true" : "false");
-    t2.classList.toggle("is-active", activeIdx === 2);
-    t2.setAttribute("aria-selected", activeIdx === 2 ? "true" : "false");
-  };
-
-  t1.addEventListener("click", () => {
-    activeIdx = 1;
-    sync();
-  });
-  t2.addEventListener("click", () => {
-    activeIdx = 2;
-    sync();
-  });
-  copyBtn.addEventListener("click", () => {
-    const current = activeIdx === 2 ? prompts.satuanAskFirst : prompts.satuanDirect;
-    copyTextWithFeedback(current, copyBtn);
-  });
-
-  tabs.appendChild(t1);
-  tabs.appendChild(t2);
-  head.appendChild(tabs);
-  head.appendChild(copyBtn);
-  box.appendChild(head);
-  box.appendChild(textEl);
-  return box;
-}
-
 function renderGalleryGrid() {
   const grid = document.getElementById("catalog-grid");
   const moreWrap = document.getElementById("catalog-more-wrap");
@@ -433,15 +349,14 @@ function renderGalleryGrid() {
     const isBonus = selectedCat.id === "bonus";
     const soon = createEl("div", "soon-stage-notice");
     const info = createEl("div");
-    info.appendChild(createEl("span", isBonus ? "badge-sun" : "badge-neutral", "SEGERA HADIR"));
     info.appendChild(createEl("h3", "soon-stage-title", `Kategori ${selectedCat.name} sedang disiapkan.`));
     info.appendChild(
       createEl(
         "p",
         "soon-stage-desc",
         isBonus
-          ? "Koleksi Bonus otomatis terbuka untuk pemilik Lifetime All-Access (Rp 45.000) saat dirilis."
-          : `Saat dirilis, ${selectedCat.name} masuk ke Lifetime Member Animasi (Rp 20.000) dan otomatis terbuka di Lifetime All-Access (Rp 45.000).`
+          ? "Koleksi Bonus otomatis terbuka untuk pemilik Lifetime All-Access saat dirilis tanpa biaya tambahan."
+          : `Saat dirilis, ${selectedCat.name} masuk ke Lifetime Animasi dan otomatis terbuka di Lifetime All-Access tanpa biaya tambahan.`
       )
     );
     soon.appendChild(info);
@@ -508,68 +423,33 @@ function renderGalleryGrid() {
   }
 
   visibleItems.forEach((skill) => {
-    const cat = getCategoryById(skill.category);
-    const bundle = getBundleByCategory(skill.category);
-    const isUnlocked = state.unlockedCategories.has(skill.category);
-    const card = createEl("article", "skill-card skill-card--split");
+    const card = createEl("article", "skill-card skill-card--gallery");
+    const trigger = createEl("button", "gallery-card-trigger");
+    trigger.type = "button";
+    trigger.setAttribute("aria-label", `Buka video & prompt ${skill.title} (${formatIdr(skill.priceIdr)})`);
+    trigger.addEventListener("click", () => openVideoPreview(skill));
 
-    // Kiri: Video Portrait 9:16 (klik langsung putar YouTube inline di sebelah prompt)
-    const stageWrap = createEl("div", "portrait-stage-wrap");
-    const stage = createEl("button", "portrait-stage portrait-card-trigger");
-    stage.type = "button";
-    stage.setAttribute("aria-label", `Putar video ${skill.title}`);
+    const stage = createEl("div", "portrait-stage");
     stage.appendChild(buildPortraitPoster(skill, { showPlay: true }));
-    stage.addEventListener("click", () => {
-      if (skill.previewVideoUrl && skill.previewVideoUrl.startsWith("https://")) {
-        const inlineFrameWrap = createEl("div", "portrait-stage");
-        inlineFrameWrap.appendChild(buildPortraitPoster(skill, { allowVideo: true, autoplay: true }));
-        stageWrap.replaceChild(inlineFrameWrap, stage);
-      } else {
-        openVideoPreview(skill);
-      }
-    });
-    stageWrap.appendChild(stage);
 
-    // Kanan: Clean tanpa AM-01 & tanpa Foto Saja + Prompt 1 & 2 di sebelah video
-    const body = createEl("div", "skill-body");
-    const topStack = createEl("div", "skill-top-stack");
+    const footer = createEl("div", "skill-card-footer");
+    footer.appendChild(createEl("h3", "skill-name", skill.title));
 
-    const metaRow = createEl("div", "skill-meta-row");
-    metaRow.appendChild(createEl("span", "skill-code", cat.name));
+    const priceRow = createEl("div", "skill-card-price-row");
+    priceRow.appendChild(createEl("span", "skill-price", formatIdr(skill.priceIdr)));
 
-    const priceStack = createEl("div", "price-stack");
     const discPct = getDiscountPercent(skill.originalPriceIdr, skill.priceIdr);
     if (discPct > 0) {
-      const strikeRow = createEl("div", "price-strike-row");
-      strikeRow.appendChild(createEl("span", "price-original", formatIdr(skill.originalPriceIdr)));
-      strikeRow.appendChild(createEl("span", "discount-badge", `-${discPct}%`));
-      priceStack.appendChild(strikeRow);
-    }
-    priceStack.appendChild(createEl("span", "skill-price", formatIdr(skill.priceIdr)));
-    metaRow.appendChild(priceStack);
-    topStack.appendChild(metaRow);
-
-    topStack.appendChild(createEl("h3", "skill-name", skill.title));
-    topStack.appendChild(createEl("p", "skill-desc", skill.summary));
-    topStack.appendChild(buildSatuanPromptWidget(skill, bundle));
-    body.appendChild(topStack);
-
-    if (isUnlocked) {
-      const openVaultBtn = createEl("button", "btn btn-tertiary btn-sm btn-full", "Buka di Menu Unduh Skill");
-      openVaultBtn.type = "button";
-      openVaultBtn.addEventListener("click", () => window.location.assign("/vault"));
-      body.appendChild(openVaultBtn);
-    } else {
-      const buyBtn = createEl("button", "btn btn-ink btn-sm btn-full", "Beli Satuan");
-      buyBtn.type = "button";
-      buyBtn.addEventListener("click", () => {
-        handleCheckout(skill.title, skill.priceIdr, skill.lynkCheckoutUrl, false);
-      });
-      body.appendChild(buyBtn);
+      const strikeWrap = createEl("div", "price-strike-row");
+      strikeWrap.appendChild(createEl("span", "price-original", formatIdr(skill.originalPriceIdr)));
+      strikeWrap.appendChild(createEl("span", "discount-badge", `-${discPct}%`));
+      priceRow.appendChild(strikeWrap);
     }
 
-    card.appendChild(stageWrap);
-    card.appendChild(body);
+    footer.appendChild(priceRow);
+    trigger.appendChild(stage);
+    trigger.appendChild(footer);
+    card.appendChild(trigger);
     grid.appendChild(card);
   });
 }

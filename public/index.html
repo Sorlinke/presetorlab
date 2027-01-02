@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presetor.id: Skill AI Video Motion &amp; Animasi Siap Pakai</title>
-  <meta name="description" content="Ubah foto jadi video motion dan animasi pakai AI dengan skill siap pakai dari Presetor.id. Tersedia beli satuan atau 3 paket Lifetime via Google Drive.">
+  <title>Presetor.id</title>
+  <meta name="description" content="Ubah foto dan klip jadi video motion serta animasi pakai AI dengan skill siap pakai dari Presetor.id. Tersedia beli satuan atau paket Lifetime.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="/js/theme-init.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
@@ -67,7 +68,7 @@
   </header>
 
   <main id="main-content">
-    <!-- Section 1: Perkenalan Produk + Contoh Video Interaktif (Tanpa Duplikasi Tombol Beli) -->
+    <!-- Section 1: Perkenalan Produk + Contoh Video Interaktif -->
     <section class="hero-coral" id="top">
       <div class="container">
         <div class="hero-header">
@@ -75,7 +76,7 @@
             Ubah foto jadi video <span class="hero-title-accent">motion &amp; animasi</span> pakai AI.
           </h1>
           <p class="hero-subtitle">
-            Pasang skill siap pakai dari Presetor.id ke Antigravity, Claude Code, atau Gemini. Cukup kirim foto, langsung jadi video siap unggah.
+            Pasang skill siap pakai dari Presetor.id ke AI favoritmu. Cukup kirim foto atau klip, langsung jadi video siap unggah.
           </p>
 
           <div class="hero-cta-group">
@@ -93,45 +94,39 @@
             <div class="access-pill-card">
               <div class="access-pill-title">1. Beli Satuan</div>
               <div class="access-pill-desc">
-                Pilih 1 gaya favorit tanpa login. File langsung dikirim lewat Lynk.id &amp; Google Drive.
+                Pilih 1 gaya favorit tanpa login. File skill langsung dikirim otomatis setelah checkout di Lynk.id.
               </div>
             </div>
             <div class="access-pill-card access-pill-card--member">
               <div class="access-pill-title">2. Member Lifetime</div>
               <div class="access-pill-desc">
-                1 paket gabungan Google Drive per kategori, Prompt ke-3 Custom, dan update rutin gratis.
+                Buka akses kategori pilihan di Member Area, Prompt ke-3 Custom, dan update terus tanpa biaya tambahan.
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Interactive Fanned Portrait Deck -->
+        <!-- Interactive Fanned Portrait Deck (Langsung tombol geser + putar video, tanpa teks judul berulang) -->
         <div class="hero-deck-wrap">
           <div class="fanned-deck" id="hero-fanned-deck" role="region" aria-label="Contoh gaya motion portrait 9:16"></div>
 
-          <div class="deck-caption-bar">
-            <span class="deck-caption-title" id="deck-active-title">Isih Tak Kangeni</span>
-            <span class="mono" id="deck-active-price" style="color:var(--accent-tertiary);font-weight:700;">Rp 10.000</span>
-            <button type="button" class="btn btn-primary btn-pill btn-sm" id="deck-open-preview">Putar Video &amp; Prompt</button>
-          </div>
-
           <div class="deck-controls">
             <button type="button" class="deck-nav-btn" id="deck-prev" aria-label="Gaya sebelumnya">&lt;</button>
-            <div class="deck-controls" id="deck-pills" role="tablist" aria-label="Pilih contoh gaya"></div>
+            <button type="button" class="btn btn-primary btn-pill btn-sm" id="deck-open-preview">Putar Video &amp; Prompt</button>
             <button type="button" class="deck-nav-btn" id="deck-next" aria-label="Gaya berikutnya">&gt;</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Katalog Terpadu (Pilih Kategori -> Pilihan Lifetime Kategori Ini atau Beli Satuan) -->
+    <!-- Section 2: Katalog Terpadu (Clean Portrait Gallery -> Klik Kartu Buka Popup Video & Prompt) -->
     <section class="section section-stone" id="katalog">
       <div class="container">
         <div class="section-head-split">
           <div>
             <h2 class="section-h2">Katalog gaya.</h2>
             <p class="section-lead">
-              Pilih kategori untuk melihat preview video, menyalin contoh prompt di sebelahnya, beli satuan, atau ambil paket Lifetime kategori tersebut.
+              Pilih kategori lalu klik kartu video untuk melihat preview lengkap, salin contoh prompt, dan beli satuan atau paket Lifetime.
             </p>
           </div>
         </div>
@@ -141,14 +136,14 @@
 
           <div class="search-field" id="gallery-search-wrap">
             <label for="gallery-search" class="field-label">CARI GAYA</label>
-            <input type="search" id="gallery-search" class="text-input" placeholder="Cari Isih Tak Kangeni, Foto Kita Blur, Sayang...">
+            <input type="search" id="gallery-search" class="text-input" placeholder="Cari Mario 3D, Blank Space, Kinetik Video...">
           </div>
         </div>
 
         <!-- Bar Kontekstual Kategori: Opsi Lifetime Kategori Ini vs Satuan -->
         <div class="katalog-cat-banner" id="katalog-category-banner"></div>
 
-        <!-- Grid Kartu Split (Video Kiri, Prompt Kanan) -->
+        <!-- Grid Kartu Portrait 9:16 Clean (Hanya Video, Nama Gaya, & Harga; klik buka Popup) -->
         <div class="catalog-grid" id="catalog-grid"></div>
 
         <!-- Tombol Selengkapnya (Otomatis muncul jika gaya di kategori > 4) -->
@@ -158,158 +153,185 @@
       </div>
     </section>
 
-    <!-- Section 3: 3 Paket Lifetime & Perbandingan Manfaat (#harga) -->
+    <!-- Section 3: 3 Paket Lifetime Kategori + 1 All-Access (#harga) -->
     <section class="section" id="harga">
       <div class="container">
         <div class="section-head-split">
           <div>
             <h2 class="section-h2">Pilih paket Lifetime.</h2>
             <p class="section-lead">
-              Semua paket punya fitur Member yang sama lengkap. Bedanya hanya kategori yang terbuka.
+              Setiap paket Lifetime mendapat update terus tanpa biaya tambahan. Bedanya hanya kategori yang terbuka di akunmu.
             </p>
           </div>
         </div>
 
-        <!-- 2 Paket Per Kategori (Header & Harga 100% Sejajar) -->
-        <div class="package-cards-2">
+        <!-- 3 Paket Lifetime Per Kategori -->
+        <div class="package-cards-3">
           <article class="package-card">
             <div>
               <div class="package-head">
                 <h3 class="package-name">Lifetime Alight Motion</h3>
                 <div class="package-price-block">
                   <div class="price-strike-row">
-                    <span class="price-original">Rp 50.000</span>
-                    <span class="discount-badge">-30%</span>
+                    <span class="price-original">Rp 98.500</span>
+                    <span class="discount-badge">-60%</span>
                   </div>
-                  <span class="package-price">Rp 35.000</span>
+                  <span class="package-price">Rp 39.400</span>
                 </div>
               </div>
 
               <p class="package-fit" style="margin:14px 0 16px;">
-                Membuka kategori <strong>Alight Motion</strong> selamanya. Kategori Animasi 2D, 3D, dan Bonus tetap terkunci.
+                Membuka kategori <strong>Alight Motion</strong> selamanya. Kategori lain tetap terkunci sampai kamu upgrade.
               </p>
 
               <ul class="package-list">
-                <li><span class="package-check">[+]</span><span>1 paket gabungan Skill Alight Motion via Google Drive</span></li>
+                <li><span class="package-check">[+]</span><span>Seluruh gaya Alight Motion siap unduh di Menu Unduh Skill</span></li>
                 <li><span class="package-check">[+]</span><span>Slash command /presetor-motion &amp; Prompt ke-3 Custom</span></li>
-                <li><span class="package-check">[+]</span><span>Update gaya Alight Motion baru gratis selamanya</span></li>
+                <li><span class="package-check">[+]</span><span>Update terus tanpa biaya tambahan</span></li>
               </ul>
             </div>
 
             <button type="button" class="btn btn-ink btn-full btn-lg" data-buy-package="paket-alight-motion">
-              Ambil Alight Motion Rp35.000
+              Ambil Alight Motion Rp39.400
+            </button>
+          </article>
+
+          <article class="package-card">
+            <div>
+              <div class="package-head">
+                <h3 class="package-name">Lifetime Video Editor</h3>
+                <div class="package-price-block">
+                  <div class="price-strike-row">
+                    <span class="price-original">Rp 15.000</span>
+                    <span class="discount-badge">-20%</span>
+                  </div>
+                  <span class="package-price">Rp 12.000</span>
+                </div>
+              </div>
+
+              <p class="package-fit" style="margin:14px 0 16px;">
+                Membuka kategori <strong>Video Editor</strong> selamanya untuk edit teks kinetik dan ritme konten.
+              </p>
+
+              <ul class="package-list">
+                <li><span class="package-check">[+]</span><span>Akses paket Skill Video Editor di Menu Unduh Skill</span></li>
+                <li><span class="package-check">[+]</span><span>Slash command /presetor-editor &amp; Prompt ke-3 Custom</span></li>
+                <li><span class="package-check">[+]</span><span>Update terus tanpa biaya tambahan</span></li>
+              </ul>
+            </div>
+
+            <button type="button" class="btn btn-ink btn-full btn-lg" data-buy-package="paket-video-editor">
+              Ambil Video Editor Rp12.000
             </button>
           </article>
 
           <article class="package-card package-card--muted">
             <div>
               <div class="package-head">
-                <h3 class="package-name">Lifetime Member Animasi</h3>
+                <h3 class="package-name">Lifetime Animasi</h3>
                 <div class="package-price-block">
-                  <div class="price-strike-row">
-                    <span class="price-original">Rp 35.000</span>
-                    <span class="discount-badge">-43%</span>
-                  </div>
-                  <span class="package-price">Rp 20.000</span>
+                  <span class="package-price" style="font-size:24px;">Segera Hadir</span>
                 </div>
               </div>
 
               <p class="package-fit" style="margin:14px 0 16px;">
-                Membuka kategori <strong>Animasi 2D</strong> dan <strong>Animasi 3D</strong> sekaligus. Kategori Alight Motion &amp; Bonus tidak termasuk.
+                Membuka kategori <strong>Animasi 2D</strong> dan <strong>Animasi 3D</strong> sekaligus dalam satu paket saat dirilis.
               </p>
 
               <ul class="package-list">
                 <li><span class="package-check">[+]</span><span>Mencakup 2 kategori sekaligus: Animasi 2D &amp; Animasi 3D</span></li>
-                <li><span class="package-check">[+]</span><span>Fitur Member sama lengkap: slash command &amp; Prompt ke-3 Custom</span></li>
-                <li><span class="package-check">[+]</span><span>Pemilik All-Access otomatis dapat kategori ini saat rilis</span></li>
+                <li><span class="package-check">[+]</span><span>Update terus tanpa biaya tambahan setelah rilis</span></li>
+                <li><span class="package-check">[+]</span><span>Pemilik All-Access otomatis terbuka saat rilis</span></li>
               </ul>
             </div>
 
             <button type="button" class="btn btn-outline btn-full btn-lg" disabled>
-              Segera Hadir (Rp 20.000)
+              Segera Hadir
             </button>
           </article>
         </div>
 
-        <!-- Paket 3 Flagship: Lifetime All-Access (Keduanya + Bonus) -->
+        <!-- Paket Flagship: Lifetime All-Access -->
         <article class="package-card package-card--berry package-card--flagship">
           <div>
             <h3 class="package-name">Lifetime All-Access</h3>
             <p class="package-fit" style="margin:8px 0 16px;">
-              Buka semua kategori sekaligus lebih hemat Rp10.000: <strong>Alight Motion</strong> hari ini, plus otomatis terbuka <strong>Animasi 2D</strong>, <strong>Animasi 3D</strong>, dan <strong>Bonus</strong> saat dirilis.
+              Buka semua kategori sekaligus dalam satu akun: <strong>Alight Motion</strong>, <strong>Video Editor</strong>, plus otomatis terbuka <strong>Animasi 2D</strong>, <strong>Animasi 3D</strong>, dan <strong>Bonus</strong> saat dirilis.
             </p>
             <ul class="package-list">
-              <li><span class="package-check">[+]</span><span>Terbuka semua: Alight Motion, Animasi 2D, Animasi 3D, dan Bonus</span></li>
-              <li><span class="package-check">[+]</span><span>Slash command &amp; Prompt ke-3 Custom Lengkap di seluruh kategori</span></li>
-              <li><span class="package-check">[+]</span><span>Bayar sekali, bebas unduh update terbaru via Google Drive selamanya</span></li>
+              <li><span class="package-check">[+]</span><span>Semua kategori terbuka penuh: Alight Motion, Video Editor, Animasi 2D &amp; 3D, dan Bonus</span></li>
+              <li><span class="package-check">[+]</span><span>Slash command &amp; Prompt ke-3 Custom di seluruh kategori</span></li>
+              <li><span class="package-check">[+]</span><span>Bayar sekali, dapat update terus tanpa biaya tambahan</span></li>
             </ul>
           </div>
 
           <div class="package-flagship-cta">
             <div class="price-stack price-stack--left">
               <div class="price-strike-row">
-                <span class="price-original">Rp 55.000</span>
-                <span class="discount-badge">-18%</span>
+                <span class="price-original">Rp 113.500</span>
+                <span class="discount-badge">-50%</span>
               </div>
-              <span class="package-price">Rp 45.000</span>
+              <span class="package-price">Rp 56.750</span>
             </div>
             <button type="button" class="btn btn-sun btn-pill btn-full btn-lg" data-buy-package="paket-all-access">
-              Ambil All-Access Rp45.000
+              Ambil All-Access Rp56.750
             </button>
           </div>
         </article>
 
+        <!-- Tabel Perbandingan Clean (Tanpa Harga di Header, Sel Aktif = Terbuka) -->
         <div class="compare-table-wrap">
           <table class="compare-table">
             <thead>
               <tr>
-                <th scope="col">Manfaat &amp; Akses Kategori</th>
-                <th scope="col">
-                  Satuan
-                  <span class="compare-price-head">Rp 10rb - 12rb</span>
-                </th>
-                <th scope="col">
-                  Alight Motion
-                  <span class="compare-price-head">Rp 35.000</span>
-                </th>
-                <th scope="col">
-                  Member Animasi
-                  <span class="compare-price-head">Rp 20.000</span>
-                </th>
-                <th scope="col" class="compare-col-highlight">
-                  All-Access
-                  <span class="compare-price-head">Rp 45.000</span>
-                </th>
+                <th scope="col">Akses &amp; Manfaat</th>
+                <th scope="col">Satuan</th>
+                <th scope="col">Alight Motion</th>
+                <th scope="col">Video Editor</th>
+                <th scope="col">Animasi</th>
+                <th scope="col" class="compare-col-highlight">All-Access</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Kategori Alight Motion</td>
                 <td>1 gaya pilihan</td>
-                <td class="compare-check">Terbuka semua</td>
-                <td class="compare-dash">Terkunci</td>
-                <td class="compare-col-highlight compare-check">Terbuka semua</td>
-              </tr>
-              <tr>
-                <td>Kategori Animasi 2D &amp; 3D (Segera Hadir)</td>
-                <td class="compare-dash">Beli terpisah</td>
-                <td class="compare-dash">Terkunci</td>
-                <td class="compare-check">Terbuka 2D &amp; 3D</td>
-                <td class="compare-col-highlight compare-check">Terbuka 2D &amp; 3D</td>
-              </tr>
-              <tr>
-                <td>Kategori Bonus Eksklusif</td>
-                <td class="compare-dash">Tidak termasuk</td>
+                <td class="compare-check">Terbuka</td>
                 <td class="compare-dash">Terkunci</td>
                 <td class="compare-dash">Terkunci</td>
                 <td class="compare-col-highlight compare-check">Terbuka</td>
               </tr>
               <tr>
-                <td>Prompt ke-3 Custom Lengkap &amp; Update Google Drive</td>
-                <td class="compare-dash">Ganti foto / IG saja</td>
-                <td class="compare-check">Termasuk</td>
-                <td class="compare-check">Termasuk</td>
-                <td class="compare-col-highlight compare-check">Termasuk</td>
+                <td>Kategori Video Editor</td>
+                <td>1 gaya pilihan</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-check">Terbuka</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-col-highlight compare-check">Terbuka</td>
+              </tr>
+              <tr>
+                <td>Kategori Animasi 2D &amp; 3D (Segera Hadir)</td>
+                <td class="compare-dash">Beli terpisah</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-check">Terbuka</td>
+                <td class="compare-col-highlight compare-check">Terbuka</td>
+              </tr>
+              <tr>
+                <td>Kategori Bonus</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-col-highlight compare-check">Terbuka</td>
+              </tr>
+              <tr>
+                <td>Prompt ke-3 Custom &amp; Update Gratis Terus</td>
+                <td class="compare-dash">Terkunci</td>
+                <td class="compare-check">Terbuka</td>
+                <td class="compare-check">Terbuka</td>
+                <td class="compare-check">Terbuka</td>
+                <td class="compare-col-highlight compare-check">Terbuka</td>
               </tr>
             </tbody>
           </table>
@@ -324,7 +346,7 @@
           <div>
             <h2 class="section-h2">Cara pakai dalam 4 langkah.</h2>
             <p class="section-lead">
-              Unduh file dari Google Drive, pasang ke AI favoritmu, lalu tempel prompt.
+              Unduh file skill, kirim ke AI favoritmu, lalu tempel prompt sesuai gaya pilihanmu.
             </p>
           </div>
         </div>
@@ -335,7 +357,7 @@
             <div class="timeline-card">
               <h3 class="guide-step-title">Unduh skill</h3>
               <p class="guide-step-desc">
-                Ambil file dari Google Drive via Lynk.id (satuan) atau Menu Unduh Skill (Member).
+                Ambil file skill langsung lewat Lynk.id (satuan) atau Menu Unduh Skill (Member).
               </p>
             </div>
           </article>
@@ -345,7 +367,7 @@
             <div class="timeline-card">
               <h3 class="guide-step-title">Kirim skill ke AI kalian</h3>
               <p class="guide-step-desc">
-                Upload atau pasang file skill ke Antigravity, Claude Code, atau Gemini di chat baru.
+                Upload atau pasang file skill ke AI favoritmu di sesi chat baru.
               </p>
             </div>
           </article>
@@ -355,7 +377,7 @@
             <div class="timeline-card">
               <h3 class="guide-step-title">Ceritakan ide videomu</h3>
               <p class="guide-step-desc">
-                Tempel Prompt 1/2 (atau Prompt ke-3 Custom Member) bersama foto-fotomu.
+                Tempel Prompt 1/2 (atau Prompt ke-3 Custom Member) bersama foto atau videomu.
               </p>
             </div>
           </article>
@@ -373,13 +395,13 @@
       </div>
     </section>
 
-    <!-- Section 5: Tentang Pembuat & FAQ (#faq) -->
+    <!-- Section 5: Info & FAQ (#faq) -->
     <section class="section" id="faq">
       <div class="container about-faq-grid">
         <div class="creator-card">
-          <h2 class="section-h2" style="font-size:28px;">Skill motion siap pakai dengan update rutin.</h2>
+          <h2 class="section-h2" style="font-size:28px;">Skill motion &amp; video siap pakai dengan update rutin.</h2>
           <p class="section-lead" style="font-size:14.5px;margin-bottom:16px;">
-            Seluruh file skill diunduh langsung lewat Google Drive. Login Google dipakai khusus untuk membuka Member Area sesuai paket aktifmu.
+            Masuk dengan akun Google untuk membuka kategori paket Lifetime aktifmu dan mengunduh versi terbaru kapan saja di Member Area.
           </p>
           <div style="margin-top:18px;">
             <button type="button" class="btn btn-outline" data-auth-trigger>Masuk ke Member Area</button>
@@ -391,31 +413,31 @@
           <div class="faq-list">
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-1">
-                <span>Apa beda 3 paket Lifetime?</span>
+                <span>Apa beda 3 paket Lifetime kategori dan All-Access?</span>
                 <span class="mono" aria-hidden="true">+</span>
               </button>
               <div class="faq-panel" id="faq-1" hidden>
-                Semua paket mendapat fitur Member yang sama lengkap (Prompt ke-3 Custom &amp; update Google Drive). Bedanya hanya kategori yang terbuka: Lifetime Alight Motion buka Alight Motion, Lifetime Member Animasi buka Animasi 2D &amp; 3D, dan All-Access buka semuanya plus Bonus.
+                Semua paket Lifetime mendapat Prompt ke-3 Custom dan update terus tanpa biaya tambahan. Bedanya hanya kategori yang terbuka: Alight Motion buka kategori Alight Motion, Video Editor buka kategori Video Editor, Animasi buka Animasi 2D &amp; 3D saat rilis, dan All-Access membuka semuanya plus Bonus.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-2">
-                <span>Dari mana file skill Member diunduh?</span>
+                <span>Bagaimana cara membuka Member Area setelah bayar?</span>
                 <span class="mono" aria-hidden="true">+</span>
               </button>
               <div class="faq-panel" id="faq-2" hidden>
-                Semua paket gabungan Member diunduh langsung lewat Google Drive di Menu Unduh Skill setelah login menggunakan Gmail yang sama seperti saat checkout di Lynk.id.
+                Cukup buka halaman Member Area lalu login menggunakan akun Google dengan Gmail yang sama seperti saat checkout di Lynk.id. Kategori paket yang kamu beli otomatis terbuka.
               </div>
             </div>
 
             <div class="faq-item">
               <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-3">
-                <span>Bagaimana jika tanggal batas aktif file Member habis?</span>
+                <span>Bagaimana jika batas aktif file Member sudah lewat?</span>
                 <span class="mono" aria-hidden="true">+</span>
               </button>
               <div class="faq-panel" id="faq-3" hidden>
-                Akses tetap seumur hidup. Cukup buka Menu Unduh Skill lalu unduh versi terbaru dari Google Drive secara gratis.
+                Akses tetap seumur hidup. Cukup buka Menu Unduh Skill di Member Area lalu unduh versi terbaru tanpa biaya tambahan.
               </div>
             </div>
 
@@ -446,11 +468,11 @@
     </div>
   </footer>
 
-  <!-- Mobile Sticky Bottom Bar (Navigasi cepat ke #harga tanpa duplikasi tombol checkout) -->
+  <!-- Mobile Sticky Bottom Bar -->
   <div class="mobile-sticky-bar">
     <div>
       <div class="mono" style="font-size:11px;color:var(--text-secondary);">PAKET LIFETIME</div>
-      <div class="mono" style="font-size:15px;font-weight:700;color:var(--text-headline);">Mulai Rp 20.000</div>
+      <div class="mono" style="font-size:15px;font-weight:700;color:var(--text-headline);">Mulai Rp 12.000</div>
     </div>
     <a href="#harga" class="btn btn-primary btn-pill btn-sm">Lihat Paket</a>
   </div>
@@ -460,13 +482,12 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="badge-coral" style="margin-bottom:8px;">MEMBER AREA PRESETOR.ID</span>
           <h2 class="modal-title" id="login-modal-title">Masuk ke Member Area</h2>
         </div>
         <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
       </div>
       <div class="info-callout">
-        Masuk dengan <strong>Gmail yang sama</strong> seperti saat checkout di Lynk.id untuk membuka kategori paketmu &amp; link Google Drive.
+        Masuk dengan <strong>Gmail yang sama</strong> seperti saat checkout di Lynk.id untuk membuka kategori paket aktifmu.
       </div>
       <button type="button" class="btn btn-google btn-full btn-lg" id="btn-google-oauth">
         <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -486,7 +507,6 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="badge-neutral" style="margin-bottom:8px;">CHECKOUT LYNK.ID + GOOGLE DRIVE</span>
           <h2 class="modal-title" id="checkout-preview-heading">Pratinjau Checkout</h2>
         </div>
         <button type="button" class="modal-close" data-modal-close aria-label="Tutup dialog">X</button>
@@ -503,7 +523,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: Portrait 9:16 Split Preview (Clean: Tanpa AM-01 & Foto Saja) -->
+  <!-- Modal 3: Portrait 9:16 Split Preview (Muncul saat kartu video diklik) -->
   <div class="modal-backdrop" id="modal-video-preview" hidden role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
     <div class="modal-dialog modal-dialog--split">
       <div class="modal-split-grid">
@@ -513,10 +533,6 @@
           <div>
             <div class="modal-head">
               <div>
-                <div class="skill-badge-row" style="margin-bottom:6px;">
-                  <span class="badge-coral" id="preview-modal-category">Alight Motion</span>
-                  <span class="badge-teal" id="preview-modal-version">v1.0</span>
-                </div>
                 <h2 class="modal-title" id="preview-modal-title">Preview Gaya</h2>
                 <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:4px;" id="preview-modal-meta"></div>
               </div>
@@ -537,7 +553,7 @@
             </div>
 
             <div class="info-callout" id="preview-modal-price-box" style="margin:0;">
-              <div class="mono" style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">HARGA SATUAN (LYNK.ID &amp; GOOGLE DRIVE)</div>
+              <div class="mono" style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;">HARGA SATUAN</div>
               <div class="price-stack price-stack--left">
                 <div class="price-strike-row">
                   <span class="price-original" id="preview-modal-original-price"></span>
