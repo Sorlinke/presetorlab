@@ -109,7 +109,7 @@ export function resolveUnlockedCategories(entitlements) {
     activePackages.push(pack.title || pack.slug || "Member");
     if (pack.purchase_type === "all_access_lifetime" || pack.purchase_type === "member_lifetime") {
       hasAllAccess = true;
-      ["alight-motion", "animasi-2d", "animasi-3d", "bonus"].forEach((c) => unlocked.add(c));
+      ["alight-motion", "animasi-2d", "animasi-3d", "video-editor", "bonus"].forEach((c) => unlocked.add(c));
     } else if (pack.purchase_type === "category_lifetime" && Array.isArray(pack.unlocks_categories)) {
       pack.unlocks_categories.forEach((c) => unlocked.add(c));
     }
@@ -165,7 +165,7 @@ export async function fetchMemberEntitlement(accessToken, verifiedEmail = "") {
       isMember: true,
       isDeveloper: true,
       hasAllAccess: true,
-      unlockedCategories: new Set(["alight-motion", "animasi-2d", "animasi-3d", "bonus"]),
+      unlockedCategories: new Set(["alight-motion", "animasi-2d", "animasi-3d", "video-editor", "bonus"]),
       activePackages: ["Developer All-Access"],
       entitlements: entRes.ok ? await entRes.json() : [],
       bundles: Array.isArray(bundles) ? bundles : [],
@@ -214,7 +214,7 @@ export async function requestBundleDriveDownload(categorySlug, accessToken) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data?.error || "Gagal mengambil tautan unduh Google Drive.");
+    const err = new Error(data?.error || "Gagal mengambil tautan unduhan skill.");
     err.status = res.status;
     throw err;
   }

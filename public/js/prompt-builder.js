@@ -1,9 +1,9 @@
 /**
  * Presetor.id: Satuan & Member Auto-Prompt Engine (Pure, Sanitized, XSS-Safe)
  * Otomatis membangkitkan:
- * - Satuan Prompt 1 (Kirim Foto Langsung) & Prompt 2 (Tanya Dulu)
- * - Member Prompt 1, Prompt 2, & Prompt 3 (Custom Lengkap - Keunggulan Member)
- *   memakai slash command kategori dan otomatis menyesuaikan Foto Saja vs Foto + IG.
+ * - Satuan Prompt 1 (Kirim Foto/Video Langsung) & Prompt 2 (Tanya Dulu)
+ * - Member Prompt 1, Prompt 2, & Prompt 3 (Custom Lengkap)
+ *   memakai slash command kategori dan otomatis menyesuaikan Foto Saja, Foto + IG, atau Video / Teks.
  */
 
 export const MEMBER_SPEED_OPTIONS = [
@@ -47,6 +47,10 @@ export function isFotoPlusIg(skill) {
   return String(skill?.inputType || "").toLowerCase().includes("ig");
 }
 
+export function isVideoInput(skill) {
+  return String(skill?.inputType || "").toLowerCase().includes("video");
+}
+
 export function getSkillSlashCommand(skill, bundle) {
   const rootCmd = bundle?.slashCommand || "/presetor-motion";
   const styleSlug = skill?.styleSlug || skill?.slug || "gaya";
@@ -59,13 +63,16 @@ export function getSkillSlashCommand(skill, bundle) {
 export function buildSkillPrompts(skill, bundle, custom = {}) {
   const title = skill?.title || "Presetor Motion";
   const hasIg = isFotoPlusIg(skill);
+  const isVideo = isVideoInput(skill);
   const slash = getSkillSlashCommand(skill, bundle);
   const igTag = sanitizeHandle(custom.igHandle || "");
 
-  // Satuan Prompts (tampil sebelum beli)
-  const defaultSatuanDirect = hasIg
-    ? `Pakai skill ${title} ini, ganti pakai foto-foto ini dan ubah username IG jadi ${igTag}.`
-    : `Pakai skill ${title} ini, ganti pakai foto-foto ini ya.`;
+  // Satuan Prompts
+  const defaultSatuanDirect = isVideo
+    ? `Pakai skill ${title} ini, edit pakai video/teks ini ya.`
+    : hasIg
+      ? `Pakai skill ${title} ini, ganti pakai foto-foto ini dan ubah username IG jadi ${igTag}.`
+      : `Pakai skill ${title} ini, ganti pakai foto-foto ini ya.`;
 
   const defaultSatuanAskFirst = hasIg
     ? `Pakai skill ${title} ini ya, nanti aku kirim foto dan username IG ${igTag}.`
@@ -75,13 +82,18 @@ export function buildSkillPrompts(skill, bundle, custom = {}) {
   const satuanAskFirst = skill?.prompts?.askFirst || defaultSatuanAskFirst;
 
   // Member Prompts (memakai Slash Command + Prompt ke-3 Custom Lengkap)
-  const memberDirect = hasIg
-    ? `${slash}: ganti pakai foto-foto ini dan ubah username IG jadi ${igTag}.`
-    : `${slash}: ganti pakai foto-foto ini ya.`;
+  const defaultMemberDirect = isVideo
+    ? `${slash}: edit pakai video/teks ini ya.`
+    : hasIg
+      ? `${slash}: ganti pakai foto-foto ini dan ubah username IG jadi ${igTag}.`
+      : `${slash}: ganti pakai foto-foto ini ya.`;
 
-  const memberAskFirst = hasIg
-    ? `${slash}, nanti aku kirim foto dan username IG ${igTag}.`
+  const defaultMemberAskFirst = hasIg
+    ? `${slash} (foto & IG ${igTag} menyusul).`
     : `${slash}`;
+
+  const memberDirect = skill?.prompts?.memberDirect || defaultMemberDirect;
+  const memberAskFirst = skill?.prompts?.memberAskFirst || defaultMemberAskFirst;
 
   const endText = sanitizeTopic(custom.endingText || "") || "[teks kamu]";
   const accentColor = sanitizeTopic(custom.accentColor || "") || "[warna]";
@@ -97,6 +109,8 @@ export function buildSkillPrompts(skill, bundle, custom = {}) {
   let memberCustom;
   if (!hasCustomInput && skill?.prompts?.memberCustom) {
     memberCustom = skill.prompts.memberCustom;
+  } else if (isVideo) {
+    memberCustom = `${slash}: pakai video/teks ini, ubah teks/font jadi "${endText}", warna aksen jadi "${accentColor}", dan tempo [${speed}].`;
   } else if (hasIg) {
     memberCustom = `${slash}: pakai foto-foto ini, ubah username IG jadi ${igTag}, teks akhir jadi "${endText}", warna aksen jadi "${accentColor}", dan kecepatan [${speed}].`;
   } else {

@@ -17,6 +17,7 @@ export function getSavedTheme() {
 export function applyTheme(theme) {
   const next = theme === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", next);
+  document.documentElement.style.colorScheme = next;
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {

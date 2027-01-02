@@ -1379,8 +1379,68 @@ button:disabled,
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-5);
+}
+
+.skill-card--gallery {
+  padding: 10px;
+  gap: 0;
+}
+
+.gallery-card-trigger {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  border-radius: 12px;
+}
+
+.gallery-card-trigger:disabled {
+  opacity: 0.72;
+}
+
+.skill-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 4px 4px;
+}
+
+.skill-card-footer .skill-name {
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+
+.skill-card-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vault-status-line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary-text);
+  letter-spacing: 0.02em;
+}
+
+.vault-status-line--teal {
+  color: var(--accent-tertiary);
+}
+
+.vault-status-line--danger {
+  color: var(--accent-danger);
+}
+
+.vault-status-line--muted {
+  color: var(--text-secondary);
 }
 
 .catalog-more-wrap {
@@ -1814,6 +1874,13 @@ button:disabled,
 /* ==========================================================================
    Section 4: Paket & Perbandingan (2 Flagship Cards + Satuan Strip + Table)
    ========================================================================== */
+.package-cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
 .package-cards-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2348,6 +2415,10 @@ button:disabled,
 }
 
 .vault-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
   background-color: var(--bg-deep);
   border-right: 1px solid var(--border-subtle);
   padding: var(--space-5) var(--space-4);
@@ -2555,7 +2626,7 @@ button:disabled,
 
 .vault-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-5);
 }
 
@@ -2607,6 +2678,9 @@ button:disabled,
   }
   .catalog-grid,
   .vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .package-cards-3 {
     grid-template-columns: 1fr;
   }
   .timeline-4 {
@@ -2636,6 +2710,7 @@ button:disabled,
   }
   .cat-stage-head,
   .package-cards-2,
+  .package-cards-3,
   .package-card--flagship,
   .about-faq-grid,
   .bundle-download-grid,
@@ -2646,6 +2721,9 @@ button:disabled,
     grid-template-columns: 1fr;
   }
   .vault-sidebar {
+    position: static;
+    height: auto;
+    overflow-y: visible;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
     padding: var(--space-4);
@@ -2668,7 +2746,8 @@ button:disabled,
     padding: var(--space-5);
   }
   .vault-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
   .btn-sm,
   .choice-chip,
@@ -2737,13 +2816,25 @@ button:disabled,
   .cat-portrait-strip,
   .cat-portrait-strip--3,
   .cat-portrait-strip--compact,
-  .catalog-grid,
   .timeline-4,
-  .vault-grid,
   .racik-row-2,
   .member-custom-grid,
   .bundle-meta-grid {
     grid-template-columns: 1fr;
+  }
+  .catalog-grid,
+  .vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .skill-card--gallery {
+    padding: 8px;
+  }
+  .skill-card-footer .skill-name {
+    font-size: 14px;
+  }
+  .skill-card-footer .skill-price {
+    font-size: 13.5px;
   }
   .vault-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
